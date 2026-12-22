@@ -1,0 +1,101 @@
+name: generate-iso
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag from GHCR to convert to ISO"
+        required: false
+        default: "latest"
+        type: string
+      release_tag:
+        description: "GitHub Release tag to publish ISO chunks under"
+        required: false
+        default: "iso-latest"
+        type: string
+
+jobs:
+  build-iso:
+    name: Generate Bootable ISO
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
+
+    steps:
+      - name: Free runner disk space
+        run: |
+          df -h
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/.ghcup || true
+          docker system prune -af || true
+          df -h
+
+      - name: Install podman and BlueBuild CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
+          podman create --pull always --name blue-build-installer ghcr.io/blue-build/cli:latest-installer
+          podman cp blue-build-installer:/out/bluebuild /tmp/bluebuild
+          sudo mv /tmp/bluebuild /usr/local/bin/bluebuild
+          sudo chmod +x /usr/local/bin/bluebuild
+          podman rm blue-build-installer
+          bluebuild --version
+
+      - name: Login to GHCR (rootful podman)
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Generate Huvaxstra OS ISO
+        run: |
+          mkdir -p ./iso-output
+          IMAGE_OWNER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
+          IMAGE_TAG="${{ inputs.image_tag || 'latest' }}"
+          IMAGE_REF="ghcr.io/${IMAGE_OWNER}/huvaxstra:${IMAGE_TAG}"
+          echo "Generating ISO from ${IMAGE_REF}..."
+          sudo bluebuild generate-iso \
+            --output-dir ./iso-output \
+            --variant kinoite \
+            --iso-name huvaxstra-os.iso \
+            -I podman \
+            -R podman \
+            image "${IMAGE_REF}"
+          ls -lh ./iso-output
+
+      - name: Checksum and split ISO for GitHub Release (<2 GB chunks)
+        run: |
+          cd ./iso-output
+          ISO_FILE="$(ls -1 *.iso | head -n 1)"
+          echo "Found ISO: ${ISO_FILE}"
+          sha256sum "${ISO_FILE}" > "${ISO_FILE}.sha256"
+          split -b 1900M -d -a 2 "${ISO_FILE}" "${ISO_FILE}.part-"
+          rm -f "${ISO_FILE}"
+          sha256sum "${ISO_FILE}".part-* > parts.sha256
+          ls -lh
+
+      - name: Publish ISO chunks to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || 'iso-latest' }}
+          name: Huvaxstra OS Bootable ISO (${{ inputs.release_tag || 'iso-latest' }})
+          make_latest: true
+          body: |
+            Bootable installer ISO for **Huvaxstra OS** built from `ghcr.io/${{ github.repository_owner }}/huvaxstra:${{ inputs.image_tag || 'latest' }}`.
+
+            Because GitHub Release assets are limited to 2 GB per file, the ISO is split into 1900 MB chunks.
+
+            ### Reassemble & verify (Linux / macOS)
+            ```bash
+            sha256sum -c parts.sha256
+            cat huvaxstra-os.iso.part-* > huvaxstra-os.iso
+            sha256sum -c huvaxstra-os.iso.sha256
+            ```
+          files: |
+            iso-output/*.part-*
+            iso-output/*.sha256
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
