@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Radare2 Reverse Engineering
+Name[fa]=مهندسی معکوس Radare2
+Exec=konsole -e bash -c "r2 -v; exec bash"
+Icon=applications-engineering
+Terminal=false
+Categories=X-Huvaxstra-Sec;

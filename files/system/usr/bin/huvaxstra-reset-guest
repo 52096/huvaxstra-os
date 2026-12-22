@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+GUEST_USER="student"
+
+if id "$GUEST_USER" &>/dev/null; then
+    GUEST_HOME=$(getent passwd "$GUEST_USER" | cut -d: -f6)
+    if [ -n "$GUEST_HOME" ] && [ "$GUEST_HOME" != "/" ] && [ "$GUEST_HOME" != "/home" ] && [ "$GUEST_HOME" != "/var/home" ] && [ "$GUEST_HOME" != "/root" ]; then
+        mkdir -p "$GUEST_HOME"
+        rm -rf "${GUEST_HOME:?}/"* "${GUEST_HOME:?}/".[!.]* "${GUEST_HOME:?}/"..?* 2>/dev/null || true
+        cp -a /etc/skel/. "$GUEST_HOME/"
+        chown -R "${GUEST_USER}:${GUEST_USER}" "$GUEST_HOME"
+        chmod 700 "$GUEST_HOME"
+        if command -v restorecon &>/dev/null; then
+            restorecon -RF "$GUEST_HOME" 2>/dev/null || true
+        fi
+    fi
+
+    for grp in wireshark libvirt; do
+        if getent group "$grp" &>/dev/null && ! id -nG "$GUEST_USER" | grep -qw "$grp"; then
+            usermod -aG "$grp" "$GUEST_USER" 2>/dev/null || true
+        fi
+    done
+fi

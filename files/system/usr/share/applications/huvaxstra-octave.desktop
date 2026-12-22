@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GNU Octave
+Name[fa]=محاسبات علمی Octave
+Exec=konsole -e octave
+Icon=accessories-calculator
+Terminal=false
+Categories=X-Huvaxstra-Research;

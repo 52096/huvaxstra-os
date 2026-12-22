@@ -1,0 +1,9 @@
+[General]
+fixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+font=Vazirmatn,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Vazirmatn,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Vazirmatn,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Vazirmatn,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[WM]
+activeFont=Vazirmatn,10,-1,5,700,0,0,0,0,0,0,0,0,0,0,1
