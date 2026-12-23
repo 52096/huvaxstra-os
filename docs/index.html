@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HUVAXSTRA OS — سیستم‌عامل پیکسلی، ایمن و ایجنتیک</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
+  <script src="assets/live-sky.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" />
@@ -1026,17 +1027,9 @@
   </footer>
 
   <script>
-    // Twinkling pixel stars
+    // Twinkling pixel stars are now managed dynamically by assets/live-sky.js (fade out in daytime!)
     const starsEl = document.getElementById('stars');
-    for (let i = 0; i < 42; i++) {
-      const s = document.createElement('span');
-      s.className = 'star';
-      s.style.left = Math.random() * 100 + '%';
-      s.style.top = Math.random() * 100 + '%';
-      s.style.animationDelay = (Math.random() * 3.2).toFixed(2) + 's';
-      s.style.background = i % 5 === 0 ? '#00e5ff' : (i % 7 === 0 ? '#ff79c6' : (i % 9 === 0 ? '#f4d683' : '#e6f7ff'));
-      starsEl.appendChild(s);
-    }
+    if (starsEl) starsEl.style.display = 'none';
 
     // Optional 8-bit Web Audio SFX
     let sfxOn = false;
