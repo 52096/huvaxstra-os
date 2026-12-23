@@ -35,9 +35,12 @@ This creates:
 Any static web server works (example with **Caddy** — including CORS so the **web Arcade** at `arcade.html` can load `index.json` and boot ROMs in the browser):
 
 ```text
-games.example.ir {
-    root * /var/www/huvaxstra-games/sega
-    header Access-Control-Allow-Origin "*"
+huvax.ir {
+    root * /var/www/huvaxstra-games
+    # Only needed if arcade.html is hosted on a different origin:
+    handle /sega/* {
+        header Access-Control-Allow-Origin "*"
+    }
     file_server
 }
 ```
@@ -45,6 +48,6 @@ games.example.ir {
 ## 3. Connect from Huvaxstra Arcade
 
 1. Open **Huvaxstra Arcade** (from `HUVI-BOT` tray or **`Huvaxstra: AI & Arcade`** menu).
-2. Paste `https://games.example.ir` into the server URL bar and click **Fetch Catalog**.
+2. Paste `https://huvax.ir/sega` into the server URL bar (pre-configured as the default in v1.2+) and click **Fetch Catalog**.
 3. Click any game to inspect it, favorite it (`★`), or click **Download & Play**.
 4. Once downloaded, it stays in `~/.local/share/huvaxstra-arcade/roms/` and plays offline forever.

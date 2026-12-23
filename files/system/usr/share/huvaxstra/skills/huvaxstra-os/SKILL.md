@@ -18,3 +18,4 @@ Huvaxstra OS is an immutable, atomic Linux distribution built with BlueBuild on 
 - **Built-in `ujust` commands:** Run `ujust --list` to view Huvaxstra Lab and Agentic helpers.
 - **Pre-installed developer environments:** Python 3, GCC/G++/Clang, Go, Rust/Cargo, Java, Node.js/npm, TypeScript (`tsc`/`tsx`), Bun (`bun`/`bunx`), OpenCode (`opencode`), Neovim, tmux, zsh, Podman, and Distrobox.
 - **Signing:** Public key is installed at `/etc/pki/containers/huvaxstra.pub`.
+- **Official site & Arcade mirror:** `https://huvax.ir/` and `https://huvax.ir/sega/`.
