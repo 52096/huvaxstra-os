@@ -32,6 +32,9 @@ Planned features and polish items to implement after validating the first booted
 
 ## v1.2 — Slim Edition, Delta Updates & Smarter Agentic UX
 
+- [x] **Huvaxstra Alive (`org.huvaxstra.alive` Interactive Wallpaper)**
+  - Native KDE Plasma 6 QML wallpaper plugin inspired by DeskAlive: nostalgic observatory scene with twinkling stars, warm observatory lamp flicker, pointer-reactive lake shimmer ripples, roaming **HUVI-BOT** companion, and an Eco mode toggle in Wallpaper Settings.
+
 - [x] **Top-Level Categorized Menu (`Huvaxstra: ...`)**
   - Promoted all tracks (`AI & Arcade`, `Dev`, `Network`, `Security`, `Crypto`, `Research`) directly under `Applications` so KDE Plasma 6 Kickoff displays each group as its own sidebar category instead of flattening them into one list.
 

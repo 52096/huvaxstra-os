@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Huvaxstra OS"
+            }
+        ],
+        "Category": "Interactive",
+        "Description": "Nostalgic animated observatory wallpaper with twinkling stars, lake ripples, and roaming HUVI-BOT companion.",
+        "Id": "org.huvaxstra.alive",
+        "License": "MIT",
+        "Name": "Huvaxstra Alive",
+        "Name[fa]": "هووخشتره زنده (تعاملی)"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
