@@ -8,4 +8,4 @@ Thumbs.db
 /.bluebuild-scripts_*
 __pycache__/
 *.pyc
-/sega/
+sega/

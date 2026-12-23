@@ -359,6 +359,10 @@
 
     playBtn.addEventListener('click', () => {
       if (!selectedGame) return;
+      if (!baseUrl() && !selectedGame.url) {
+        statusMsg.textContent = 'برای اجرای آنلاین این بازی، آدرس سرور رام‌ها را بالا وارد کن — یا با دکمهٔ «باز کردن رام محلی» فایل .zip را مستقیم اجرا کن!';
+        return;
+      }
       launchEmulator(selectedGame.title || selectedGame.file, romUrl(selectedGame));
     });
 
@@ -376,10 +380,27 @@
       launchEmulator(file.name.replace(/\.[^.]+$/, ''), activeBlobUrl);
     });
 
+    async function loadBuiltInPreview() {
+      try {
+        const res = await fetch('assets/sega-index.json');
+        if (!res.ok) return;
+        const data = await res.json();
+        allGames = data.games || [];
+        const genres = [...new Set(allGames.map(g => g.genre).filter(Boolean))].sort();
+        genreFilter.innerHTML = '<option value="">All Genres</option>' + genres.map(x => `<option value="${x}">${x}</option>`).join('');
+        statusMsg.textContent = `✓ کاتالوگ کامل ${allGames.length} بازی لود شد! برای اجرا، آدرس سرور بازی‌ها را بالا وارد کن یا یک رام محلی باز کن.`;
+        renderList();
+      } catch (e) {}
+    }
+
     loadBtn.addEventListener('click', loadCatalog);
     searchInput.addEventListener('input', renderList);
     genreFilter.addEventListener('change', renderList);
-    if (serverInput.value) loadCatalog();
+    if (serverInput.value) {
+      loadCatalog();
+    } else {
+      loadBuiltInPreview();
+    }
   </script>
 </body>
 </html>
