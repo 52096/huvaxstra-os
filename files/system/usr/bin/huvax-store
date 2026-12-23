@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Huvax Store — shiny modern-classic catalog installer powered by Flathub and ujust."""
+"""Huvax Store — shiny bilingual catalog installer with live huvax.ir sync."""
 
 import json
 import os
 import shutil
 import subprocess
 import sys
+import urllib.request
 
-CATALOG_PATH = "/usr/share/huvax/store/catalog.json"
+LOCAL_CATALOG_PATH = "/usr/share/huvax/store/catalog.json"
+REMOTE_CATALOG_URL = "https://huvax.ir/store/catalog.json"
 ICON_PATH = "/usr/share/icons/hicolor/scalable/apps/huvax-tray.svg"
 LOGO_FALLBACK = "/usr/share/icons/hicolor/512x512/apps/huvax-logo.png"
 
@@ -57,7 +59,7 @@ QPushButton {
         stop:0 #1c3558, stop:1 #11223d);
     border: 1px solid #6fd6e8;
     border-radius: 8px;
-    padding: 7px 16px;
+    padding: 7px 14px;
     color: #dff8ff;
     font-weight: 700;
 }
@@ -77,6 +79,16 @@ QPushButton#installedBtn:hover {
     background: #78e8b8;
     color: #032016;
 }
+QPushButton#removeBtn {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #3d1d2a, stop:1 #241018);
+    border: 1px solid #e58ca4;
+    color: #ffd1dd;
+}
+QPushButton#removeBtn:hover {
+    background: #e58ca4;
+    color: #210712;
+}
 QPushButton#ujustBtn {
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #3a2e18, stop:1 #241c0f);
@@ -86,6 +98,16 @@ QPushButton#ujustBtn {
 QPushButton#ujustBtn:hover {
     background: #ecc77e;
     color: #1f1606;
+}
+QPushButton#boxBtn {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #2b2248, stop:1 #1a142d);
+    border: 1px solid #b8a3e6;
+    color: #e4d9ff;
+}
+QPushButton#boxBtn:hover {
+    background: #b8a3e6;
+    color: #120b24;
 }
 QFrame#card {
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
@@ -129,8 +151,27 @@ CAT_COLORS = {
     "AI": "#78e8b8",
     "Arcade": "#e598b5",
     "Internet": "#8cd9ff",
+    "Media": "#f5b878",
     "System": "#bfa35e",
 }
+
+
+def load_local_catalog():
+    try:
+        with open(LOCAL_CATALOG_PATH, "r", encoding="utf-8") as f:
+            return json.load(f).get("apps", [])
+    except Exception:
+        return []
+
+
+def fetch_remote_catalog():
+    req = urllib.request.Request(REMOTE_CATALOG_URL, headers={"User-Agent": "HuvaxStore/1.3"})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    apps = data.get("apps", [])
+    if not isinstance(apps, list) or not apps:
+        raise ValueError("Empty remote catalog")
+    return apps
 
 
 def get_installed_flatpaks():
@@ -148,6 +189,26 @@ def get_installed_flatpaks():
         return set()
 
 
+def get_existing_distroboxes():
+    if not shutil.which("distrobox"):
+        return set()
+    try:
+        out = subprocess.check_output(
+            ["distrobox", "list", "--no-color"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+        )
+        names = set()
+        for line in out.splitlines()[1:]:
+            parts = [p.strip() for p in line.split("|")]
+            if len(parts) >= 2 and parts[1]:
+                names.add(parts[1])
+        return names
+    except Exception:
+        return set()
+
+
 def run_in_terminal(cmd):
     if shutil.which("konsole"):
         subprocess.Popen(["konsole", "-e", "bash", "-c", f"{cmd}; echo; read -p 'Press Enter to close...'"])
@@ -157,7 +218,7 @@ def run_in_terminal(cmd):
 
 def main():
     try:
-        from PyQt6.QtCore import Qt
+        from PyQt6.QtCore import Qt, QThread, pyqtSignal
         from PyQt6.QtGui import QIcon, QPixmap
         from PyQt6.QtWidgets import (
             QApplication,
@@ -176,10 +237,6 @@ def main():
         print("ERROR: python3-pyqt6-base is required for Huvax Store.", file=sys.stderr)
         sys.exit(1)
 
-    with open(CATALOG_PATH, "r", encoding="utf-8") as f:
-        catalog = json.load(f)
-    apps = catalog.get("apps", [])
-
     icon_file = ICON_PATH if os.path.exists(ICON_PATH) else LOGO_FALLBACK
     app = QApplication(sys.argv)
     app.setStyleSheet(STYLE)
@@ -188,13 +245,13 @@ def main():
 
     win = QMainWindow()
     win.setWindowTitle("Huvax Store")
-    win.resize(900, 650)
+    win.resize(940, 670)
 
     root = QWidget()
     root.setObjectName("root")
     layout = QVBoxLayout(root)
     layout.setContentsMargins(20, 18, 20, 18)
-    layout.setSpacing(14)
+    layout.setSpacing(12)
 
     # Shiny hero header
     hero = QFrame()
@@ -210,15 +267,24 @@ def main():
     title_col.setSpacing(2)
     t = QLabel("HUVAX STORE")
     t.setStyleSheet("font-size: 19px; font-weight: 800; color: #f3efe6; letter-spacing: 1px;")
-    sub = QLabel("Curated apps & built-in ujust modules — direct from official sources")
+    sub = QLabel("Official apps, Distrobox labs & ujust recipes — live catalog from huvax.ir")
     sub.setStyleSheet("color: #9cb6d4; font-size: 12px;")
     title_col.addWidget(t)
     title_col.addWidget(sub)
     hdr.addLayout(title_col)
     hdr.addStretch()
-    count_lbl = QLabel("")
-    count_lbl.setStyleSheet("color: #ecc77e; font-size: 12px; font-weight: 700; padding-right: 8px;")
-    hdr.addWidget(count_lbl)
+
+    source_lbl = QLabel("● Local")
+    source_lbl.setStyleSheet("color: #ecc77e; font-size: 11px; font-weight: 700; padding-right: 6px;")
+    hdr.addWidget(source_lbl)
+
+    lang_btn = QPushButton("FA")
+    lang_btn.setObjectName("ujustBtn")
+    hdr.addWidget(lang_btn)
+
+    update_btn = QPushButton("↻ Update All")
+    hdr.addWidget(update_btn)
+
     refresh_btn = QPushButton("↻ Refresh")
     hdr.addWidget(refresh_btn)
     layout.addWidget(hero)
@@ -228,10 +294,11 @@ def main():
     search = QLineEdit()
     search.setPlaceholderText("Search apps, tools, or categories...")
     cat_box = QComboBox()
-    cats = ["All"] + sorted({a["category"] for a in apps})
-    cat_box.addItems(cats)
+    count_lbl = QLabel("")
+    count_lbl.setStyleSheet("color: #ecc77e; font-size: 12px; font-weight: 700; padding: 0 6px;")
     filt.addWidget(search, 3)
     filt.addWidget(cat_box, 1)
+    filt.addWidget(count_lbl)
     layout.addLayout(filt)
 
     # Scroll list
@@ -244,7 +311,22 @@ def main():
     scroll.setWidget(container)
     layout.addWidget(scroll, 1)
 
-    state = {"installed": get_installed_flatpaks()}
+    state = {
+        "apps": load_local_catalog(),
+        "installed": get_installed_flatpaks(),
+        "boxes": get_existing_distroboxes(),
+        "lang": "en",
+    }
+
+    def rebuild_cats():
+        cur = cat_box.currentText() or "All"
+        cats = ["All"] + sorted({a.get("category", "System") for a in state["apps"]})
+        cat_box.blockSignals(True)
+        cat_box.clear()
+        cat_box.addItems(cats)
+        idx = cat_box.findText(cur)
+        cat_box.setCurrentIndex(idx if idx >= 0 else 0)
+        cat_box.blockSignals(False)
 
     def clear_layout():
         while list_layout.count():
@@ -258,12 +340,17 @@ def main():
         q = search.text().strip().lower()
         cat = cat_box.currentText()
         installed = state["installed"]
+        boxes = state["boxes"]
+        is_fa = state["lang"] == "fa"
         shown = 0
 
-        for entry in apps:
-            if cat != "All" and entry["category"] != cat:
+        for entry in state["apps"]:
+            category = entry.get("category", "System")
+            if cat != "All" and category != cat:
                 continue
-            blob = f"{entry['name']} {entry['description']} {entry['category']} {entry['id']}".lower()
+            name = entry.get("name_fa") if (is_fa and entry.get("name_fa")) else entry.get("name", entry["id"])
+            desc = entry.get("description_fa") if (is_fa and entry.get("description_fa")) else entry.get("description", "")
+            blob = f"{entry.get('name', '')} {entry.get('name_fa', '')} {entry.get('description', '')} {entry.get('description_fa', '')} {category} {entry['id']}".lower()
             if q and q not in blob:
                 continue
             shown += 1
@@ -272,56 +359,122 @@ def main():
             card.setObjectName("card")
             row = QHBoxLayout(card)
             row.setContentsMargins(16, 12, 16, 12)
-            row.setSpacing(14)
+            row.setSpacing(12)
 
             info = QVBoxLayout()
             info.setSpacing(4)
-            color = CAT_COLORS.get(entry["category"], "#bfa35e")
-            is_installed = entry["type"] == "flatpak" and entry["id"] in installed
-            status_badge = "  <span style='color:#78e8b8;font-size:11px;'>● Installed</span>" if is_installed else ""
+            color = CAT_COLORS.get(category, "#bfa35e")
+            etype = entry.get("type", "flatpak")
+            is_inst = (etype == "flatpak" and entry["id"] in installed) or (etype == "distrobox" and entry["id"] in boxes)
+            badge_txt = "نصب‌شده" if is_fa else "Installed"
+            status_badge = f"  <span style='color:#78e8b8;font-size:11px;'>● {badge_txt}</span>" if is_inst else ""
             name_lbl = QLabel(
-                f"<span style='font-size:14px;font-weight:700;color:#f3efe6;'>{entry['name']}</span>"
-                f"  <span style='color:{color};font-size:11px;font-weight:700;'>[{entry['category']}]</span>"
+                f"<span style='font-size:14px;font-weight:700;color:#f3efe6;'>{name}</span>"
+                f"  <span style='color:{color};font-size:11px;font-weight:700;'>[{category}]</span>"
                 f"{status_badge}"
             )
-            desc_lbl = QLabel(entry["description"])
+            desc_lbl = QLabel(desc)
             desc_lbl.setStyleSheet("color: #9bb4d1; font-size: 12px;")
             info.addWidget(name_lbl)
             info.addWidget(desc_lbl)
             row.addLayout(info, 1)
 
-            btn = QPushButton()
-            btn.setMinimumWidth(112)
-            if entry["type"] == "flatpak":
+            if etype == "flatpak":
                 app_id = entry["id"]
-                if is_installed:
-                    btn.setText("▶ Launch")
-                    btn.setObjectName("installedBtn")
-                    btn.clicked.connect(lambda _=False, i=app_id: subprocess.Popen(["flatpak", "run", i]))
+                if is_inst:
+                    launch_btn = QPushButton("▶ اجرا" if is_fa else "▶ Launch")
+                    launch_btn.setObjectName("installedBtn")
+                    launch_btn.clicked.connect(lambda _=False, i=app_id: subprocess.Popen(["flatpak", "run", i]))
+                    rm_btn = QPushButton("حذف" if is_fa else "Remove")
+                    rm_btn.setObjectName("removeBtn")
+                    rm_btn.clicked.connect(lambda _=False, i=app_id: run_in_terminal(f"flatpak uninstall -y {i}"))
+                    row.addWidget(launch_btn)
+                    row.addWidget(rm_btn)
                 else:
-                    btn.setText("⬇ Install")
-                    btn.clicked.connect(lambda _=False, i=app_id: run_in_terminal(f"flatpak install -y flathub {i}"))
+                    inst_btn = QPushButton("⬇ نصب" if is_fa else "⬇ Install")
+                    inst_btn.setMinimumWidth(106)
+                    inst_btn.clicked.connect(lambda _=False, i=app_id: run_in_terminal(f"flatpak install -y flathub {i}"))
+                    row.addWidget(inst_btn)
+            elif etype == "distrobox":
+                box_name = entry["id"]
+                box_img = entry.get("image", "docker.io/library/ubuntu:24.04")
+                btn = QPushButton("▶ ورود" if (is_inst and is_fa) else ("▶ Enter Box" if is_inst else ("+ ساخت محیط" if is_fa else "+ Create Box")))
+                btn.setObjectName("boxBtn")
+                btn.setMinimumWidth(118)
+                if is_inst:
+                    btn.clicked.connect(lambda _=False, n=box_name: run_in_terminal(f"distrobox enter {n}"))
+                else:
+                    btn.clicked.connect(lambda _=False, n=box_name, img=box_img: run_in_terminal(f"distrobox create --name {n} --image {img} --yes && distrobox enter {n}"))
+                row.addWidget(btn)
             else:
                 recipe = entry["id"]
-                btn.setText("✦ Run ujust")
+                btn = QPushButton("✦ اجرا" if is_fa else "✦ Run ujust")
                 btn.setObjectName("ujustBtn")
+                btn.setMinimumWidth(112)
                 btn.clicked.connect(lambda _=False, r=recipe: run_in_terminal(f"ujust {r}"))
+                row.addWidget(btn)
 
-            row.addWidget(btn)
             list_layout.addWidget(card)
 
-        count_lbl.setText(f"{shown} / {len(apps)} items")
+        count_lbl.setText(f"{shown} / {len(state['apps'])}")
         list_layout.addStretch()
+
+    class CatalogWorker(QThread):
+        loaded = pyqtSignal(list)
+        failed = pyqtSignal()
+
+        def run(self):
+            try:
+                self.loaded.emit(fetch_remote_catalog())
+            except Exception:
+                self.failed.emit()
+
+    def sync_remote():
+        source_lbl.setText("● Syncing...")
+        source_lbl.setStyleSheet("color: #6fd6e8; font-size: 11px; font-weight: 700; padding-right: 6px;")
+        w = CatalogWorker(win)
+        win._cat_worker = w
+
+        def ok(apps):
+            state["apps"] = apps
+            source_lbl.setText("● Live (huvax.ir)")
+            source_lbl.setStyleSheet("color: #78e8b8; font-size: 11px; font-weight: 700; padding-right: 6px;")
+            rebuild_cats()
+            render()
+
+        def fail():
+            source_lbl.setText("● Local")
+            source_lbl.setStyleSheet("color: #ecc77e; font-size: 11px; font-weight: 700; padding-right: 6px;")
+
+        w.loaded.connect(ok)
+        w.failed.connect(fail)
+        w.start()
 
     def do_refresh():
         state["installed"] = get_installed_flatpaks()
+        state["boxes"] = get_existing_distroboxes()
+        sync_remote()
+        render()
+
+    def toggle_lang():
+        state["lang"] = "fa" if state["lang"] == "en" else "en"
+        is_fa = state["lang"] == "fa"
+        lang_btn.setText("EN" if is_fa else "FA")
+        sub.setText("نصب یک‌کلیک برنامه‌ها، محیط‌های Distrobox و دستورهای ujust — کاتالوگ زنده از huvax.ir" if is_fa else "Official apps, Distrobox labs & ujust recipes — live catalog from huvax.ir")
+        search.setPlaceholderText("جستجوی برنامه، ابزار یا دسته‌بندی..." if is_fa else "Search apps, tools, or categories...")
+        update_btn.setText("↻ آپدیت همه" if is_fa else "↻ Update All")
+        refresh_btn.setText("↻ بروزرسانی" if is_fa else "↻ Refresh")
         render()
 
     search.textChanged.connect(lambda _: render())
     cat_box.currentTextChanged.connect(lambda _: render())
     refresh_btn.clicked.connect(do_refresh)
+    update_btn.clicked.connect(lambda: run_in_terminal("flatpak update -y"))
+    lang_btn.clicked.connect(toggle_lang)
 
+    rebuild_cats()
     render()
+    sync_remote()
     win.setCentralWidget(root)
     win.show()
     sys.exit(app.exec())

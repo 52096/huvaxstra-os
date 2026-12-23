@@ -1,0 +1,223 @@
+{
+  "version": "1.3",
+  "apps": [
+    {
+      "id": "com.visualstudio.code",
+      "name": "Visual Studio Code",
+      "name_fa": "ویژوال استودیو کد",
+      "category": "Dev",
+      "description": "Code editor with debugging, Git, and extensions.",
+      "description_fa": "ویرایشگر کد حرفه‌ای با دیباگر، گیت و افزونه‌ها.",
+      "type": "flatpak"
+    },
+    {
+      "id": "io.dbeaver.DBeaverCommunity",
+      "name": "DBeaver Community",
+      "name_fa": "مدیریت دیتابیس DBeaver",
+      "category": "Dev",
+      "description": "Universal SQL and database management tool.",
+      "description_fa": "ابزار جامع مدیریت PostgreSQL، MySQL، SQLite و سایر دیتابیس‌ها.",
+      "type": "flatpak"
+    },
+    {
+      "id": "com.usebruno.Bruno",
+      "name": "Bruno",
+      "name_fa": "کلاینت API برونو",
+      "category": "Dev",
+      "description": "Fast, Git-friendly offline API client.",
+      "description_fa": "کلاینت سبک، آفلاین و سازگار با گیت برای تست API.",
+      "type": "flatpak"
+    },
+    {
+      "id": "com.jgraph.drawio.desktop",
+      "name": "draw.io",
+      "name_fa": "رسم دیاگرام draw.io",
+      "category": "Dev",
+      "description": "Diagrams, UML, and architecture charts.",
+      "description_fa": "طراحی دیاگرام معماری، UML و فلوچارت به‌صورت آفلاین.",
+      "type": "flatpak"
+    },
+    {
+      "id": "io.podman_desktop.PodmanDesktop",
+      "name": "Podman Desktop",
+      "name_fa": "پادمن دسکتاپ",
+      "category": "Dev",
+      "description": "Graphical container & image manager for Podman.",
+      "description_fa": "مدیریت گرافیکی کانتینرها و ایمیج‌های Podman.",
+      "type": "flatpak"
+    },
+    {
+      "id": "org.mozilla.firefox",
+      "name": "Firefox",
+      "name_fa": "مرورگر فایرفاکس",
+      "category": "Internet",
+      "description": "Open-source web browser from Flathub.",
+      "description_fa": "مرورگر متن‌باز و امن از مخزن رسمی Flathub.",
+      "type": "flatpak"
+    },
+    {
+      "id": "org.chromium.Chromium",
+      "name": "Chromium",
+      "name_fa": "مرورگر کرومیوم",
+      "category": "Internet",
+      "description": "Open-source browser for testing and web dev.",
+      "description_fa": "مرورگر متن‌باز مناسب تست وب و توسعه.",
+      "type": "flatpak"
+    },
+    {
+      "id": "org.localsend.localsend_app",
+      "name": "LocalSend",
+      "name_fa": "ارسال فایل محلی LocalSend",
+      "category": "Network",
+      "description": "Offline LAN file sharing between devices.",
+      "description_fa": "اشتراک‌گذاری سریع و آفلاین فایل در شبکهٔ محلی.",
+      "type": "flatpak"
+    },
+    {
+      "id": "net.jami.Jami",
+      "name": "Jami",
+      "name_fa": "تماس امن P2P جامی",
+      "category": "Network",
+      "description": "Encrypted serverless P2P voice, video, and chat.",
+      "description_fa": "تماس صوتی، تصویری و چت رمزنگاری‌شدهٔ همتا‌به‌همتا بدون سرور.",
+      "type": "flatpak"
+    },
+    {
+      "id": "org.remmina.Remmina",
+      "name": "Remmina",
+      "name_fa": "دسکتاپ از راه دور Remmina",
+      "category": "Network",
+      "description": "RDP, VNC, SSH, and SPICE remote desktop client.",
+      "description_fa": "کلاینت اتصال از راه دور RDP، VNC، SSH و SPICE.",
+      "type": "flatpak"
+    },
+    {
+      "id": "org.zaproxy.ZAP",
+      "name": "OWASP ZAP",
+      "name_fa": "اسکنر امنیتی OWASP ZAP",
+      "category": "Security",
+      "description": "Web application security scanner and proxy.",
+      "description_fa": "پراکسی و اسکنر تست نفوذ برنامه‌های وب.",
+      "type": "flatpak"
+    },
+    {
+      "id": "org.keepassxc.KeePassXC",
+      "name": "KeePassXC",
+      "name_fa": "مدیریت رمز KeePassXC",
+      "category": "Crypto",
+      "description": "Offline encrypted password manager.",
+      "description_fa": "نگه‌داری کاملاً آفلاین و رمزنگاری‌شدهٔ رمزهای عبور.",
+      "type": "flatpak"
+    },
+    {
+      "id": "org.zotero.Zotero",
+      "name": "Zotero",
+      "name_fa": "مدیریت منابع Zotero",
+      "category": "Research",
+      "description": "Academic citation and paper manager.",
+      "description_fa": "مدیریت مقالات و استنادهای پایان‌نامه و پژوهش.",
+      "type": "flatpak"
+    },
+    {
+      "id": "md.obsidian.Obsidian",
+      "name": "Obsidian",
+      "name_fa": "یادداشت‌برداری Obsidian",
+      "category": "Research",
+      "description": "Markdown knowledge base and thesis notes.",
+      "description_fa": "پایگاه دانش و یادداشت‌برداری Markdown برای پژوهش.",
+      "type": "flatpak"
+    },
+    {
+      "id": "org.libreoffice.LibreOffice",
+      "name": "LibreOffice",
+      "name_fa": "مجموعه آفیس LibreOffice",
+      "category": "Research",
+      "description": "Full offline office suite.",
+      "description_fa": "مجموعهٔ کامل و آفلاین واژه‌پرداز، صفحه‌گسترده و ارائه.",
+      "type": "flatpak"
+    },
+    {
+      "id": "org.kde.okular",
+      "name": "Okular",
+      "name_fa": "PDFخوان Okular",
+      "category": "Research",
+      "description": "Fast PDF and document viewer.",
+      "description_fa": "نمایشگر سریع و حرفه‌ای PDF و اسناد علمی.",
+      "type": "flatpak"
+    },
+    {
+      "id": "org.videolan.VLC",
+      "name": "VLC",
+      "name_fa": "پخش‌کننده ویدیو VLC",
+      "category": "Media",
+      "description": "Universal audio and video player.",
+      "description_fa": "پخش‌کنندهٔ جامع تمام فرمت‌های صوتی و تصویری.",
+      "type": "flatpak"
+    },
+    {
+      "id": "com.github.tchx84.Flatseal",
+      "name": "Flatseal",
+      "name_fa": "مدیریت دسترسی Flatseal",
+      "category": "System",
+      "description": "Manage Flatpak app permissions visually.",
+      "description_fa": "کنترل گرافیکی دسترسی‌های برنامه‌های Flatpak.",
+      "type": "flatpak"
+    },
+    {
+      "id": "org.libretro.RetroArch",
+      "name": "RetroArch",
+      "name_fa": "موتور بازی RetroArch",
+      "category": "Arcade",
+      "description": "Retro emulator engine powering Huvax Arcade.",
+      "description_fa": "موتور اجرای بازی‌های کلاسیک و سگا برای Huvax Arcade.",
+      "type": "flatpak"
+    },
+    {
+      "id": "kali-lab",
+      "name": "Kali Linux Lab (Distrobox)",
+      "name_fa": "آزمایشگاه ایزوله کالی لینوکس",
+      "category": "Security",
+      "description": "Initialize or enter the isolated Kali rolling container.",
+      "description_fa": "ساخت یا ورود به کانتینر ایزولهٔ کالی لینوکس بدون دستکاری هسته.",
+      "type": "ujust"
+    },
+    {
+      "id": "setup-local-ai",
+      "name": "Local AI (Ollama)",
+      "name_fa": "هوش مصنوعی محلی Ollama",
+      "category": "AI",
+      "description": "Run Ollama locally in an isolated Podman container.",
+      "description_fa": "اجرای مدل‌های هوش مصنوعی آفلاین در کانتینر ایزولهٔ Podman.",
+      "type": "ujust"
+    },
+    {
+      "id": "setup-student-lab",
+      "name": "Student Auto-Reset Setup",
+      "name_fa": "راه‌اندازی حساب دانشجو (Auto-Reset)",
+      "category": "System",
+      "description": "Create and enable the auto-resetting student account.",
+      "description_fa": "ایجاد کاربر student با ریست خودکار در هر بوت آزمایشگاه.",
+      "type": "ujust"
+    },
+    {
+      "id": "ubuntu-dev",
+      "name": "Ubuntu 24.04 Box",
+      "name_fa": "کانتینر توسعه Ubuntu 24.04",
+      "category": "Dev",
+      "description": "Isolated Ubuntu container via Distrobox for apt packages.",
+      "description_fa": "محیط ایزولهٔ اوبونتو با Distrobox برای نصب بسته‌های apt.",
+      "type": "distrobox",
+      "image": "docker.io/library/ubuntu:24.04"
+    },
+    {
+      "id": "arch-box",
+      "name": "Arch Linux Box",
+      "name_fa": "کانتینر توسعه Arch Linux",
+      "category": "Dev",
+      "description": "Isolated Arch rolling container via Distrobox.",
+      "description_fa": "محیط ایزولهٔ آرچ لینوکس با Distrobox.",
+      "type": "distrobox",
+      "image": "docker.io/library/archlinux:latest"
+    }
+  ]
+}
