@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://huvax.ir blob:; object-src 'none'; base-uri 'self';" />
   <title>HUVAXSTRA ARCADE PRO — بازی‌سنتر اختصاصی با لیدربورد</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <script src="vendor/arcade-pro/fflate.umd.js"></script>
@@ -209,10 +210,62 @@
     .rank-2 { color: #dce7f5; font-weight: 800; }
     .rank-3 { color: #e2a77b; font-weight: 800; }
 
-    /* Auth / Profile */
-    .auth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
-    .form-col { display: flex; flex-direction: column; gap: 10px; }
-    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+    /* Modern Auth & Security Dashboard */
+    .auth-shell {
+      max-width: 470px; margin: 16px auto; padding: 26px 24px;
+      border-color: #3a5582;
+      background: linear-gradient(160deg, rgba(16, 26, 48, 0.94), rgba(9, 14, 28, 0.96));
+    }
+    .auth-head { text-align: center; margin-bottom: 18px; }
+    .auth-head img { width: 52px; height: 52px; margin-bottom: 8px; }
+    .auth-head h2 { font-size: 20px; color: var(--gold-bright); margin-bottom: 4px; }
+    .auth-head p { font-size: 12px; color: var(--muted); }
+    .auth-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #070d1b; border: 1px solid #263d61; border-radius: 10px;
+      padding: 4px; margin-bottom: 18px;
+    }
+    .auth-sw-btn {
+      cursor: pointer; border: none; border-radius: 7px; padding: 9px;
+      font-family: inherit; font-weight: 700; font-size: 13px;
+      background: transparent; color: var(--muted); transition: all 0.15s;
+    }
+    .auth-sw-btn.active {
+      background: linear-gradient(180deg, #1b3559, #122440);
+      color: var(--cyan); border: 1px solid rgba(111, 214, 232, 0.5);
+    }
+    .form-col { display: flex; flex-direction: column; gap: 12px; }
+    .field label { display: block; font-size: 12px; color: #c7d6eb; margin-bottom: 5px; font-weight: 600; }
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { width: 100%; padding-left: 40px; }
+    .pw-eye {
+      position: absolute; left: 8px; background: transparent; border: none;
+      color: var(--muted); cursor: pointer; font-size: 15px; padding: 4px;
+    }
+    .pw-eye:hover { color: var(--cyan); }
+    .strength-bar { height: 6px; background: #070c18; border-radius: 4px; overflow: hidden; margin-top: 6px; border: 1px solid #263d61; }
+    .strength-fill { height: 100%; width: 0%; transition: width 0.2s, background 0.2s; }
+    .rules { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .rules span.ok { color: var(--mint); }
+    .alert {
+      display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--red); background: rgba(255, 122, 144, 0.12); color: #ffc2cc;
+    }
+    .alert.ok { border-color: var(--mint); background: rgba(120, 232, 184, 0.12); color: #c9ffe7; }
+    .owasp-badges {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      margin-top: 16px; padding-top: 14px; border-top: 1px dashed #284066;
+    }
+    .profile-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .avatar {
+      width: 54px; height: 54px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-px); font-size: 22px; color: #05101c;
+      background: linear-gradient(135deg, var(--cyan), var(--gold-bright));
+      box-shadow: 0 0 18px rgba(111, 214, 232, 0.35);
+    }
+    .sec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 16px; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
     .stat-box { padding: 14px; background: #090f20; border: 1px solid #2a4269; border-radius: 10px; text-align: center; }
     .stat-val { font-family: var(--font-mono); font-size: 22px; font-weight: 800; color: var(--cyan); }
     .stat-lbl { font-size: 12px; color: var(--muted); }
@@ -354,37 +407,106 @@
 
     <!-- TAB 4: ACCOUNT -->
     <section id="view-account" class="view">
-      <div id="loggedOutPanel" class="auth-grid">
-        <div class="card" style="padding:20px;">
-          <h3 style="color:var(--cyan);margin-bottom:12px;">ورود به حساب</h3>
-          <form id="loginForm" class="form-col">
-            <input name="username" dir="ltr" placeholder="Username (e.g. vakhsh)" required />
-            <input name="password" type="password" dir="ltr" placeholder="Password" required />
-            <button class="btn btn-mint" type="submit">ورود</button>
-          </form>
+      <div id="loggedOutPanel" class="card auth-shell">
+        <div class="auth-head">
+          <img src="assets/logo.png" alt="Huvaxstra" />
+          <h2>حساب کاربری Arcade Pro</h2>
+          <p>امتیاز، تاریخچه بازی و علاقه‌مندی‌ها با امنیت استاندارد OWASP</p>
         </div>
-        <div class="card" style="padding:20px;">
-          <h3 style="color:var(--gold-bright);margin-bottom:12px;">ساخت حساب جدید</h3>
-          <form id="regForm" class="form-col">
-            <input name="username" dir="ltr" placeholder="Username (3-24 eng/digits)" required />
-            <input name="display_name" placeholder="نام نمایشی (مثلاً علی / HUVI)" />
-            <input name="password" type="password" dir="ltr" placeholder="Password (min 6 chars)" required />
-            <button class="btn btn-gold" type="submit">ثبت‌نام</button>
-          </form>
+        <div class="auth-switch">
+          <button class="auth-sw-btn active" id="swLogin" type="button">ورود</button>
+          <button class="auth-sw-btn" id="swReg" type="button">ثبت‌نام جدید</button>
+        </div>
+
+        <form id="loginForm" class="form-col" autocomplete="on">
+          <div class="field">
+            <label for="loginUser">نام کاربری</label>
+            <input id="loginUser" name="username" dir="ltr" autocomplete="username" placeholder="e.g. vakhsh" style="width:100%;" required />
+          </div>
+          <div class="field">
+            <label for="loginPw">رمز عبور</label>
+            <div class="pw-wrap">
+              <input id="loginPw" name="password" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required />
+              <button class="pw-eye" type="button" data-eye="loginPw" title="Show/Hide">👁</button>
+            </div>
+          </div>
+          <button id="loginSubmitBtn" class="btn btn-mint" type="submit" style="width:100%;padding:10px;">ورود امن به حساب</button>
+        </form>
+
+        <form id="regForm" class="form-col" style="display:none;" autocomplete="on">
+          <div class="field">
+            <label for="regUser">نام کاربری (انگلیسی، ۳ تا ۲۴ کاراکتر)</label>
+            <input id="regUser" name="username" dir="ltr" autocomplete="username" pattern="[a-zA-Z0-9_.\-]{3,24}" placeholder="e.g. cyber_ali" style="width:100%;" required />
+          </div>
+          <div class="field">
+            <label for="regDisplay">نام نمایشی (اختیاری)</label>
+            <input id="regDisplay" name="display_name" maxlength="32" placeholder="مثلاً علی / HUVI" style="width:100%;" />
+          </div>
+          <div class="field">
+            <label for="regPw">رمز عبور قوی</label>
+            <div class="pw-wrap">
+              <input id="regPw" name="password" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="حداقل ۸ کاراکتر (حرف + عدد)" required />
+              <button class="pw-eye" type="button" data-eye="regPw" title="Show/Hide">👁</button>
+            </div>
+            <div class="strength-bar"><div id="pwFill" class="strength-fill"></div></div>
+            <div class="rules" id="pwRules">
+              <span id="rLen">○ حداقل ۸ کاراکتر</span>
+              <span id="rAlpha">○ حرف انگلیسی</span>
+              <span id="rNum">○ عدد</span>
+              <span id="rExtra">○ نماد یا ۱۲+</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="regPw2">تکرار رمز عبور</label>
+            <input id="regPw2" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••" style="width:100%;" required />
+          </div>
+          <button id="regSubmitBtn" class="btn btn-gold" type="submit" style="width:100%;padding:10px;">ساخت حساب کاربری</button>
+        </form>
+
+        <div id="authMsg" class="alert"></div>
+        <div class="owasp-badges">
+          <span class="pill mint">Argon2id / Bcrypt</span>
+          <span class="pill">CSRF Guard</span>
+          <span class="pill gold">Rate Limited</span>
+          <span class="pill">HttpOnly Strict</span>
         </div>
       </div>
 
-      <div id="loggedInPanel" class="card" style="padding:20px;display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div>
-            <h2 id="profileName" style="color:var(--gold-bright);"></h2>
-            <div id="profileUser" class="mono" style="color:var(--muted);font-size:12px;"></div>
+      <div id="loggedInPanel" style="display:none;">
+        <div class="card" style="padding:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="profile-head">
+              <div class="avatar" id="profileAvatar">H</div>
+              <div>
+                <h2 id="profileName" style="color:var(--gold-bright);"></h2>
+                <div id="profileUser" class="mono" style="color:var(--muted);font-size:12px;"></div>
+                <div id="activeSessLbl" style="color:var(--mint);font-size:12px;margin-top:2px;"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="logoutAllBtn" class="btn btn-gold btn-sm" type="button">خروج از همه دستگاه‌ها</button>
+              <button id="logoutBtn" class="btn btn-pink btn-sm" type="button">خروج</button>
+            </div>
           </div>
-          <button id="logoutBtn" class="btn btn-pink btn-sm" type="button">خروج</button>
+          <div class="stats-row" id="profileStats"></div>
         </div>
-        <div class="stats-row" id="profileStats"></div>
+
+        <div class="sec-grid">
+          <div class="card" style="padding:20px;">
+            <h3 style="color:var(--cyan);margin-bottom:12px;">🔒 تغییر رمز عبور</h3>
+            <form id="pwChangeForm" class="form-col">
+              <input name="current_password" type="password" dir="ltr" autocomplete="current-password" placeholder="رمز عبور فعلی" required />
+              <input name="new_password" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="رمز جدید (حداقل ۸ کاراکتر، حرف + عدد)" required />
+              <button class="btn btn-mint btn-sm" type="submit">ذخیره رمز جدید و خروج سایر دستگاه‌ها</button>
+            </form>
+            <div id="pwChgMsg" class="alert"></div>
+          </div>
+          <div class="card" style="padding:20px;">
+            <h3 style="color:var(--gold-bright);margin-bottom:12px;">🛡 آخرین رویدادهای امنیتی حساب</h3>
+            <div id="secEventsBox" style="font-size:12px;color:var(--muted);"></div>
+          </div>
+        </div>
       </div>
-      <div id="authMsg" style="margin-top:12px;font-size:13px;color:var(--pink);"></div>
     </section>
   </main>
 
@@ -433,17 +555,30 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    }
+
     async function api(action, opts = {}) {
+      const method = opts.method || 'GET';
+      const headers = {};
+      if (opts.body) headers['Content-Type'] = 'application/json';
+      if (method !== 'GET') {
+        const tok = state.csrf || getCookie('huvax_csrf');
+        if (tok) headers['X-CSRF-Token'] = tok;
+      }
       const qs = new URLSearchParams({ action, ...(opts.query || {}) }).toString();
       const res = await fetch(`${API_URL}?${qs}`, {
-        method: opts.method || 'GET',
+        method,
         credentials: 'same-origin',
-        headers: opts.body ? { 'Content-Type': 'application/json' } : {},
+        headers,
         body: opts.body ? JSON.stringify(opts.body) : undefined,
       });
       const text = await res.text();
       let data;
       try { data = JSON.parse(text); } catch { throw new Error('PHP backend not active on this host'); }
+      if (data && data.csrf) state.csrf = data.csrf;
       if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
       state.apiAvailable = true;
       return data;
@@ -461,6 +596,50 @@
       });
     });
 
+    function showAlert(el, msg, ok = false) {
+      el.textContent = msg;
+      el.className = ok ? 'alert ok' : 'alert';
+      el.style.display = msg ? 'block' : 'none';
+    }
+
+    // Modern auth switcher, password eye toggle & strength meter
+    $('swLogin').addEventListener('click', () => {
+      $('swLogin').classList.add('active');
+      $('swReg').classList.remove('active');
+      $('loginForm').style.display = 'flex';
+      $('regForm').style.display = 'none';
+      showAlert($('authMsg'), '');
+    });
+    $('swReg').addEventListener('click', () => {
+      $('swReg').classList.add('active');
+      $('swLogin').classList.remove('active');
+      $('regForm').style.display = 'flex';
+      $('loginForm').style.display = 'none';
+      showAlert($('authMsg'), '');
+    });
+    document.querySelectorAll('.pw-eye').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inp = $(btn.dataset.eye);
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+    });
+    $('regPw').addEventListener('input', (e) => {
+      const p = e.target.value;
+      const rLen = p.length >= 8;
+      const rAlpha = /[A-Za-z]/.test(p);
+      const rNum = /\d/.test(p);
+      const rExtra = /[^A-Za-z0-9]/.test(p) || p.length >= 12;
+      const setR = (id, ok, lbl) => { $(id).className = ok ? 'ok' : ''; $(id).textContent = (ok ? '● ' : '○ ') + lbl; };
+      setR('rLen', rLen, 'حداقل ۸ کاراکتر');
+      setR('rAlpha', rAlpha, 'حرف انگلیسی');
+      setR('rNum', rNum, 'عدد');
+      setR('rExtra', rExtra, 'نماد یا ۱۲+');
+      const score = [rLen, rAlpha, rNum, rExtra].filter(Boolean).length;
+      const fill = $('pwFill');
+      fill.style.width = (score * 25) + '%';
+      fill.style.background = score <= 1 ? 'var(--red)' : (score === 2 ? 'var(--gold)' : (score === 3 ? 'var(--cyan)' : 'var(--mint)'));
+    });
+
     // Auth UI sync
     function syncAuthUI() {
       const btn = $('accountTabBtn');
@@ -468,8 +647,10 @@
         btn.textContent = `👤 ${state.user.display_name}`;
         $('loggedOutPanel').style.display = 'none';
         $('loggedInPanel').style.display = 'block';
+        $('profileAvatar').textContent = (state.user.display_name || 'H').charAt(0).toUpperCase();
         $('profileName').textContent = state.user.display_name;
         $('profileUser').textContent = `@${state.user.username}`;
+        $('activeSessLbl').textContent = `● ${state.user.active_sessions || 1} نشست فعال امن`;
         const st = state.user.stats || {};
         $('profileStats').innerHTML = `
           <div class="stat-box"><div class="stat-val">${(st.total_best_score || 0).toLocaleString()}</div><div class="stat-lbl">مجموع بهترین امتیازها</div></div>
@@ -477,9 +658,13 @@
           <div class="stat-box"><div class="stat-val">${st.sessions || 0}</div><div class="stat-lbl">دفعات اجرا</div></div>
           <div class="stat-box"><div class="stat-val">${fmtDur(st.total_seconds || 0)}</div><div class="stat-lbl">مجموع زمان بازی</div></div>
         `;
+        const evs = state.user.security_events || [];
+        $('secEventsBox').innerHTML = evs.length
+          ? evs.map(ev => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #223557;"><span class="mono" style="color:var(--cyan);">${esc(ev.event)}</span><span>${fmtDate(ev.created_at)}</span></div>`).join('')
+          : 'هنوز رویدادی ثبت نشده.';
       } else {
         btn.textContent = '👤 ورود / ثبت‌نام';
-        $('loggedOutPanel').style.display = 'grid';
+        $('loggedOutPanel').style.display = 'block';
         $('loggedInPanel').style.display = 'none';
       }
       renderList();
@@ -499,38 +684,67 @@
 
     $('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      $('authMsg').textContent = '';
-      const fd = new FormData(e.target);
+      showAlert($('authMsg'), '');
+      const b = $('loginSubmitBtn');
+      b.disabled = true; b.textContent = 'در حال بررسی...';
       try {
+        const fd = new FormData(e.target);
         const d = await api('login', { method: 'POST', body: Object.fromEntries(fd) });
         state.user = d.user;
+        e.target.reset();
         syncAuthUI();
-        $('authMsg').style.color = 'var(--mint)';
-        $('authMsg').textContent = `خوش اومدی ${state.user.display_name}!`;
       } catch (err) {
-        $('authMsg').style.color = 'var(--red)';
-        $('authMsg').textContent = err.message;
+        showAlert($('authMsg'), err.message, false);
+      } finally {
+        b.disabled = false; b.textContent = 'ورود امن به حساب';
       }
     });
 
     $('regForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      $('authMsg').textContent = '';
-      const fd = new FormData(e.target);
+      showAlert($('authMsg'), '');
+      if ($('regPw').value !== $('regPw2').value) {
+        showAlert($('authMsg'), 'رمز عبور و تکرار آن یکسان نیستند.', false);
+        return;
+      }
+      const b = $('regSubmitBtn');
+      b.disabled = true; b.textContent = 'در حال ساخت حساب...';
       try {
+        const fd = new FormData(e.target);
         const d = await api('register', { method: 'POST', body: Object.fromEntries(fd) });
         state.user = d.user;
+        e.target.reset();
         syncAuthUI();
-        $('authMsg').style.color = 'var(--mint)';
-        $('authMsg').textContent = `حساب ساخته شد! خوش اومدی ${state.user.display_name} ✨`;
       } catch (err) {
-        $('authMsg').style.color = 'var(--red)';
-        $('authMsg').textContent = err.message;
+        showAlert($('authMsg'), err.message, false);
+      } finally {
+        b.disabled = false; b.textContent = 'ساخت حساب کاربری';
+      }
+    });
+
+    $('pwChangeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showAlert($('pwChgMsg'), '');
+      try {
+        const fd = new FormData(e.target);
+        const d = await api('change_password', { method: 'POST', body: Object.fromEntries(fd) });
+        state.user = d.user;
+        e.target.reset();
+        syncAuthUI();
+        showAlert($('pwChgMsg'), 'رمز عبور با موفقیت تغییر کرد و سایر نشست‌ها بسته شدند.', true);
+      } catch (err) {
+        showAlert($('pwChgMsg'), err.message, false);
       }
     });
 
     $('logoutBtn').addEventListener('click', async () => {
       try { await api('logout', { method: 'POST' }); } catch {}
+      state.user = null;
+      syncAuthUI();
+    });
+
+    $('logoutAllBtn').addEventListener('click', async () => {
+      try { await api('logout_all', { method: 'POST' }); } catch {}
       state.user = null;
       syncAuthUI();
     });
