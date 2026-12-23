@@ -32,11 +32,12 @@ This creates:
 
 ## 2. Serve the Directory
 
-Any static web server works (example with **Caddy**):
+Any static web server works (example with **Caddy** — including CORS so the **web Arcade** at `arcade.html` can load `index.json` and boot ROMs in the browser):
 
 ```text
 games.example.ir {
     root * /var/www/huvaxstra-games/sega
+    header Access-Control-Allow-Origin "*"
     file_server
 }
 ```

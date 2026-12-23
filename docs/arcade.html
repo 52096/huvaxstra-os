@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUVAXSTRA ARCADE — بازی‌سنتر آنلاین سگا</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-0: #0b1020;
+      --bg-card: rgba(12, 18, 34, 0.84);
+      --line: #344a6e;
+      --cyan: #6fd6e8;
+      --gold: #bfa35e;
+      --gold-bright: #ecc77e;
+      --mint: #78e8b8;
+      --pink: #e598b5;
+      --text: #f3efe6;
+      --muted: #a6b7d1;
+      --font-fa: 'Vazirmatn', system-ui, sans-serif;
+      --font-px: 'Press Start 2P', 'Silkscreen', monospace;
+      --font-px2: 'Silkscreen', 'JetBrains Mono', monospace;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--font-fa);
+      background-color: var(--bg-0);
+      background-image:
+        linear-gradient(180deg, rgba(7,11,22,0.58) 0%, rgba(10,14,26,0.78) 55%, rgba(6,9,18,0.92) 100%),
+        url('assets/wallpaper.jpg');
+      background-size: cover;
+      background-position: center bottom;
+      background-attachment: fixed;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 18px 48px; }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(8, 12, 24, 0.92);
+      border-bottom: 2px solid var(--line);
+      backdrop-filter: blur(6px);
+    }
+    .nav {
+      max-width: 1180px; margin: 0 auto; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--gold-bright); }
+    .brand img { width: 32px; height: 32px; }
+    .brand span { font-family: var(--font-px2); font-size: 16px; font-weight: 700; }
+    .px-box {
+      background: var(--bg-card);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--line);
+      box-shadow: 5px 5px 0 rgba(3, 6, 14, 0.72);
+    }
+    .btn {
+      cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: inherit; font-weight: 700; font-size: 13px;
+      padding: 8px 15px; border: 2px solid var(--pink);
+      background: #2b1a30; color: #ffe0ec;
+      box-shadow: 3px 3px 0 #04070f;
+    }
+    .btn:hover { background: var(--pink); color: #190814; }
+    .btn-cyan { border-color: var(--cyan); background: #102b3d; color: #d8f8ff; }
+    .btn-cyan:hover { background: var(--cyan); color: #04101a; }
+    .btn-mint { border-color: var(--mint); background: #103329; color: #d0ffeb; }
+    .btn-mint:hover { background: var(--mint); color: #041e15; }
+    .btn-gold { border-color: var(--gold); background: #2c2414; color: #fae3af; }
+    .btn-gold:hover { background: var(--gold-bright); color: #1c1506; }
+
+    .hero { padding: 26px 0 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .hero h1 { font-family: var(--font-px); font-size: clamp(18px, 3vw, 28px); color: var(--gold-bright); text-shadow: 3px 3px 0 #03060f; direction: ltr; }
+    .hero p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+    /* Server & Search Bar */
+    .bar { padding: 14px; display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+    input, select {
+      background: #080e1d; color: var(--text);
+      border: 2px solid var(--line); padding: 8px 12px;
+      font-family: var(--font-mono); font-size: 13px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--pink); }
+    .grow { flex: 1 1 260px; }
+
+    /* Emulator CRT Stage */
+    .stage { display: none; margin-bottom: 20px; padding: 16px; border-color: var(--pink); }
+    .stage.active { display: block; }
+    .stage-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .stage-title { font-size: 17px; font-weight: 800; color: var(--gold-bright); }
+    .emu-frame {
+      width: 100%; max-width: 820px; aspect-ratio: 4 / 3;
+      margin: 0 auto; background: #03060e;
+      border: 4px solid #3c5480; overflow: hidden;
+    }
+    #game { width: 100%; height: 100%; }
+    .controls-hint {
+      text-align: center; margin-top: 10px; font-size: 12px; color: var(--muted); font-family: var(--font-mono); direction: ltr;
+    }
+
+    /* Main Split Layout */
+    .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+    .list-box { padding: 12px; max-height: 600px; overflow-y: auto; }
+    .game-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border: 1px solid #24395c; background: rgba(9, 15, 29, 0.85);
+      margin-bottom: 7px; cursor: pointer;
+    }
+    .game-row:hover, .game-row.selected { border-color: var(--pink); background: rgba(39, 28, 60, 0.9); }
+    .g-title { font-weight: 700; font-size: 14px; color: var(--text); direction: ltr; text-align: start; }
+    .g-sub { font-size: 11px; color: var(--muted); font-family: var(--font-mono); direction: ltr; }
+    .detail-box { padding: 18px; position: sticky; top: 76px; border-color: var(--gold); }
+    .d-title { font-size: 20px; font-weight: 900; color: var(--gold-bright); direction: ltr; text-align: start; margin-bottom: 8px; }
+    .d-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; direction: ltr; }
+    .pill {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border: 1px solid var(--cyan); color: var(--cyan); background: rgba(111,214,232,0.08);
+    }
+    .pill.gold { border-color: var(--gold); color: var(--gold-bright); background: rgba(191,163,94,0.1); }
+    .pill.mint { border-color: var(--mint); color: var(--mint); background: rgba(120,232,184,0.08); }
+    .d-story {
+      background: #080e1d; border: 1px solid #263d61; padding: 12px;
+      font-size: 13px; line-height: 1.7; color: #dbe9fa;
+      max-height: 260px; overflow-y: auto; margin-bottom: 14px; direction: ltr; text-align: left;
+      white-space: pre-wrap;
+    }
+    .status { font-size: 12px; color: var(--mint); margin-bottom: 8px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .detail-box { position: static; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="Huvaxstra OS" />
+        <span>HUVAXSTRA <strong style="color:var(--pink)">ARCADE</strong></span>
+      </a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <label class="btn btn-gold" for="localRomInput">📂 باز کردن رام محلی</label>
+        <input id="localRomInput" type="file" accept=".zip,.md,.gen,.bin,.smd,.gg,.sms" hidden />
+        <a class="btn btn-cyan" href="index.html">← بازگشت به لندینگ</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>HUVAXSTRA ARCADE</h1>
+        <p>بازی‌سنتر آنلاین سگا جنسیس / مگادرایو — مستقیم روی مرورگر (با EmulatorJS / WebAssembly) یا از روی فایل رام خودت! 🎮</p>
+      </div>
+      <div id="countBadge" class="pill gold" style="font-size:12px;padding:6px 12px;">READY</div>
+    </section>
+
+    <!-- Server URL + Filter bar -->
+    <div class="px-box bar">
+      <input id="serverInput" class="grow" dir="ltr" type="url" placeholder="Game server URL (e.g. https://games.example.ir/sega)" />
+      <button id="loadBtn" class="btn btn-cyan" type="button">↻ بارگذاری لیست</button>
+      <input id="searchInput" class="grow" dir="ltr" type="search" placeholder="Search 1,699 Sega games..." />
+      <select id="genreFilter" dir="ltr"><option value="">All Genres</option></select>
+    </div>
+
+    <div id="statusMsg" class="status">آدرس سرور بازی‌ها را وارد کن، یا با دکمهٔ «باز کردن رام محلی» همین الان یک فایل .zip/.md/.bin را مستقیم توی مرورگر اجرا کن!</div>
+
+    <!-- Playable Browser CRT Stage -->
+    <section id="stage" class="px-box stage">
+      <div class="stage-head">
+        <div class="stage-title" id="playingTitle">Playing...</div>
+        <button id="closeStage" class="btn" type="button">✕ بستن بازی</button>
+      </div>
+      <div class="emu-frame">
+        <div id="game"></div>
+      </div>
+      <div class="controls-hint">
+        Keyboard: Arrows = D-Pad · Z/X/C = A/B/C · Enter = Start · Shift = Select (or connect a USB/Bluetooth Gamepad!)
+      </div>
+    </section>
+
+    <!-- Split Catalog + Details -->
+    <div class="grid">
+      <div id="listBox" class="px-box list-box">
+        <div style="padding:18px;color:var(--muted);text-align:center;">
+          هنوز لیستی لود نشده. بعد از آپلود پوشهٔ <code>sega/</code> (شامل <code>index.json</code>) روی سرور، آدرسش را بالا بزن!
+        </div>
+      </div>
+      <aside class="px-box detail-box">
+        <div class="d-title" id="dTitle">Select a game</div>
+        <div class="d-pills" id="dPills"></div>
+        <div class="d-story" id="dStory">Click any title to view its release year, genre, developer, publisher, players, serial code, and story — then hit Play right in your browser!</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="playBtn" class="btn btn-mint" type="button" disabled>▶ اجرا در مرورگر</button>
+          <a id="dlBtn" class="btn btn-gold" href="#" download style="display:none;">⬇ دانلود فایل</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const serverInput = document.getElementById('serverInput');
+    const loadBtn = document.getElementById('loadBtn');
+    const searchInput = document.getElementById('searchInput');
+    const genreFilter = document.getElementById('genreFilter');
+    const statusMsg = document.getElementById('statusMsg');
+    const countBadge = document.getElementById('countBadge');
+    const listBox = document.getElementById('listBox');
+    const dTitle = document.getElementById('dTitle');
+    const dPills = document.getElementById('dPills');
+    const dStory = document.getElementById('dStory');
+    const playBtn = document.getElementById('playBtn');
+    const dlBtn = document.getElementById('dlBtn');
+    const stage = document.getElementById('stage');
+    const playingTitle = document.getElementById('playingTitle');
+    const closeStage = document.getElementById('closeStage');
+    const localRomInput = document.getElementById('localRomInput');
+
+    // Optional default server URL (set once uploaded, or override via ?server=...)
+    const DEFAULT_SERVER = '';
+    const params = new URLSearchParams(location.search);
+    const saved = localStorage.getItem('huvaxstra_arcade_server') || DEFAULT_SERVER;
+    serverInput.value = params.get('server') || saved;
+
+    let allGames = [];
+    let selectedGame = null;
+    let activeBlobUrl = null;
+
+    function baseUrl() {
+      return serverInput.value.trim().replace(/\/+$/, '');
+    }
+
+    function romUrl(g) {
+      if (g.url) return g.url;
+      return `${baseUrl()}/${encodeURIComponent(g.file)}`;
+    }
+
+    function setPills(g) {
+      dPills.innerHTML = '';
+      const add = (txt, cls = '') => {
+        const s = document.createElement('span');
+        s.className = 'pill ' + cls;
+        s.textContent = txt;
+        dPills.appendChild(s);
+      };
+      if (g.year) add(String(g.year), 'gold');
+      if (g.genre) add(g.genre);
+      if (g.players) add(`${g.players}P`, 'mint');
+      if (g.developer) add(`Dev: ${g.developer}`);
+      if (g.publisher) add(`Pub: ${g.publisher}`);
+      if (g.region) add(g.region, 'gold');
+      if (g.rating != null) add(`★ ${g.rating}/5`, 'gold');
+      if (g.serial) add(g.serial);
+      if (g.size) add(`${(g.size / 1024 / 1024).toFixed(2)} MB`);
+    }
+
+    function selectGame(g, rowEl) {
+      selectedGame = g;
+      document.querySelectorAll('.game-row.selected').forEach(el => el.classList.remove('selected'));
+      if (rowEl) rowEl.classList.add('selected');
+      dTitle.textContent = g.title || g.file;
+      setPills(g);
+      dStory.textContent = g.story || 'No synopsis available for this title.';
+      playBtn.disabled = false;
+      dlBtn.href = romUrl(g);
+      dlBtn.style.display = baseUrl() || g.url ? 'inline-flex' : 'none';
+    }
+
+    function renderList() {
+      const q = searchInput.value.trim().toLowerCase();
+      const gf = genreFilter.value;
+      const filtered = allGames.filter(g => {
+        if (gf && (g.genre || '') !== gf) return false;
+        if (!q) return true;
+        return `${g.title || ''} ${g.file || ''} ${g.developer || ''} ${g.publisher || ''} ${g.genre || ''} ${g.year || ''}`.toLowerCase().includes(q);
+      });
+      countBadge.textContent = `${filtered.length} / ${allGames.length} GAMES`;
+      const slice = filtered.slice(0, 250);
+      listBox.innerHTML = '';
+      if (!slice.length) {
+        listBox.innerHTML = '<div style="padding:18px;color:var(--muted);text-align:center;">No matching games found.</div>';
+        return;
+      }
+      slice.forEach(g => {
+        const row = document.createElement('div');
+        row.className = 'game-row' + (selectedGame && selectedGame.file === g.file ? ' selected' : '');
+        const left = document.createElement('div');
+        const t = document.createElement('div');
+        t.className = 'g-title';
+        t.textContent = g.title || g.file;
+        const sub = document.createElement('div');
+        sub.className = 'g-sub';
+        sub.textContent = [g.year, g.genre, g.region].filter(Boolean).join(' · ');
+        left.appendChild(t);
+        left.appendChild(sub);
+        const tag = document.createElement('span');
+        tag.className = 'pill mint';
+        tag.textContent = '▶';
+        row.appendChild(left);
+        row.appendChild(tag);
+        row.addEventListener('click', () => selectGame(g, row));
+        listBox.appendChild(row);
+      });
+      if (filtered.length > slice.length) {
+        const more = document.createElement('div');
+        more.style.cssText = 'padding:10px;text-align:center;color:var(--muted);font-size:12px;';
+        more.textContent = `Showing first ${slice.length} of ${filtered.length} — narrow your search to see more.`;
+        listBox.appendChild(more);
+      }
+    }
+
+    async function loadCatalog() {
+      const url = baseUrl();
+      if (!url) {
+        statusMsg.textContent = 'لطفاً آدرس سرور بازی‌ها را وارد کن (مثلاً https://games.example.ir/sega).';
+        return;
+      }
+      localStorage.setItem('huvaxstra_arcade_server', url);
+      statusMsg.textContent = 'در حال دریافت index.json...';
+      try {
+        const res = await fetch(`${url}/index.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        allGames = data.games || [];
+        const genres = [...new Set(allGames.map(g => g.genre).filter(Boolean))].sort();
+        genreFilter.innerHTML = '<option value="">All Genres</option>' + genres.map(x => `<option value="${x}">${x}</option>`).join('');
+        statusMsg.textContent = `✓ ${allGames.length} بازی لود شد! روی هر بازی کلیک کن تا داستانش را ببینی یا اجرا کنی.`;
+        renderList();
+      } catch (err) {
+        statusMsg.textContent = `خطا در خواندن کاتالوگ (${err.message}). مطمئن شو index.json و CORS (Access-Control-Allow-Origin: *) روی سرور فعاله.`;
+      }
+    }
+
+    function launchEmulator(title, url) {
+      playingTitle.textContent = `▶ ${title}`;
+      stage.classList.add('active');
+      stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      // Reset emulator container cleanly
+      const frame = document.querySelector('.emu-frame');
+      frame.innerHTML = '<div id="game"></div>';
+      document.querySelectorAll('script[data-ejs]').forEach(s => s.remove());
+
+      window.EJS_player = '#game';
+      window.EJS_core = 'segaMD';
+      window.EJS_gameName = title;
+      window.EJS_color = '#6fd6e8';
+      window.EJS_startOnLoaded = true;
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_gameUrl = url;
+
+      const s = document.createElement('script');
+      s.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      s.dataset.ejs = '1';
+      document.body.appendChild(s);
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (!selectedGame) return;
+      launchEmulator(selectedGame.title || selectedGame.file, romUrl(selectedGame));
+    });
+
+    closeStage.addEventListener('click', () => {
+      stage.classList.remove('active');
+      document.querySelector('.emu-frame').innerHTML = '<div id="game"></div>';
+      if (activeBlobUrl) { URL.revokeObjectURL(activeBlobUrl); activeBlobUrl = null; }
+    });
+
+    localRomInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
+      activeBlobUrl = URL.createObjectURL(file);
+      launchEmulator(file.name.replace(/\.[^.]+$/, ''), activeBlobUrl);
+    });
+
+    loadBtn.addEventListener('click', loadCatalog);
+    searchInput.addEventListener('input', renderList);
+    genreFilter.addEventListener('change', renderList);
+    if (serverInput.value) loadCatalog();
+  </script>
+</body>
+</html>
