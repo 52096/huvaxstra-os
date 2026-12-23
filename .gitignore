@@ -6,3 +6,5 @@ cosign.private
 .DS_Store
 Thumbs.db
 /.bluebuild-scripts_*
+__pycache__/
+*.pyc
