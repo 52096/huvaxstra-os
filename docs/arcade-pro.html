@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUVAXSTRA ARCADE PRO — بازی‌سنتر اختصاصی با لیدربورد</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <script src="vendor/arcade-pro/fflate.umd.js"></script>
+  <script src="vendor/arcade-pro/nostalgist.umd.js"></script>
+  <style>
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('vendor/arcade-pro/fonts/Vazirmatn.woff2') format('woff2');
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      src: url('vendor/arcade-pro/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Silkscreen';
+      src: url('vendor/arcade-pro/fonts/Silkscreen-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-0: #080c18;
+      --bg-card: rgba(12, 18, 34, 0.86);
+      --bg-panel: rgba(9, 14, 28, 0.92);
+      --line: #2d446b;
+      --cyan: #6fd6e8;
+      --gold: #bfa35e;
+      --gold-bright: #ecc77e;
+      --mint: #78e8b8;
+      --pink: #e598b5;
+      --red: #ff7a90;
+      --text: #f3efe6;
+      --muted: #9eb2ce;
+      --font-fa: 'Vazirmatn', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-px: 'Silkscreen', 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--font-fa);
+      background-color: var(--bg-0);
+      background-image:
+        linear-gradient(180deg, rgba(6, 10, 20, 0.56) 0%, rgba(9, 13, 25, 0.80) 52%, rgba(5, 8, 16, 0.95) 100%),
+        url('assets/wallpaper.jpg');
+      background-size: cover;
+      background-position: center bottom;
+      background-attachment: fixed;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 11, 22, 0.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .nav {
+      max-width: 1240px; margin: 0 auto; padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--gold-bright); }
+    .brand img { width: 32px; height: 32px; }
+    .brand span { font-family: var(--font-px); font-size: 15px; direction: ltr; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      cursor: pointer; font-family: inherit; font-weight: 700; font-size: 13px;
+      padding: 7px 14px; border-radius: 8px;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(111, 214, 232, 0.08); }
+    .tab-btn.active {
+      color: #06101c; background: linear-gradient(180deg, #f2d594, #cfa95a);
+      border-color: #fae4b0;
+    }
+
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 18px 56px; }
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(2, 6, 15, 0.55);
+    }
+    .btn {
+      cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: inherit; font-weight: 700; font-size: 13px;
+      padding: 8px 14px; border-radius: 8px;
+      border: 1px solid var(--cyan); background: #102b40; color: #dcf8ff;
+      transition: all 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--cyan); color: #04121d; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold { border-color: var(--gold); background: #2c2414; color: #fae3af; }
+    .btn-gold:hover:not(:disabled) { background: var(--gold-bright); color: #1b1406; }
+    .btn-mint { border-color: var(--mint); background: #103329; color: #d0ffeb; }
+    .btn-mint:hover:not(:disabled) { background: var(--mint); color: #041e15; }
+    .btn-pink { border-color: var(--pink); background: #2e182e; color: #ffe0ec; }
+    .btn-pink:hover:not(:disabled) { background: var(--pink); color: #1a0814; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    input, select, textarea {
+      background: #080e1d; color: var(--text);
+      border: 1px solid #304973; border-radius: 8px;
+      padding: 8px 12px; font-family: inherit; font-size: 13px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+    .mono { font-family: var(--font-mono); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Filters bar */
+    .filter-bar { padding: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .grow { flex: 1 1 220px; }
+    .status-line { font-size: 12px; color: var(--mint); margin-bottom: 12px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    /* Stage */
+    .stage { display: none; padding: 16px; margin-bottom: 18px; border-color: var(--pink); }
+    .stage.active { display: block; }
+    .stage-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .stage-title { font-size: 17px; font-weight: 800; color: var(--gold-bright); direction: ltr; }
+    .stage-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .emu-wrap {
+      position: relative; width: 100%; max-width: 820px; aspect-ratio: 4 / 3;
+      margin: 0 auto; background: #03060e;
+      border: 3px solid #38517d; border-radius: 10px; overflow: hidden;
+    }
+    .emu-wrap canvas {
+      width: 100% !important; height: 100% !important;
+      display: block; object-fit: contain;
+    }
+    /* Display shaders */
+    .emu-wrap.shader-sharp canvas { image-rendering: pixelated; filter: none; }
+    .emu-wrap.shader-crt canvas { image-rendering: pixelated; filter: contrast(1.08) saturate(1.12); }
+    .emu-wrap.shader-crt::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px);
+    }
+    .emu-wrap.shader-glow canvas { image-rendering: pixelated; filter: contrast(1.1) brightness(1.06) drop-shadow(0 0 8px rgba(111,214,232,0.28)); }
+    .emu-wrap.shader-smooth canvas { image-rendering: auto; filter: saturate(1.06); }
+
+    .score-bar {
+      max-width: 820px; margin: 12px auto 0;
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      padding: 10px 12px; background: var(--bg-panel); border: 1px solid #2b4269; border-radius: 10px;
+    }
+    .touch-pad {
+      display: none; max-width: 820px; margin: 10px auto 0;
+      justify-content: space-between; align-items: center; gap: 10px;
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .touch-pad { display: flex; }
+    }
+    .dpad { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; direction: ltr; }
+    .tbtn {
+      height: 42px; min-width: 44px; border-radius: 8px;
+      border: 1px solid #496799; background: rgba(17, 29, 52, 0.9);
+      color: var(--text); font-weight: 800; font-size: 13px; user-select: none; touch-action: manipulation;
+    }
+    .tbtn:active { background: var(--cyan); color: #05101c; }
+
+    /* Catalog grid */
+    .split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+    .list-box { padding: 12px; max-height: 620px; overflow-y: auto; }
+    .game-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 8px;
+      border: 1px solid #23385c; background: rgba(9, 14, 28, 0.85);
+      margin-bottom: 7px; cursor: pointer;
+    }
+    .game-row:hover, .game-row.selected { border-color: var(--pink); background: rgba(40, 27, 60, 0.9); }
+    .g-title { font-weight: 700; font-size: 14px; direction: ltr; text-align: start; }
+    .g-sub { font-size: 11px; color: var(--muted); font-family: var(--font-mono); direction: ltr; }
+
+    .detail-box { padding: 18px; position: sticky; top: 72px; border-color: var(--gold); }
+    .d-title { font-size: 20px; font-weight: 900; color: var(--gold-bright); direction: ltr; text-align: start; margin-bottom: 8px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; direction: ltr; }
+    .pill {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 6px;
+      border: 1px solid var(--cyan); color: var(--cyan); background: rgba(111,214,232,0.08);
+    }
+    .pill.gold { border-color: var(--gold); color: var(--gold-bright); background: rgba(191,163,94,0.12); }
+    .pill.mint { border-color: var(--mint); color: var(--mint); background: rgba(120,232,184,0.09); }
+    .d-story {
+      background: #080e1d; border: 1px solid #263d61; border-radius: 8px; padding: 12px;
+      font-size: 13px; line-height: 1.7; color: #dbe9fa;
+      max-height: 220px; overflow-y: auto; margin-bottom: 12px; direction: ltr; text-align: left; white-space: pre-wrap;
+    }
+
+    /* Tables (leaderboard / history) */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #223557; text-align: right; }
+    th { color: var(--gold-bright); font-size: 12px; background: rgba(9, 14, 28, 0.7); }
+    tr:hover td { background: rgba(111, 214, 232, 0.05); }
+    .rank-1 { color: #ffd970; font-weight: 900; }
+    .rank-2 { color: #dce7f5; font-weight: 800; }
+    .rank-3 { color: #e2a77b; font-weight: 800; }
+
+    /* Auth / Profile */
+    .auth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .form-col { display: flex; flex-direction: column; gap: 10px; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+    .stat-box { padding: 14px; background: #090f20; border: 1px solid #2a4269; border-radius: 10px; text-align: center; }
+    .stat-val { font-family: var(--font-mono); font-size: 22px; font-weight: 800; color: var(--cyan); }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+    .mini-board { margin-top: 14px; padding-top: 12px; border-top: 1px solid #273d61; }
+
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } .detail-box { position: static; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="Huvaxstra OS" />
+        <span>HUVAXSTRA <strong style="color:var(--pink)">ARCADE PRO</strong></span>
+      </a>
+      <div class="tabs">
+        <button class="tab-btn active" data-view="games" type="button">🎮 بازی‌ها</button>
+        <button class="tab-btn" data-view="leaderboard" type="button">🏆 لیدربورد</button>
+        <button class="tab-btn" data-view="history" type="button">📜 تاریخچه</button>
+        <button class="tab-btn" data-view="account" type="button" id="accountTabBtn">👤 ورود / ثبت‌نام</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <label class="btn btn-gold btn-sm" for="localRomInput">📂 رام محلی</label>
+        <input id="localRomInput" type="file" accept=".zip,.md,.gen,.bin,.smd,.gg,.sms" hidden />
+        <a class="btn btn-sm" href="arcade.html">نسخهٔ کلاسیک</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- PLAYABLE STAGE -->
+    <section id="stage" class="card stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" id="playingTitle">▶ Loading...</div>
+          <div id="sessionMeta" class="mono" style="font-size:11px;color:var(--muted);">00:00 · 100% Local WASM</div>
+        </div>
+        <div class="stage-controls">
+          <select id="shaderSelect" title="Display Shader">
+            <option value="shader-crt">CRT Scanlines</option>
+            <option value="shader-sharp">Sharp Pixel</option>
+            <option value="shader-glow">Phosphor Glow</option>
+            <option value="shader-smooth">Smooth HD</option>
+          </select>
+          <button id="saveStateBtn" class="btn btn-gold btn-sm" type="button">💾 Save</button>
+          <button id="loadStateBtn" class="btn btn-sm" type="button">📂 Load</button>
+          <button id="pauseBtn" class="btn btn-sm" type="button">⏸ Pause</button>
+          <button id="restartBtn" class="btn btn-sm" type="button">↻ Restart</button>
+          <button id="fsBtn" class="btn btn-sm" type="button">⛶ Full</button>
+          <button id="closeStageBtn" class="btn btn-pink btn-sm" type="button">✕ Close</button>
+        </div>
+      </div>
+
+      <div id="emuWrap" class="emu-wrap shader-crt">
+        <canvas id="emuCanvas"></canvas>
+      </div>
+
+      <div class="touch-pad">
+        <div class="dpad">
+          <span></span><button class="tbtn" data-key="ArrowUp">▲</button><span></span>
+          <button class="tbtn" data-key="ArrowLeft">◀</button><button class="tbtn" data-key="ArrowDown">▼</button><button class="tbtn" data-key="ArrowRight">▶</button>
+        </div>
+        <div style="display:flex;gap:6px;direction:ltr;">
+          <button class="tbtn" data-key="Enter">START</button>
+          <button class="tbtn" data-key="z">A</button>
+          <button class="tbtn" data-key="x">B</button>
+          <button class="tbtn" data-key="a">C</button>
+        </div>
+      </div>
+
+      <div class="score-bar">
+        <span style="font-size:12px;color:var(--gold-bright);font-weight:700;">🏆 ثبت امتیاز این بازی:</span>
+        <input id="scoreInput" type="number" min="0" max="999999999" placeholder="مثلاً 125000" style="width:150px;" dir="ltr" />
+        <input id="scoreNote" class="grow" type="text" maxlength="120" placeholder="یادداشت کوتاه (اختیاری، مثلاً Stage 4 بدون باخت!)" />
+        <button id="submitScoreBtn" class="btn btn-mint btn-sm" type="button">ثبت در لیدربورد</button>
+      </div>
+      <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--muted);" class="mono">
+        Controls: Arrows = D-Pad · Z/X/A = A/B/C · Enter = Start · Shift = Mode · Gamepad supported · 100% Local Core (No External CDN)
+      </div>
+    </section>
+
+    <!-- TAB 1: GAMES -->
+    <section id="view-games" class="view active">
+      <div class="card filter-bar">
+        <input id="searchInput" class="grow" dir="ltr" type="search" placeholder="Search 1,699 Sega games (title, dev, year)..." />
+        <select id="genreFilter" dir="ltr"><option value="">All Genres</option></select>
+        <select id="modeFilter">
+          <option value="all">همهٔ بازی‌ها</option>
+          <option value="fav">علاقه‌مندی‌ها ★</option>
+        </select>
+        <input id="romServerInput" dir="ltr" type="url" style="min-width:210px;" placeholder="https://huvax.ir/sega" />
+      </div>
+
+      <div class="status-line">
+        <span id="statusMsg">در حال بارگذاری کاتالوگ محلی...</span>
+        <span id="countBadge" class="mono" style="color:var(--gold-bright);"></span>
+      </div>
+
+      <div class="split">
+        <div id="listBox" class="card list-box"></div>
+        <aside class="card detail-box">
+          <div class="d-title" id="dTitle">Select a game</div>
+          <div class="pills" id="dPills"></div>
+          <div class="d-story" id="dStory">روی هر بازی کلیک کن تا سال انتشار، ژانر، سازنده، ناشر، تعداد بازیکن، امتیاز و داستانش را ببینی!</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="playBtn" class="btn btn-mint" type="button" disabled>▶ اجرا با هستهٔ محلی</button>
+            <button id="favBtn" class="btn btn-gold" type="button" disabled>☆ علاقه‌مندی</button>
+            <a id="dlBtn" class="btn" href="#" download style="display:none;">⬇ دانلود</a>
+          </div>
+          <div class="mini-board">
+            <div style="font-size:12px;font-weight:700;color:var(--gold-bright);margin-bottom:6px;">🏆 برترین امتیازهای این بازی</div>
+            <div id="gameMiniBoard" style="font-size:12px;color:var(--muted);">هنوز بازی انتخاب نشده.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEADERBOARD -->
+    <section id="view-leaderboard" class="view">
+      <div class="card" style="padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <h2 style="font-size:20px;color:var(--gold-bright);">🏆 جدول رده‌بندی بازیکنان</h2>
+          <button id="refreshLbBtn" class="btn btn-sm" type="button">↻ بروزرسانی</button>
+        </div>
+        <div id="lbWrap" style="overflow-x:auto;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="view-history" class="view">
+      <div class="card" style="padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <h2 style="font-size:20px;color:var(--cyan);">📜 تاریخچه بازی‌ها و بهترین امتیازها</h2>
+          <button id="refreshHistBtn" class="btn btn-sm" type="button">↻ بروزرسانی</button>
+        </div>
+        <div id="historyWrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ACCOUNT -->
+    <section id="view-account" class="view">
+      <div id="loggedOutPanel" class="auth-grid">
+        <div class="card" style="padding:20px;">
+          <h3 style="color:var(--cyan);margin-bottom:12px;">ورود به حساب</h3>
+          <form id="loginForm" class="form-col">
+            <input name="username" dir="ltr" placeholder="Username (e.g. vakhsh)" required />
+            <input name="password" type="password" dir="ltr" placeholder="Password" required />
+            <button class="btn btn-mint" type="submit">ورود</button>
+          </form>
+        </div>
+        <div class="card" style="padding:20px;">
+          <h3 style="color:var(--gold-bright);margin-bottom:12px;">ساخت حساب جدید</h3>
+          <form id="regForm" class="form-col">
+            <input name="username" dir="ltr" placeholder="Username (3-24 eng/digits)" required />
+            <input name="display_name" placeholder="نام نمایشی (مثلاً علی / HUVI)" />
+            <input name="password" type="password" dir="ltr" placeholder="Password (min 6 chars)" required />
+            <button class="btn btn-gold" type="submit">ثبت‌نام</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="loggedInPanel" class="card" style="padding:20px;display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2 id="profileName" style="color:var(--gold-bright);"></h2>
+            <div id="profileUser" class="mono" style="color:var(--muted);font-size:12px;"></div>
+          </div>
+          <button id="logoutBtn" class="btn btn-pink btn-sm" type="button">خروج</button>
+        </div>
+        <div class="stats-row" id="profileStats"></div>
+      </div>
+      <div id="authMsg" style="margin-top:12px;font-size:13px;color:var(--pink);"></div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = 'arcade-api.php';
+    const DEFAULT_ROM_SERVER = 'https://huvax.ir/sega';
+
+    const state = {
+      user: null,
+      apiAvailable: true,
+      games: [],
+      selected: null,
+      localFavs: new Set(JSON.parse(localStorage.getItem('huvi_arcade_favs') || '[]')),
+      localHistory: JSON.parse(localStorage.getItem('huvi_arcade_hist') || '[]'),
+      nostalgist: null,
+      paused: false,
+      playingGame: null,
+      sessionStart: 0,
+      timerId: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const romServerInput = $('romServerInput');
+    romServerInput.value = localStorage.getItem('huvaxstra_arcade_server') || DEFAULT_ROM_SERVER;
+
+    function fmtDur(sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h}h ${m}m`;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function fmtDate(ts) {
+      if (!ts) return '—';
+      return new Date(ts * 1000).toLocaleString('fa-IR', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    function isFav(file) {
+      if (state.user && Array.isArray(state.user.favorites)) return state.user.favorites.includes(file);
+      return state.localFavs.has(file);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    async function api(action, opts = {}) {
+      const qs = new URLSearchParams({ action, ...(opts.query || {}) }).toString();
+      const res = await fetch(`${API_URL}?${qs}`, {
+        method: opts.method || 'GET',
+        credentials: 'same-origin',
+        headers: opts.body ? { 'Content-Type': 'application/json' } : {},
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { throw new Error('PHP backend not active on this host'); }
+      if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+      state.apiAvailable = true;
+      return data;
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        $(`view-${btn.dataset.view}`).classList.add('active');
+        if (btn.dataset.view === 'leaderboard') loadLeaderboard();
+        if (btn.dataset.view === 'history') loadHistory();
+      });
+    });
+
+    // Auth UI sync
+    function syncAuthUI() {
+      const btn = $('accountTabBtn');
+      if (state.user) {
+        btn.textContent = `👤 ${state.user.display_name}`;
+        $('loggedOutPanel').style.display = 'none';
+        $('loggedInPanel').style.display = 'block';
+        $('profileName').textContent = state.user.display_name;
+        $('profileUser').textContent = `@${state.user.username}`;
+        const st = state.user.stats || {};
+        $('profileStats').innerHTML = `
+          <div class="stat-box"><div class="stat-val">${(st.total_best_score || 0).toLocaleString()}</div><div class="stat-lbl">مجموع بهترین امتیازها</div></div>
+          <div class="stat-box"><div class="stat-val">${st.unique_games || 0}</div><div class="stat-lbl">بازی‌های تجربه‌شده</div></div>
+          <div class="stat-box"><div class="stat-val">${st.sessions || 0}</div><div class="stat-lbl">دفعات اجرا</div></div>
+          <div class="stat-box"><div class="stat-val">${fmtDur(st.total_seconds || 0)}</div><div class="stat-lbl">مجموع زمان بازی</div></div>
+        `;
+      } else {
+        btn.textContent = '👤 ورود / ثبت‌نام';
+        $('loggedOutPanel').style.display = 'grid';
+        $('loggedInPanel').style.display = 'none';
+      }
+      renderList();
+      if (state.selected) updateDetail(state.selected);
+    }
+
+    async function checkMe() {
+      try {
+        const d = await api('me');
+        state.user = d.user;
+      } catch {
+        state.apiAvailable = false;
+        state.user = null;
+      }
+      syncAuthUI();
+    }
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('authMsg').textContent = '';
+      const fd = new FormData(e.target);
+      try {
+        const d = await api('login', { method: 'POST', body: Object.fromEntries(fd) });
+        state.user = d.user;
+        syncAuthUI();
+        $('authMsg').style.color = 'var(--mint)';
+        $('authMsg').textContent = `خوش اومدی ${state.user.display_name}!`;
+      } catch (err) {
+        $('authMsg').style.color = 'var(--red)';
+        $('authMsg').textContent = err.message;
+      }
+    });
+
+    $('regForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('authMsg').textContent = '';
+      const fd = new FormData(e.target);
+      try {
+        const d = await api('register', { method: 'POST', body: Object.fromEntries(fd) });
+        state.user = d.user;
+        syncAuthUI();
+        $('authMsg').style.color = 'var(--mint)';
+        $('authMsg').textContent = `حساب ساخته شد! خوش اومدی ${state.user.display_name} ✨`;
+      } catch (err) {
+        $('authMsg').style.color = 'var(--red)';
+        $('authMsg').textContent = err.message;
+      }
+    });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      try { await api('logout', { method: 'POST' }); } catch {}
+      state.user = null;
+      syncAuthUI();
+    });
+
+    // Catalog loading (100% local assets/sega-index.json first!)
+    async function loadCatalog() {
+      try {
+        const res = await fetch('assets/sega-index.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.games = data.games || [];
+        const genres = [...new Set(state.games.map(g => g.genre).filter(Boolean))].sort();
+        $('genreFilter').innerHTML = '<option value="">All Genres</option>' + genres.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+        $('statusMsg').textContent = `✓ کاتالوگ محلی آماده است (${state.games.length} بازی سگا · تمام هسته‌ها و فونت‌ها ۱۰۰٪ لوکال!)`;
+        renderList();
+      } catch (err) {
+        $('statusMsg').textContent = `خطا در خواندن کاتالوگ محلی: ${err.message}`;
+      }
+    }
+
+    function romBase() {
+      return romServerInput.value.trim().replace(/\/+$/, '');
+    }
+
+    function romUrl(g) {
+      if (g.url) return g.url;
+      return `${romBase()}/${encodeURIComponent(g.file)}`;
+    }
+
+    function renderList() {
+      const q = $('searchInput').value.trim().toLowerCase();
+      const gf = $('genreFilter').value;
+      const mode = $('modeFilter').value;
+      const filtered = state.games.filter(g => {
+        if (gf && (g.genre || '') !== gf) return false;
+        if (mode === 'fav' && !isFav(g.file)) return false;
+        if (!q) return true;
+        return `${g.title || ''} ${g.file || ''} ${g.developer || ''} ${g.publisher || ''} ${g.genre || ''} ${g.year || ''}`.toLowerCase().includes(q);
+      });
+      $('countBadge').textContent = `${filtered.length} / ${state.games.length} GAMES`;
+      const slice = filtered.slice(0, 250);
+      const box = $('listBox');
+      box.innerHTML = '';
+      if (!slice.length) {
+        box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);">No matching games found.</div>';
+        return;
+      }
+      slice.forEach(g => {
+        const row = document.createElement('div');
+        row.className = 'game-row' + (state.selected && state.selected.file === g.file ? ' selected' : '');
+        const star = isFav(g.file) ? '★ ' : '';
+        row.innerHTML = `<div><div class="g-title">${esc(star + (g.title || g.file))}</div><div class="g-sub">${esc([g.year, g.genre, g.region].filter(Boolean).join(' · '))}</div></div><span class="pill mint">▶</span>`;
+        row.addEventListener('click', () => {
+          document.querySelectorAll('.game-row.selected').forEach(el => el.classList.remove('selected'));
+          row.classList.add('selected');
+          updateDetail(g);
+        });
+        box.appendChild(row);
+      });
+      if (filtered.length > slice.length) {
+        const more = document.createElement('div');
+        more.style.cssText = 'padding:10px;text-align:center;color:var(--muted);font-size:12px;';
+        more.textContent = `نمایش ${slice.length} بازی اول از ${filtered.length} — برای دیدن بقیه جستجو را دقیق‌تر کن.`;
+        box.appendChild(more);
+      }
+    }
+
+    async function loadGameMiniBoard(file) {
+      const box = $('gameMiniBoard');
+      if (!state.apiAvailable) { box.textContent = 'لیدربورد روی هاست PHP فعال می‌شود.'; return; }
+      try {
+        const d = await api('leaderboard', { query: { game_file: file } });
+        if (!d.entries.length) { box.textContent = 'هنوز امتیازی ثبت نشده — اولین نفر باش!'; return; }
+        box.innerHTML = d.entries.slice(0, 5).map((r, i) => `
+          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #223557;">
+            <span>#${i + 1} ${esc(r.display_name)}</span>
+            <span class="mono" style="color:var(--gold-bright);">${Number(r.best_score).toLocaleString()}</span>
+          </div>`).join('');
+      } catch {
+        box.textContent = 'لیدربورد در حالت محلی غیرفعال است.';
+      }
+    }
+
+    function updateDetail(g) {
+      state.selected = g;
+      const yr = g.year ? ` (${g.year})` : '';
+      $('dTitle').textContent = (isFav(g.file) ? '★ ' : '') + (g.title || g.file) + yr;
+      const pills = $('dPills');
+      pills.innerHTML = '';
+      const add = (t, c = '') => { const s = document.createElement('span'); s.className = 'pill ' + c; s.textContent = t; pills.appendChild(s); };
+      if (g.genre) add(g.genre);
+      if (g.players) add(`${g.players}P`, 'mint');
+      if (g.developer) add(`Dev: ${g.developer}`);
+      if (g.publisher) add(`Pub: ${g.publisher}`);
+      if (g.rating != null) add(`★ ${g.rating}/5`, 'gold');
+      if (g.region) add(g.region, 'gold');
+      if (g.serial) add(g.serial);
+      if (g.size) add(`${(g.size / 1024 / 1024).toFixed(2)} MB`);
+      $('dStory').textContent = g.story || 'No synopsis available for this title.';
+      $('playBtn').disabled = false;
+      $('favBtn').disabled = false;
+      $('favBtn').textContent = isFav(g.file) ? '★ حذف علاقه‌مندی' : '☆ علاقه‌مندی';
+      $('dlBtn').href = romUrl(g);
+      $('dlBtn').style.display = romBase() || g.url ? 'inline-flex' : 'none';
+      loadGameMiniBoard(g.file);
+    }
+
+    $('favBtn').addEventListener('click', async () => {
+      if (!state.selected) return;
+      const file = state.selected.file;
+      if (state.user) {
+        try {
+          const d = await api('toggle_favorite', { method: 'POST', body: { game_file: file } });
+          state.user = d.user;
+          syncAuthUI();
+        } catch (err) { $('statusMsg').textContent = err.message; }
+      } else {
+        if (state.localFavs.has(file)) state.localFavs.delete(file); else state.localFavs.add(file);
+        localStorage.setItem('huvi_arcade_favs', JSON.stringify([...state.localFavs]));
+        renderList();
+        updateDetail(state.selected);
+      }
+    });
+
+    // IndexedDB save states (100% local in browser!)
+    function openSaveDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('huvaxstra-arcade-saves', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('states');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbPut(key, val) {
+      const db = await openSaveDb();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('states', 'readwrite');
+        tx.objectStore('states').put(val, key);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function idbGet(key) {
+      const db = await openSaveDb();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('states', 'readonly');
+        const req = tx.objectStore('states').get(key);
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => rej(req.error);
+      });
+    }
+
+    // Unpack .zip locally using fflate (zero external CDN!)
+    async function prepareRomFile(name, arrayBuf) {
+      if (!name.toLowerCase().endsWith('.zip')) {
+        return new File([arrayBuf], name);
+      }
+      const unzipped = fflate.unzipSync(new Uint8Array(arrayBuf));
+      const keys = Object.keys(unzipped).filter(k => !k.endsWith('/'));
+      const romKey = keys.find(k => /\.(md|gen|bin|smd|sms|gg)$/i.test(k)) || keys[0];
+      if (!romKey) throw new Error('No ROM file found inside ZIP archive.');
+      return new File([unzipped[romKey]], romKey.split('/').pop());
+    }
+
+    async function flushPlayLog() {
+      if (!state.playingGame || !state.sessionStart) return;
+      const dur = Math.max(1, Math.floor((Date.now() - state.sessionStart) / 1000));
+      const g = state.playingGame;
+      state.sessionStart = Date.now();
+      if (state.user) {
+        try {
+          const d = await api('log_play', { method: 'POST', body: { game_file: g.file, game_title: g.title || g.file, duration_sec: dur } });
+          state.user = d.user;
+          syncAuthUI();
+        } catch {}
+      } else {
+        state.localHistory.unshift({ game_file: g.file, game_title: g.title || g.file, duration_sec: dur, played_at: Math.floor(Date.now() / 1000) });
+        state.localHistory = state.localHistory.slice(0, 40);
+        localStorage.setItem('huvi_arcade_hist', JSON.stringify(state.localHistory));
+      }
+    }
+
+    async function stopEmulator() {
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      await flushPlayLog();
+      if (state.nostalgist) {
+        try { await state.nostalgist.exit({ removeCanvas: false }); } catch {}
+        state.nostalgist = null;
+      }
+      state.playingGame = null;
+      state.sessionStart = 0;
+      state.paused = false;
+      $('pauseBtn').textContent = '⏸ Pause';
+      $('stage').classList.remove('active');
+    }
+
+    async function launchGame(gameObj, romFile) {
+      await stopEmulator();
+      state.playingGame = gameObj;
+      $('playingTitle').textContent = `▶ ${gameObj.title || gameObj.file}`;
+      $('sessionMeta').textContent = 'Starting local genesis_plus_gx WASM core...';
+      $('stage').classList.add('active');
+      $('stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      try {
+        state.nostalgist = await Nostalgist.launch({
+          element: $('emuCanvas'),
+          rom: romFile,
+          core: 'genesis_plus_gx',
+          resolveCoreJs: () => 'vendor/arcade-pro/cores/genesis_plus_gx_libretro.js',
+          resolveCoreWasm: () => 'vendor/arcade-pro/cores/genesis_plus_gx_libretro.wasm',
+          retroarchConfig: {
+            audio_enable: true,
+            rewind_enable: true,
+            video_smooth: false,
+          },
+        });
+        state.sessionStart = Date.now();
+        state.timerId = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - state.sessionStart) / 1000);
+          $('sessionMeta').textContent = `Playing · ${fmtDur(elapsed)} · Local WASM`;
+        }, 1000);
+      } catch (err) {
+        $('sessionMeta').textContent = `Error: ${err.message}`;
+      }
+    }
+
+    $('playBtn').addEventListener('click', async () => {
+      if (!state.selected) return;
+      const g = state.selected;
+      localStorage.setItem('huvaxstra_arcade_server', romBase());
+      $('statusMsg').textContent = `در حال دانلود ${g.title || g.file}...`;
+      try {
+        const res = await fetch(romUrl(g));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await res.arrayBuffer();
+        const file = await prepareRomFile(g.file, buf);
+        $('statusMsg').textContent = `✓ آماده شد — ${g.title || g.file}`;
+        await launchGame(g, file);
+      } catch (err) {
+        $('statusMsg').textContent = `خطا در دانلود رام (${err.message}). از دکمهٔ «رام محلی» هم می‌تونی مستقیم اجرا کنی.`;
+      }
+    });
+
+    $('localRomInput').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const buf = await f.arrayBuffer();
+        const rom = await prepareRomFile(f.name, buf);
+        await launchGame({ file: f.name, title: f.name.replace(/\.[^.]+$/, '') }, rom);
+      } catch (err) {
+        $('statusMsg').textContent = `خطا در خواندن فایل: ${err.message}`;
+      }
+    });
+
+    // Stage controls
+    $('shaderSelect').addEventListener('change', (e) => {
+      $('emuWrap').className = 'emu-wrap ' + e.target.value;
+    });
+    $('saveStateBtn').addEventListener('click', async () => {
+      if (!state.nostalgist || !state.playingGame) return;
+      try {
+        const { state: blob } = await state.nostalgist.saveState();
+        await idbPut(state.playingGame.file, blob);
+        $('sessionMeta').textContent = '💾 State saved locally!';
+      } catch (err) { $('sessionMeta').textContent = `Save failed: ${err.message}`; }
+    });
+    $('loadStateBtn').addEventListener('click', async () => {
+      if (!state.nostalgist || !state.playingGame) return;
+      try {
+        const blob = await idbGet(state.playingGame.file);
+        if (!blob) { $('sessionMeta').textContent = 'No saved state found for this game.'; return; }
+        await state.nostalgist.loadState(blob);
+        $('sessionMeta').textContent = '📂 State loaded!';
+      } catch (err) { $('sessionMeta').textContent = `Load failed: ${err.message}`; }
+    });
+    $('pauseBtn').addEventListener('click', () => {
+      if (!state.nostalgist) return;
+      if (state.paused) { state.nostalgist.resume(); $('pauseBtn').textContent = '⏸ Pause'; }
+      else { state.nostalgist.pause(); $('pauseBtn').textContent = '▶ Resume'; }
+      state.paused = !state.paused;
+    });
+    $('restartBtn').addEventListener('click', () => state.nostalgist?.restart());
+    $('fsBtn').addEventListener('click', () => $('emuWrap').requestFullscreen?.());
+    $('closeStageBtn').addEventListener('click', stopEmulator);
+
+    // Touch controls dispatch keyboard events
+    document.querySelectorAll('.tbtn[data-key]').forEach(btn => {
+      const k = btn.dataset.key;
+      const fire = (type) => window.dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true }));
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); fire('keydown'); });
+      btn.addEventListener('pointerup', (e) => { e.preventDefault(); fire('keyup'); });
+      btn.addEventListener('pointercancel', () => fire('keyup'));
+    });
+
+    // Score submission
+    $('submitScoreBtn').addEventListener('click', async () => {
+      if (!state.playingGame) return;
+      if (!state.user) {
+        alert('برای ثبت امتیاز در لیدربورد، اول از تب «ورود / ثبت‌نام» وارد حساب شو!');
+        return;
+      }
+      const score = Number($('scoreInput').value);
+      if (!Number.isFinite(score) || score < 0) return;
+      try {
+        const d = await api('submit_score', {
+          method: 'POST',
+          body: {
+            game_file: state.playingGame.file,
+            game_title: state.playingGame.title || state.playingGame.file,
+            score: Math.floor(score),
+            note: $('scoreNote').value.trim(),
+          },
+        });
+        state.user = d.user;
+        syncAuthUI();
+        $('scoreInput').value = '';
+        $('scoreNote').value = '';
+        $('sessionMeta').textContent = `🏆 Score ${score.toLocaleString()} saved to leaderboard!`;
+        if (state.selected && state.selected.file === state.playingGame.file) loadGameMiniBoard(state.selected.file);
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    // Leaderboard tab
+    async function loadLeaderboard() {
+      const wrap = $('lbWrap');
+      wrap.innerHTML = '<div style="color:var(--muted);">در حال دریافت لیدربورد...</div>';
+      try {
+        const d = await api('leaderboard');
+        if (!d.entries.length) { wrap.innerHTML = '<div style="color:var(--muted);">هنوز بازیکنی امتیازی ثبت نکرده!</div>'; return; }
+        wrap.innerHTML = `<table><thead><tr><th>#</th><th>بازیکن</th><th>مجموع امتیاز</th><th>تعداد بازی</th><th>زمان بازی</th></tr></thead><tbody>` +
+          d.entries.map((r, i) => `
+            <tr>
+              <td class="${i < 3 ? 'rank-' + (i + 1) : ''}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
+              <td><strong>${esc(r.display_name)}</strong> <span class="mono" style="color:var(--muted);font-size:11px;">@${esc(r.username)}</span></td>
+              <td class="mono" style="color:var(--gold-bright);">${Number(r.total_best_score || 0).toLocaleString()}</td>
+              <td class="mono">${r.unique_games || 0}</td>
+              <td class="mono">${fmtDur(r.total_seconds || 0)}</td>
+            </tr>`).join('') + `</tbody></table>`;
+      } catch (err) {
+        wrap.innerHTML = `<div style="color:var(--pink);">لیدربورد روی سرور PHP (arcade-api.php) فعال می‌شود. (${esc(err.message)})</div>`;
+      }
+    }
+
+    // History tab
+    async function loadHistory() {
+      const wrap = $('historyWrap');
+      if (state.user) {
+        try {
+          const d = await api('history');
+          const scoresHtml = d.scores.length
+            ? `<table><thead><tr><th>بازی</th><th>بهترین امتیاز</th><th>تاریخ</th></tr></thead><tbody>` +
+              d.scores.map(s => `<tr><td dir="ltr" style="text-align:left;">${esc(s.game_title)}</td><td class="mono" style="color:var(--gold-bright);">${Number(s.best_score).toLocaleString()}</td><td>${fmtDate(s.achieved_at)}</td></tr>`).join('') + `</tbody></table>`
+            : '<div style="color:var(--muted);margin-bottom:14px;">هنوز امتیازی ثبت نکردی.</div>';
+          const histHtml = d.history.length
+            ? `<table><thead><tr><th>بازی</th><th>مدت</th><th>زمان</th></tr></thead><tbody>` +
+              d.history.map(h => `<tr><td dir="ltr" style="text-align:left;">${esc(h.game_title)}</td><td class="mono">${fmtDur(h.duration_sec)}</td><td>${fmtDate(h.played_at)}</td></tr>`).join('') + `</tbody></table>`
+            : '<div style="color:var(--muted);">هنوز بازی اجرا نشده.</div>';
+          wrap.innerHTML = `<h3 style="color:var(--gold-bright);margin-bottom:8px;">بهترین امتیازهای من</h3>${scoresHtml}<h3 style="color:var(--cyan);margin:18px 0 8px;">آخرین اجراها</h3>${histHtml}`;
+        } catch (err) {
+          wrap.innerHTML = `<div style="color:var(--pink);">${esc(err.message)}</div>`;
+        }
+      } else {
+        const histHtml = state.localHistory.length
+          ? `<table><thead><tr><th>بازی</th><th>مدت</th><th>زمان</th></tr></thead><tbody>` +
+            state.localHistory.map(h => `<tr><td dir="ltr" style="text-align:left;">${esc(h.game_title)}</td><td class="mono">${fmtDur(h.duration_sec)}</td><td>${fmtDate(h.played_at)}</td></tr>`).join('') + `</tbody></table>`
+          : '<div style="color:var(--muted);">برای ذخیرهٔ دائمی و حضور در لیدربورد، از تب «ورود / ثبت‌نام» یک حساب بساز!</div>';
+        wrap.innerHTML = `<div style="font-size:12px;color:var(--gold-bright);margin-bottom:10px;">حالت مهمان (ذخیرهٔ محلی مرورگر)</div>${histHtml}`;
+      }
+    }
+
+    $('refreshLbBtn').addEventListener('click', loadLeaderboard);
+    $('refreshHistBtn').addEventListener('click', loadHistory);
+    $('searchInput').addEventListener('input', renderList);
+    $('genreFilter').addEventListener('change', renderList);
+    $('modeFilter').addEventListener('change', renderList);
+    romServerInput.addEventListener('change', () => localStorage.setItem('huvaxstra_arcade_server', romBase()));
+    window.addEventListener('beforeunload', () => { flushPlayLog(); });
+
+    checkMe();
+    loadCatalog();
+  </script>
+</body>
+</html>
