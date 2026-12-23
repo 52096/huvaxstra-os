@@ -50,17 +50,17 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Generate Huvaxstra OS ISO
+      - name: Generate Huvax OS ISO
         run: |
           mkdir -p ./iso-output
           IMAGE_OWNER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
           IMAGE_TAG="${{ inputs.image_tag || 'latest' }}"
-          IMAGE_REF="ghcr.io/${IMAGE_OWNER}/huvaxstra:${IMAGE_TAG}"
+          IMAGE_REF="ghcr.io/${IMAGE_OWNER}/huvax:${IMAGE_TAG}"
           echo "Generating ISO from ${IMAGE_REF}..."
           sudo bluebuild generate-iso \
             --output-dir ./iso-output \
             --variant kinoite \
-            --iso-name huvaxstra-os.iso \
+            --iso-name huvax-os.iso \
             -I podman \
             -R podman \
             image "${IMAGE_REF}"
@@ -69,7 +69,7 @@ jobs:
       - name: Rebrand ISO GRUB boot menu entries (best-effort)
         run: |
           set -euo pipefail
-          ISO_PATH="./iso-output/huvaxstra-os.iso"
+          ISO_PATH="./iso-output/huvax-os.iso"
           TMP_PATCH="$(mktemp -d)"
           REBRAND_ARGS=()
           for cfg in "/EFI/BOOT/grub.cfg" "/boot/grub2/grub.cfg" "/boot/grub/grub.cfg"; do
@@ -77,9 +77,9 @@ jobs:
             local_cfg="${TMP_PATCH}/${base}"
             if xorriso -osirrox on -indev "$ISO_PATH" -extract "$cfg" "$local_cfg" 2>/dev/null; then
               sed -i -E \
-                -e 's/Install Fedora Linux [0-9]+( \([^)]*\))?/Install Huvaxstra OS/g' \
-                -e 's/Test this media & install Fedora Linux [0-9]+( \([^)]*\))?/Test media \& install Huvaxstra OS/g' \
-                -e 's/Troubleshooting -->/Huvaxstra OS Troubleshooting -->/g' \
+                -e 's/Install Fedora Linux [0-9]+( \([^)]*\))?/Install Huvax OS/g' \
+                -e 's/Test this media & install Fedora Linux [0-9]+( \([^)]*\))?/Test media \& install Huvax OS/g' \
+                -e 's/Troubleshooting -->/Huvax OS Troubleshooting -->/g' \
                 "$local_cfg"
               REBRAND_ARGS+=(-map "$local_cfg" "$cfg")
               echo "Patched ISO boot config: ${cfg}"
@@ -88,7 +88,7 @@ jobs:
           if [ "${#REBRAND_ARGS[@]}" -gt 0 ]; then
             sudo xorriso -indev "$ISO_PATH" -outdev "${ISO_PATH}.rebranded" \
               -boot_image any replay \
-              -volid "HUVAXSTRA-OS" \
+              -volid "HUVAX-OS" \
               "${REBRAND_ARGS[@]}" && sudo mv "${ISO_PATH}.rebranded" "$ISO_PATH" || echo "WARN: GRUB remaster skipped; keeping original ISO"
           else
             echo "INFO: No extractable grub.cfg entries found; keeping original ISO."
@@ -111,18 +111,18 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag || 'iso-latest' }}
-          name: Huvaxstra OS Bootable ISO (${{ inputs.release_tag || 'iso-latest' }})
+          name: Huvax OS Bootable ISO (${{ inputs.release_tag || 'iso-latest' }})
           make_latest: true
           body: |
-            Bootable installer ISO for **Huvaxstra OS** built from `ghcr.io/${{ github.repository_owner }}/huvaxstra:${{ inputs.image_tag || 'latest' }}`.
+            Bootable installer ISO for **Huvax OS** built from `ghcr.io/${{ github.repository_owner }}/huvax:${{ inputs.image_tag || 'latest' }}`.
 
             Because GitHub Release assets are limited to 2 GB per file, the ISO is split into 1900 MB chunks.
 
             ### Reassemble & verify (Linux / macOS)
             ```bash
             sha256sum -c parts.sha256
-            cat huvaxstra-os.iso.part-* > huvaxstra-os.iso
-            sha256sum -c huvaxstra-os.iso.sha256
+            cat huvax-os.iso.part-* > huvax-os.iso
+            sha256sum -c huvax-os.iso.sha256
             ```
           files: |
             iso-output/*.part-*

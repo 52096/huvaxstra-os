@@ -1,13 +1,13 @@
-# Huvaxstra Arcade — Game Server Setup Guide
+# Huvax Arcade — Game Server Setup Guide
 
-Huvaxstra Arcade loads a single `index.json` catalog from any HTTP/HTTPS file server (for example, an Iranian server running Nginx, Caddy, or S3/Object Storage). Games are downloaded **once on demand** with SHA256 verification and played **100% offline** afterward.
+Huvax Arcade loads a single `index.json` catalog from any HTTP/HTTPS file server (for example, an Iranian server running Nginx, Caddy, or S3/Object Storage). Games are downloaded **once on demand** with SHA256 verification and played **100% offline** afterward.
 
 ## 1. Generate `index.json` from Your ROM Folder
 
 Put all ROM files (`.md`, `.gen`, `.bin`, `.smd`, `.zip`, `.7z`, `.gg`, `.sms`) in one directory, then run:
 
 ```bash
-huvaxstra-arcade-index /path/to/sega "Sega Genesis" > /path/to/sega/index.json
+huvax-arcade-index /path/to/sega "Sega Genesis" > /path/to/sega/index.json
 ```
 
 This creates:
@@ -36,7 +36,7 @@ Any static web server works (example with **Caddy** — including CORS so the **
 
 ```text
 huvax.ir {
-    root * /var/www/huvaxstra-games
+    root * /var/www/huvax-games
     # Only needed if arcade.html is hosted on a different origin:
     handle /sega/* {
         header Access-Control-Allow-Origin "*"
@@ -45,9 +45,9 @@ huvax.ir {
 }
 ```
 
-## 3. Connect from Huvaxstra Arcade
+## 3. Connect from Huvax Arcade
 
-1. Open **Huvaxstra Arcade** (from `HUVI-BOT` tray or **`Huvaxstra: AI & Arcade`** menu).
+1. Open **Huvax Arcade** (from `HUVI-BOT` tray or **`Huvax: AI & Arcade`** menu).
 2. Paste `https://huvax.ir/sega` into the server URL bar (pre-configured as the default in v1.2+) and click **Fetch Catalog**.
 3. Click any game to inspect it, favorite it (`★`), or click **Download & Play**.
-4. Once downloaded, it stays in `~/.local/share/huvaxstra-arcade/roms/` and plays offline forever.
+4. Once downloaded, it stays in `~/.local/share/huvax-arcade/roms/` and plays offline forever.

@@ -1,5 +1,5 @@
 /**
- * Huvaxstra Live Sky Engine — Zero-dependency real-time day/night sky
+ * Huvax Live Sky Engine — Zero-dependency real-time day/night sky
  * Features:
  *   - Real solar elevation & arc based on local clock and day-of-year (default lat: Tehran 35.69°N)
  *   - Smooth sky gradients: Deep Night -> Dawn -> Sunrise -> Day -> Golden Hour -> Sunset -> Dusk

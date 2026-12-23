@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Huvax OS"
+            }
+        ],
+        "Id": "Huvax",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Huvax Nostalgic Observatory"
+    }
+}

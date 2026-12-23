@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-# Huvaxstra OS - University CS & Security Edition (Fedora Kinoite Atomic)
+# Huvax OS - University CS & Security Edition (Fedora Kinoite Atomic)
 
-name: huvaxstra
-description: Huvaxstra OS - Immutable University CS & Security Linux Distribution
+name: huvax
+description: Huvax OS - Immutable University CS & Security Linux Distribution
 base-image: ghcr.io/ublue-os/kinoite-main
 image-version: latest
 
@@ -119,7 +119,7 @@ modules:
       enabled:
         - podman.socket
         - libvirtd.service
-        - huvaxstra-reset-guest.service
+        - huvax-reset-guest.service
 
   - type: script
     scripts:
@@ -128,7 +128,7 @@ modules:
       - tools.sh
     snippets:
       - "chgrp wireshark /usr/bin/dumpcap && chmod 750 /usr/bin/dumpcap && setcap cap_net_raw,cap_net_admin=eip /usr/bin/dumpcap || true"
-      - "chmod +x /usr/bin/huvaxstra-kali /usr/bin/huvaxstra-reset-guest /usr/bin/huvaxstra-lab-setup /usr/bin/huvaxstra-doctor /usr/bin/huvaxstra-agent /usr/bin/huvaxstra-store /usr/bin/huvaxstra-arcade /usr/bin/huvaxstra-arcade-index /usr/bin/huvaxstra-tray || true"
+      - "chmod +x /usr/bin/huvax-kali /usr/bin/huvax-reset-guest /usr/bin/huvax-lab-setup /usr/bin/huvax-doctor /usr/bin/huvax-agent /usr/bin/huvax-store /usr/bin/huvax-arcade /usr/bin/huvax-arcade-index /usr/bin/huvax-tray || true"
       - "update-desktop-database /usr/share/applications || true"
       - "gtk-update-icon-cache -f /usr/share/icons/hicolor || true"
 

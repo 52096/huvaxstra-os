@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="Huvaxstra OS Banner" width="100%" />
+<img src="docs/assets/banner.svg" alt="Huvax OS Banner" width="100%" />
 
 <br />
 
@@ -31,11 +31,19 @@
 
 <div align="center">
 
-<img src="docs/assets/boot-preview.gif" alt="Huvaxstra OS Animated Boot Splash Preview" width="760" />
+<img src="docs/assets/boot-preview.gif" alt="Huvax OS Animated Boot Splash Preview" width="760" />
 
 <sub><i>Real preview rendered from the 36-frame animated Plymouth boot theme with live progress bar and LUKS disk-encryption prompt baked into <code>initramfs</code>.</i></sub>
 
 </div>
+
+---
+
+## Why the Name "Huvax" (هووخشتره)?
+
+**Huvax** comes from **Huvaxštra (هووخشتره — Cyaxares)**, the visionary king of the ancient Iranian **Medes** (c. 625–585 BCE). In Old Persian, his name means **"good ruler" / "possessor of noble sovereignty"** (*hu-* "good" + *xšaθra* "rule/sovereignty"). He created the first truly organized army in Iranian history and united diverse peoples into a resilient, independent empire.
+
+We carry that proud name into modern computing: a disciplined, independent, rollback-safe operating system built to empower Iranian students, engineers, and security researchers.
 
 ---
 
@@ -49,7 +57,7 @@
     </td>
     <td width="50%" valign="top">
       <h3>&#x1F916; Built-in Agentic Layer</h3>
-      <p>Pre-wired with <b>OpenCode CLI v2</b>, 4 system-aware <b>Skills</b>, crash-to-agent diagnostics (<code>huvaxstra-doctor</code>), lazy-loaded launchers for optional agents, and optional offline <b>Ollama</b> in Podman.</p>
+      <p>Pre-wired with <b>OpenCode CLI v2</b>, 4 system-aware <b>Skills</b>, crash-to-agent diagnostics (<code>huvax-doctor</code>), lazy-loaded launchers for optional agents, and optional offline <b>Ollama</b> in Podman.</p>
     </td>
   </tr>
   <tr>
@@ -73,8 +81,8 @@ flowchart TB
   CORE["Read-Only Signed OS Core<br/>(Atomic Updates & Instant Rollback)"]
   STACK["CS · Network · Security · Crypto · Research Stack<br/>(80+ Packages & Modern Runtimes)"]
   LAB["University Lab Layer<br/>(student Auto-Reset · Kali Distrobox · Wireshark · KVM)"]
-  AGENT["Huvaxstra Agentic Layer<br/>(OpenCode v2 · 4 System Skills · doctor · Local Ollama)"]
-  UX["Branded Bilingual UX<br/>(36-Frame Boot Splash · Vazirmatn · Huvaxstra CS Lab Menu)"]
+  AGENT["Huvax Agentic Layer<br/>(OpenCode v2 · 4 System Skills · doctor · Local Ollama)"]
+  UX["Branded Bilingual UX<br/>(36-Frame Boot Splash · Vazirmatn · Huvax CS Lab Menu)"]
 
   CORE --> STACK
   STACK --> LAB
@@ -87,11 +95,11 @@ flowchart TB
 
 ## Agentic Layer
 
-Huvaxstra OS treats AI coding and diagnostic agents as first-class citizens—without giving them permission to break the OS core.
+Huvax OS treats AI coding and diagnostic agents as first-class citizens—without giving them permission to break the OS core.
 
 ```mermaid
 flowchart LR
-  ERR["System Error or Crash"] --> DOC["huvaxstra-doctor<br/>(ujust diagnose-ai)"]
+  ERR["System Error or Crash"] --> DOC["huvax-doctor<br/>(ujust diagnose-ai)"]
   DOC --> SKILLS["4 Built-in System Skills<br/>(os · diagnose · lab · theme)"]
   SKILLS --> AI["OpenCode v2<br/>(or Local Ollama)"]
   AI --> FIX["Safe User-Space Fix<br/>or Atomic Rollback"]
@@ -100,22 +108,22 @@ flowchart LR
 | Component | Path / Command | Purpose |
 | :--- | :--- | :--- |
 | **OpenCode CLI v2** | `/usr/bin/opencode` | Pre-installed system-wide coding & diagnostic agent |
-| **System Skills** | `/usr/share/huvaxstra/skills/` | `huvaxstra-os`, `huvaxstra-diagnose`, `huvaxstra-lab`, `huvaxstra-theme` (auto-linked into `~/.config/opencode/skills/` and `~/.agents/skills/`) |
-| **Crash-to-Agent Doctor** | `huvaxstra-doctor` (`--agent`) | Collects OS health, failed units, boot errors, core dumps, and sends them to `opencode` |
-| **Lazy Agent Launcher** | `huvaxstra-agent` | Installs `claude`, `codex`, or `gemini` into user space only on first demand |
+| **System Skills** | `/usr/share/huvax/skills/` | `huvax-os`, `huvax-diagnose`, `huvax-lab`, `huvax-theme` (auto-linked into `~/.config/opencode/skills/` and `~/.agents/skills/`) |
+| **Crash-to-Agent Doctor** | `huvax-doctor` (`--agent`) | Collects OS health, failed units, boot errors, core dumps, and sends them to `opencode` |
+| **Lazy Agent Launcher** | `huvax-agent` | Installs `claude`, `codex`, or `gemini` into user space only on first demand |
 | **Local Offline AI** | `ujust setup-local-ai` | Runs **Ollama** in an isolated Podman container at `http://127.0.0.1:11434` |
 
 ---
 
 ## CS Lab Toolchain
 
-All tools are organized into five bilingual tracks inside the **`Huvaxstra CS Lab`** application menu:
+All tools are organized into five bilingual tracks inside the **`Huvax CS Lab`** application menu:
 
 | Track | Focus | Key Tools |
 | :--- | :--- | :--- |
 | **01. Programming & Dev** | Systems, web & backend | GCC/G++, Clang/LLVM, GDB/LLDB, Valgrind, CMake/Ninja, Python 3, Go, Rust/Cargo, Java, Node.js/npm, **TypeScript (`tsc`/`tsx`)**, **Bun**, Neovim, tmux, zsh, VS Code, DBeaver, Bruno, draw.io |
 | **02. Network & Virtualization** | Packet analysis & VMs | Wireshark, tcpdump, Nmap, Netcat, iperf3, mtr, traceroute, socat, OpenVPN, WireGuard, QEMU/KVM, libvirt, virt-manager, Podman, Distrobox |
-| **03. Security & Pentesting** | Auditing & reverse engineering | Isolated **Kali Linux Lab** (`huvaxstra-kali`), Radare2, Binwalk, Steghide, strace, ltrace, patchelf, John, Hashcat, Hydra, Aircrack-ng, Lynis, sqlmap, OWASP ZAP, KeePassXC |
+| **03. Security & Pentesting** | Auditing & reverse engineering | Isolated **Kali Linux Lab** (`huvax-kali`), Radare2, Binwalk, Steghide, strace, ltrace, patchelf, John, Hashcat, Hydra, Aircrack-ng, Lynis, sqlmap, OWASP ZAP, KeePassXC |
 | **04. Cryptography** | Applied crypto | OpenSSL, GnuPG, age, GMP, MPFR, libsodium, Crypto Shell |
 | **05. Research & Thesis** | Scientific & Persian publishing | LaTeX + XePersian + bidi, GNU Octave, R, Graphviz, Pandoc, Zotero, Obsidian, LibreOffice, Okular |
 
@@ -125,20 +133,20 @@ All tools are organized into five bilingual tracks inside the **`Huvaxstra CS La
 
 | Group | Command | Description |
 | :--- | :--- | :--- |
-| **Huvaxstra Lab** | `ujust kali-lab` | Create (first run) or enter the isolated Kali Linux Distrobox container |
-| **Huvaxstra Lab** | `ujust setup-student-lab` | Create/configure the `student` account with `wireshark` and `libvirt` groups |
-| **Huvaxstra Lab** | `ujust reset-student` | Immediately wipe and restore `/home/student` from `/etc/skel` |
-| **Huvaxstra Lab** | `ujust verify-lab` | Verify installed CS, security, research, runtime, and agentic tools |
-| **Huvaxstra Agentic** | `ujust diagnose` | Print system, disk, memory, service, error, and tooling diagnostics |
-| **Huvaxstra Agentic** | `ujust diagnose-ai` | Collect diagnostics and open root-cause analysis in `opencode` |
-| **Huvaxstra Agentic** | `ujust agents` | List pre-installed and lazy-loadable AI coding agent CLIs |
-| **Huvaxstra Agentic** | `ujust setup-local-ai` | Start an isolated local Ollama container (`127.0.0.1:11434`) |
+| **Huvax Lab** | `ujust kali-lab` | Create (first run) or enter the isolated Kali Linux Distrobox container |
+| **Huvax Lab** | `ujust setup-student-lab` | Create/configure the `student` account with `wireshark` and `libvirt` groups |
+| **Huvax Lab** | `ujust reset-student` | Immediately wipe and restore `/home/student` from `/etc/skel` |
+| **Huvax Lab** | `ujust verify-lab` | Verify installed CS, security, research, runtime, and agentic tools |
+| **Huvax Agentic** | `ujust diagnose` | Print system, disk, memory, service, error, and tooling diagnostics |
+| **Huvax Agentic** | `ujust diagnose-ai` | Collect diagnostics and open root-cause analysis in `opencode` |
+| **Huvax Agentic** | `ujust agents` | List pre-installed and lazy-loadable AI coding agent CLIs |
+| **Huvax Agentic** | `ujust setup-local-ai` | Start an isolated local Ollama container (`127.0.0.1:11434`) |
 
 ---
 
 ## Download ISO
 
-Download the full bootable **Huvaxstra OS** ISO directly from the [**Releases**](https://github.com/52096/huvaxstra-os/releases) page and flash it to a USB drive or boot it inside a VM.
+Download the full bootable **Huvax OS** ISO directly from the [**Releases**](https://github.com/52096/huvaxstra-os/releases) page and flash it to a USB drive or boot it inside a VM.
 
 To build a fresh ISO anytime, open **Actions → `generate-iso` → Run workflow**.
 
@@ -150,12 +158,12 @@ To build a fresh ISO anytime, open **Actions → `generate-iso` → Run workflow
 
 1. Switch to the image to install the signing policy and public key:
    ```bash
-   sudo bootc switch ghcr.io/52096/huvaxstra:latest
+   sudo bootc switch ghcr.io/52096/huvax:latest
    sudo systemctl reboot
    ```
 2. Enforce container signature verification:
    ```bash
-   sudo bootc switch --enforce-container-sigpolicy ghcr.io/52096/huvaxstra:latest
+   sudo bootc switch --enforce-container-sigpolicy ghcr.io/52096/huvax:latest
    sudo systemctl reboot
    ```
 3. Updates and rollbacks:
@@ -170,10 +178,10 @@ To build a fresh ISO anytime, open **Actions → `generate-iso` → Run workflow
 <summary><b>&#x1F9EA; University Lab Auto-Reset Setup</b></summary>
 <br />
 
-When a `student` user exists, `huvaxstra-reset-guest.service` runs automatically on every boot before the display manager starts, restoring `/home/student` from `/etc/skel` with proper permissions and SELinux labels.
+When a `student` user exists, `huvax-reset-guest.service` runs automatically on every boot before the display manager starts, restoring `/home/student` from `/etc/skel` with proper permissions and SELinux labels.
 
 ```bash
-sudo huvaxstra-lab-setup
+sudo huvax-lab-setup
 # or
 ujust setup-student-lab
 ```
@@ -195,20 +203,20 @@ ujust setup-student-lab
    - `SIGNING_SECRET` — contents of your private key (`cosign.key` or `cosign.private`)
    - `COSIGN_PUBLIC_KEY` — contents of `cosign.pub`
 3. Commit `cosign.pub` to the repository root (**never commit private keys**; both are listed in `.gitignore`).
-4. Push to `main` or run the build workflow manually to publish `ghcr.io/<owner>/huvaxstra:latest`.
+4. Push to `main` or run the build workflow manually to publish `ghcr.io/<owner>/huvax:latest`.
 
 **Lightweight Local Verification (Docker)**
 ```bash
-docker build -f Containerfile.lite -t huvaxstra-os:lite .
-docker run -d --name huvaxstra-lite --hostname huvaxstra huvaxstra-os:lite
-docker exec huvaxstra-lite ujust verify-lab
-docker exec huvaxstra-lite ujust diagnose
+docker build -f Containerfile.lite -t huvax-os:lite .
+docker run -d --name huvax-lite --hostname huvax huvax-os:lite
+docker exec huvax-lite ujust verify-lab
+docker exec huvax-lite ujust diagnose
 ```
 
 **Local Full Image &amp; ISO**
 ```bash
 bluebuild build ./recipes/recipe.yml
-bluebuild generate-iso --iso-name huvaxstra-os.iso image ghcr.io/52096/huvaxstra:latest
+bluebuild generate-iso --iso-name huvax-os.iso image ghcr.io/52096/huvax:latest
 ```
 
 </details>
@@ -216,7 +224,7 @@ bluebuild generate-iso --iso-name huvaxstra-os.iso image ghcr.io/52096/huvaxstra
 ---
 
 <div align="center">
-  <img src="docs/assets/logo.png" alt="Huvaxstra OS Logo" width="44" />
+  <img src="docs/assets/logo.png" alt="Huvax OS Logo" width="44" />
   <br />
-  <sub><b>Huvaxstra OS</b> — Built for curiosity, security, and resilient engineering.</sub>
+  <sub><b>Huvax OS</b> — Built for curiosity, security, and resilient engineering.</sub>
 </div>

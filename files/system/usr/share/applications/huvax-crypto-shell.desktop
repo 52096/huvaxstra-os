@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Crypto Shell (OpenSSL / GPG)
+Name[fa]=ترمینال رمزنگاری (OpenSSL/GPG)
+Exec=konsole -e bash -c "openssl version; gpg --version | head -n 1; exec bash"
+Icon=dialog-password
+Terminal=false
+Categories=Utility;Security;X-Huvax-Crypto;

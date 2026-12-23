@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Huvaxstra Arcade
-Name[fa]=بازی‌سنتر نستالژیک هووخشتره
-Comment=Retro game center with download-once local cache
-Exec=/usr/bin/huvaxstra-arcade
-Icon=applications-games
-Terminal=false
-Categories=Game;Emulator;X-Huvaxstra-AI;

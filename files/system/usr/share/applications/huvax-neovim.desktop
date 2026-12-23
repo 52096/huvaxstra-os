@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Neovim Code Editor
+Name[fa]=ویرایشگر کد Neovim
+Exec=konsole -e nvim
+Icon=nvim
+Terminal=false
+Categories=Development;TextEditor;X-Huvax-Dev;

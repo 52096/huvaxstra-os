@@ -1,0 +1,604 @@
+#!/usr/bin/env python3
+"""Huvax Arcade — shiny modern-classic retro game launcher with download-once cache."""
+
+import configparser
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+DEFAULT_MIRROR_URL = "https://huvax.ir/sega"
+
+CONFIG_DIR = Path.home() / ".config" / "huvax"
+CONFIG_FILE = CONFIG_DIR / "arcade.conf"
+DATA_DIR = Path.home() / ".local" / "share" / "huvax-arcade"
+ROMS_DIR = DATA_DIR / "roms"
+INDEX_CACHE = DATA_DIR / "index.json"
+FAVS_FILE = DATA_DIR / "favorites.json"
+ICON_PATH = "/usr/share/icons/hicolor/scalable/apps/huvax-tray.svg"
+LOGO_FALLBACK = "/usr/share/icons/hicolor/512x512/apps/huvax-logo.png"
+
+ROM_EXTS = {".md", ".gen", ".bin", ".smd", ".zip", ".7z", ".gg", ".sms"}
+
+STYLE = """
+QMainWindow, QWidget#root {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+        stop:0 #0b0e1e, stop:0.5 #13132b, stop:1 #070b18);
+    color: #f3efe6;
+    font-family: 'Vazirmatn', 'Noto Sans', sans-serif;
+    font-size: 13px;
+}
+QWidget {
+    color: #f3efe6;
+    font-family: 'Vazirmatn', 'Noto Sans', sans-serif;
+    background: transparent;
+}
+QFrame#heroBar {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #1d1736, stop:0.6 #121c36, stop:1 #2b1830);
+    border: 1px solid #4d3f73;
+    border-bottom: 2px solid #e598b5;
+    border-radius: 12px;
+}
+QFrame#panel {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #131a31, stop:1 #0c1224);
+    border: 1px solid #30416b;
+    border-radius: 10px;
+}
+QLineEdit, QComboBox {
+    background-color: #090f20;
+    border: 1px solid #3a4a78;
+    border-radius: 8px;
+    padding: 7px 11px;
+    color: #eef8ff;
+}
+QLineEdit:focus, QComboBox:focus {
+    border-color: #e598b5;
+}
+QComboBox QAbstractItemView {
+    background-color: #10172d;
+    color: #f3efe6;
+    border: 1px solid #4a4070;
+}
+QListWidget {
+    background-color: #090f20;
+    border: 1px solid #2b3c63;
+    border-radius: 10px;
+    padding: 6px;
+    outline: none;
+}
+QListWidget::item {
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin: 2px 0;
+}
+QListWidget::item:selected {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #2b234a, stop:1 #183654);
+    color: #f7d996;
+    border: 1px solid #e598b5;
+}
+QListWidget::item:hover {
+    background-color: #16223f;
+}
+QPushButton {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #3d2444, stop:1 #25152b);
+    border: 1px solid #e598b5;
+    border-radius: 8px;
+    padding: 7px 15px;
+    color: #ffdce9;
+    font-weight: 700;
+}
+QPushButton:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #f0adc6, stop:1 #d1799a);
+    color: #190915;
+}
+QPushButton#playBtn {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #1d5746, stop:1 #11362b);
+    border: 1px solid #78e8b8;
+    color: #c2fbe2;
+    font-size: 14px;
+    padding: 9px 22px;
+}
+QPushButton#playBtn:hover {
+    background: #78e8b8;
+    color: #032016;
+}
+QPushButton#goldBtn {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #403219, stop:1 #281f0f);
+    border: 1px solid #ecc77e;
+    color: #f7dfa6;
+}
+QPushButton#goldBtn:hover {
+    background: #ecc77e;
+    color: #1d1506;
+}
+QScrollBar:vertical {
+    background: #0a1020;
+    width: 8px;
+    border-radius: 4px;
+}
+QScrollBar::handle:vertical {
+    background: #404a78;
+    border-radius: 4px;
+    min-height: 24px;
+}
+QScrollBar::handle:vertical:hover {
+    background: #e598b5;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+"""
+
+
+def load_mirror_url():
+    if not CONFIG_FILE.exists():
+        return DEFAULT_MIRROR_URL
+    cfg = configparser.ConfigParser()
+    cfg.read(CONFIG_FILE, encoding="utf-8")
+    return cfg.get("arcade", "mirror_url", fallback=DEFAULT_MIRROR_URL).strip() or DEFAULT_MIRROR_URL
+
+
+def save_mirror_url(url):
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    cfg = configparser.ConfigParser()
+    cfg["arcade"] = {"mirror_url": url.strip()}
+    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+        cfg.write(f)
+
+
+def load_favs():
+    try:
+        return set(json.loads(FAVS_FILE.read_text(encoding="utf-8")))
+    except Exception:
+        return set()
+
+
+def save_favs(favs):
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    FAVS_FILE.write_text(json.dumps(sorted(favs), indent=2), encoding="utf-8")
+
+
+def load_cached_index():
+    try:
+        return json.loads(INDEX_CACHE.read_text(encoding="utf-8")).get("games", [])
+    except Exception:
+        return []
+
+
+def has_retroarch():
+    if shutil.which("retroarch"):
+        return ("bin", "retroarch")
+    if shutil.which("flatpak"):
+        res = subprocess.run(
+            ["flatpak", "info", "org.libretro.RetroArch"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if res.returncode == 0:
+            return ("flatpak", "org.libretro.RetroArch")
+    return None
+
+
+def launch_rom(rom_path):
+    engine = has_retroarch()
+    if not engine:
+        return False
+    kind, target = engine
+    if kind == "bin":
+        subprocess.Popen([target, str(rom_path)])
+    else:
+        subprocess.Popen(["flatpak", "run", target, str(rom_path)])
+    return True
+
+
+def fetch_index(base_url):
+    base_url = base_url.rstrip("/")
+    with urllib.request.urlopen(f"{base_url}/index.json", timeout=15) as resp:
+        raw = resp.read().decode("utf-8")
+    data = json.loads(raw)
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    INDEX_CACHE.write_text(raw, encoding="utf-8")
+    return data.get("games", [])
+
+
+def download_one(base_url, entry):
+    ROMS_DIR.mkdir(parents=True, exist_ok=True)
+    filename = os.path.basename(entry["file"])
+    dest = ROMS_DIR / filename
+    if dest.exists():
+        return dest
+    url = entry.get("url") or f"{base_url.rstrip('/')}/{urllib.parse.quote(filename)}"
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    urllib.request.urlretrieve(url, tmp)
+    expected = entry.get("sha256", "").strip().lower()
+    if expected:
+        h = hashlib.sha256(tmp.read_bytes()).hexdigest()
+        if h != expected:
+            tmp.unlink(missing_ok=True)
+            raise ValueError(f"Checksum mismatch for {filename}")
+    tmp.rename(dest)
+    return dest
+
+
+def pretty_title(filename):
+    stem = Path(filename).stem
+    return stem.replace("_", " ").strip()
+
+
+def main():
+    try:
+        from PyQt6.QtCore import Qt, QThread, pyqtSignal
+        from PyQt6.QtGui import QIcon, QPixmap
+        from PyQt6.QtWidgets import (
+            QApplication,
+            QComboBox,
+            QFrame,
+            QHBoxLayout,
+            QLabel,
+            QLineEdit,
+            QListWidget,
+            QListWidgetItem,
+            QMainWindow,
+            QMessageBox,
+            QPushButton,
+            QTextBrowser,
+            QVBoxLayout,
+            QWidget,
+        )
+    except ImportError:
+        print("ERROR: python3-pyqt6-base is required for Huvax Arcade.", file=sys.stderr)
+        sys.exit(1)
+
+    ROMS_DIR.mkdir(parents=True, exist_ok=True)
+    icon_file = ICON_PATH if os.path.exists(ICON_PATH) else LOGO_FALLBACK
+    app = QApplication(sys.argv)
+    app.setStyleSheet(STYLE)
+    if os.path.exists(icon_file):
+        app.setWindowIcon(QIcon(icon_file))
+
+    win = QMainWindow()
+    win.setWindowTitle("Huvax Arcade")
+    win.resize(960, 650)
+
+    root = QWidget()
+    root.setObjectName("root")
+    layout = QVBoxLayout(root)
+    layout.setContentsMargins(20, 18, 20, 18)
+    layout.setSpacing(12)
+
+    # Shiny hero bar
+    hero = QFrame()
+    hero.setObjectName("heroBar")
+    hdr = QHBoxLayout(hero)
+    hdr.setContentsMargins(18, 12, 18, 12)
+    if os.path.exists(icon_file):
+        logo = QLabel()
+        logo.setPixmap(QPixmap(icon_file).scaled(44, 44, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        hdr.addWidget(logo)
+        hdr.addSpacing(8)
+    tcol = QVBoxLayout()
+    tcol.setSpacing(2)
+    title = QLabel("HUVAX ARCADE")
+    title.setStyleSheet("font-size: 19px; font-weight: 800; color: #f7d996; letter-spacing: 1px;")
+    sub = QLabel("Dedicated nostalgic game launcher · download once, play offline forever")
+    sub.setStyleSheet("color: #c8b8d9; font-size: 12px;")
+    tcol.addWidget(title)
+    tcol.addWidget(sub)
+    hdr.addLayout(tcol)
+    hdr.addStretch()
+    stats_lbl = QLabel("")
+    stats_lbl.setStyleSheet("color: #78e8b8; font-size: 12px; font-weight: 700; padding-right: 10px;")
+    hdr.addWidget(stats_lbl)
+    install_ra_btn = QPushButton("Install RetroArch")
+    install_ra_btn.setObjectName("goldBtn")
+    hdr.addWidget(install_ra_btn)
+    layout.addWidget(hero)
+
+    # Server URL bar
+    srv = QHBoxLayout()
+    mirror_input = QLineEdit(load_mirror_url())
+    mirror_input.setPlaceholderText("Game server URL (e.g. https://games.example.ir/sega)")
+    fetch_btn = QPushButton("↻ Fetch Catalog")
+    folder_btn = QPushButton("ROM Folder")
+    folder_btn.setObjectName("goldBtn")
+    srv.addWidget(mirror_input, 1)
+    srv.addWidget(fetch_btn)
+    srv.addWidget(folder_btn)
+    layout.addLayout(srv)
+
+    # Filter bar
+    filt = QHBoxLayout()
+    search = QLineEdit()
+    search.setPlaceholderText("Search 1,500+ retro games...")
+    mode_box = QComboBox()
+    mode_box.addItems(["All Games", "Downloaded Only", "Favorites ★"])
+    filt.addWidget(search, 3)
+    filt.addWidget(mode_box, 1)
+    layout.addLayout(filt)
+
+    # Split view: Game List + Details/Launch Card
+    body = QHBoxLayout()
+    body.setSpacing(14)
+
+    games_list = QListWidget()
+    body.addWidget(games_list, 3)
+
+    detail = QFrame()
+    detail.setObjectName("panel")
+    dlay = QVBoxLayout(detail)
+    dlay.setContentsMargins(18, 18, 18, 18)
+    dlay.setSpacing(10)
+
+    d_title = QLabel("Select a game")
+    d_title.setWordWrap(True)
+    d_title.setStyleSheet("font-size: 18px; font-weight: 800; color: #f7d996;")
+    d_meta = QLabel("Fetch your server catalog or place ROMs into the local folder.")
+    d_meta.setWordWrap(True)
+    d_meta.setStyleSheet("color: #9cb6d4; font-size: 12px;")
+    d_status = QLabel("")
+    d_status.setStyleSheet("color: #78e8b8; font-size: 12px; font-weight: 700;")
+
+    d_story = QTextBrowser()
+    d_story.setStyleSheet(
+        "background-color: #090f20; border: 1px solid #2b3c63; border-radius: 8px; "
+        "padding: 10px; color: #dbe9fa; font-size: 12.5px;"
+    )
+    d_story.setPlaceholderText("Game story & description will appear here.")
+
+    dlay.addWidget(d_title)
+    dlay.addWidget(d_meta)
+    dlay.addWidget(d_status)
+    dlay.addWidget(d_story, 1)
+
+    fav_btn = QPushButton("☆ Toggle Favorite")
+    fav_btn.setObjectName("goldBtn")
+    action_btn = QPushButton("▶ Play Selected")
+    action_btn.setObjectName("playBtn")
+    dlay.addWidget(fav_btn)
+    dlay.addWidget(action_btn)
+
+    body.addWidget(detail, 2)
+    layout.addLayout(body, 1)
+
+    footer_status = QLabel("")
+    footer_status.setStyleSheet("color: #78e8b8; font-size: 12px;")
+    layout.addWidget(footer_status)
+
+    state = {
+        "catalog": load_cached_index(),
+        "favs": load_favs(),
+        "entries": [],
+        "selected": None,
+    }
+
+    def merge_games():
+        by_file = {}
+        for item in state["catalog"]:
+            fn = os.path.basename(item.get("file", ""))
+            if not fn:
+                continue
+            by_file[fn] = {
+                "file": fn,
+                "title": item.get("title") or pretty_title(fn),
+                "platform": item.get("platform", "Sega"),
+                "year": item.get("year"),
+                "genre": item.get("genre") or "Classic",
+                "developer": item.get("developer") or "",
+                "publisher": item.get("publisher") or "",
+                "franchise": item.get("franchise") or "",
+                "players": item.get("players") or "",
+                "rating": item.get("rating"),
+                "region": item.get("region") or "",
+                "serial": item.get("serial") or "",
+                "story": item.get("story") or "",
+                "size": item.get("size", 0),
+                "sha256": item.get("sha256", ""),
+                "url": item.get("url", ""),
+                "local": (ROMS_DIR / fn).exists(),
+            }
+        for p in sorted(ROMS_DIR.iterdir()):
+            if p.is_file() and p.suffix.lower() in ROM_EXTS and p.name not in by_file:
+                by_file[p.name] = {
+                    "file": p.name,
+                    "title": pretty_title(p.name),
+                    "platform": "Local ROM",
+                    "genre": p.suffix.lstrip(".").upper(),
+                    "size": p.stat().st_size,
+                    "sha256": "",
+                    "url": "",
+                    "local": True,
+                }
+        return sorted(by_file.values(), key=lambda g: g["title"].lower())
+
+    def render_list():
+        games_list.clear()
+        q = search.text().strip().lower()
+        mode = mode_box.currentText()
+        all_games = merge_games()
+        local_count = sum(1 for g in all_games if g["local"])
+        stats_lbl.setText(f"{local_count} local / {len(all_games)} total")
+
+        visible = []
+        for g in all_games:
+            if mode == "Downloaded Only" and not g["local"]:
+                continue
+            if mode == "Favorites ★" and g["file"] not in state["favs"]:
+                continue
+            if q and q not in f"{g['title']} {g['file']} {g['genre']} {g['platform']}".lower():
+                continue
+            visible.append(g)
+            star = "★ " if g["file"] in state["favs"] else ""
+            mark = "● " if g["local"] else "⬇ "
+            item = QListWidgetItem(f"{mark}{star}{g['title']}   [{g['platform']}]")
+            item.setData(Qt.ItemDataRole.UserRole, g)
+            games_list.addItem(item)
+        state["entries"] = visible
+
+    def update_detail(item=None):
+        if item is None:
+            item = games_list.currentItem()
+        if not item:
+            state["selected"] = None
+            return
+        g = item.data(Qt.ItemDataRole.UserRole)
+        state["selected"] = g
+        star = "★ " if g["file"] in state["favs"] else ""
+        yr = f" ({g['year']})" if g.get("year") else ""
+        d_title.setText(f"{star}{g['title']}{yr}")
+        size_mb = f"{g['size'] / 1024 / 1024:.2f} MB" if g.get("size") else "—"
+        lines = [f"Platform: {g.get('platform', 'Sega')} · Genre: {g.get('genre', 'Classic')}"]
+        if g.get("developer") or g.get("publisher"):
+            lines.append(f"Dev: {g.get('developer') or '—'} · Pub: {g.get('publisher') or '—'}")
+        extras = []
+        if g.get("players"):
+            extras.append(f"Players: {g['players']}")
+        if g.get("rating") is not None:
+            extras.append(f"Rating: {g['rating']}/5")
+        if g.get("region"):
+            extras.append(g["region"])
+        if extras:
+            lines.append(" · ".join(extras))
+        serial_part = f" · Serial: {g['serial']}" if g.get("serial") else ""
+        lines.append(f"Size: {size_mb}{serial_part}")
+        d_meta.setText("\n".join(lines))
+        d_story.setPlainText(g.get("story") or "No synopsis available for this title.")
+        if g["local"]:
+            d_status.setText("✓ Downloaded locally — ready offline")
+            d_status.setStyleSheet("color: #78e8b8; font-size: 12px; font-weight: 700;")
+            action_btn.setText("▶ Play Now")
+        else:
+            d_status.setText("Available on server (download once)")
+            d_status.setStyleSheet("color: #ecc77e; font-size: 12px; font-weight: 700;")
+            action_btn.setText("⬇ Download & Play")
+        fav_btn.setText("★ Remove Favorite" if g["file"] in state["favs"] else "☆ Add Favorite")
+
+    def on_fetch():
+        url = mirror_input.text().strip()
+        if not url:
+            QMessageBox.information(win, "Huvax Arcade", "Enter your game server URL first (hosting index.json).")
+            return
+        save_mirror_url(url)
+
+        class IndexWorker(QThread):
+            done = pyqtSignal(list)
+            failed = pyqtSignal(str)
+
+            def run(self):
+                try:
+                    self.done.emit(fetch_index(url))
+                except Exception as exc:
+                    self.failed.emit(str(exc))
+
+        fetch_btn.setEnabled(False)
+        footer_status.setText("Fetching catalog index.json...")
+        w = IndexWorker(win)
+        win._idx_worker = w
+
+        def ok(items):
+            fetch_btn.setEnabled(True)
+            state["catalog"] = items
+            render_list()
+            footer_status.setText(f"Loaded {len(items)} game(s) from server catalog.")
+
+        def err(msg):
+            fetch_btn.setEnabled(True)
+            footer_status.setText("Catalog fetch failed.")
+            QMessageBox.warning(win, "Catalog Error", msg)
+
+        w.done.connect(ok)
+        w.failed.connect(err)
+        w.start()
+
+    def on_action():
+        g = state["selected"]
+        if not g:
+            return
+        if g["local"]:
+            if not launch_rom(ROMS_DIR / g["file"]):
+                QMessageBox.information(win, "RetroArch Missing", "Click 'Install RetroArch' to install the emulator engine from Flathub.")
+            return
+        url = mirror_input.text().strip()
+        if not url and not g.get("url"):
+            QMessageBox.information(win, "Server URL Missing", "Enter your game server URL first.")
+            return
+
+        class DlWorker(QThread):
+            done = pyqtSignal(str)
+            failed = pyqtSignal(str)
+
+            def run(self):
+                try:
+                    dest = download_one(url, g)
+                    self.done.emit(str(dest))
+                except Exception as exc:
+                    self.failed.emit(str(exc))
+
+        action_btn.setEnabled(False)
+        footer_status.setText(f"Downloading {g['title']}...")
+        w = DlWorker(win)
+        win._dl_worker = w
+
+        def ok(path_str):
+            action_btn.setEnabled(True)
+            footer_status.setText(f"Downloaded {g['title']} — ready offline!")
+            render_list()
+            if not launch_rom(Path(path_str)):
+                QMessageBox.information(win, "Downloaded!", f"Saved locally. Install RetroArch to launch {g['title']}.")
+
+        def err(msg):
+            action_btn.setEnabled(True)
+            footer_status.setText("Download failed.")
+            QMessageBox.warning(win, "Download Error", msg)
+
+        w.done.connect(ok)
+        w.failed.connect(err)
+        w.start()
+
+    def on_fav():
+        g = state["selected"]
+        if not g:
+            return
+        if g["file"] in state["favs"]:
+            state["favs"].remove(g["file"])
+        else:
+            state["favs"].add(g["file"])
+        save_favs(state["favs"])
+        render_list()
+        update_detail()
+
+    def on_install_ra():
+        if shutil.which("konsole"):
+            subprocess.Popen(["konsole", "-e", "bash", "-c", "flatpak install -y flathub org.libretro.RetroArch; echo; read -p 'Press Enter to close...'"])
+        else:
+            QMessageBox.information(win, "Install RetroArch", "Run: flatpak install -y flathub org.libretro.RetroArch")
+
+    fetch_btn.clicked.connect(on_fetch)
+    action_btn.clicked.connect(on_action)
+    fav_btn.clicked.connect(on_fav)
+    games_list.currentItemChanged.connect(lambda cur, _prev: update_detail(cur))
+    games_list.itemDoubleClicked.connect(lambda _: on_action())
+    search.textChanged.connect(lambda _: render_list())
+    mode_box.currentTextChanged.connect(lambda _: render_list())
+    folder_btn.clicked.connect(lambda: subprocess.Popen(["xdg-open", str(ROMS_DIR)]))
+    install_ra_btn.clicked.connect(on_install_ra)
+
+    render_list()
+    win.setCentralWidget(root)
+    win.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

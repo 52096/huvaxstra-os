@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MODE="print"
+if [ "${1:-}" = "--agent" ] || [ "${1:-}" = "-a" ]; then
+    MODE="agent"
+    shift || true
+fi
+
+collect_report() {
+    echo "=== Huvax OS Diagnostic Report ==="
+    echo "Date: $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+    echo "Host: $(hostname 2>/dev/null || uname -n 2>/dev/null || echo unknown)"
+    echo "Kernel: $(uname -a)"
+    if [ -f /etc/os-release ]; then
+        echo ""
+        echo "--- /etc/os-release ---"
+        grep -E '^(NAME|PRETTY_NAME|ID|VERSION_ID|VARIANT)=' /etc/os-release || true
+    fi
+
+    echo ""
+    echo "--- Disk Usage ---"
+    df -h / /var /home 2>/dev/null || df -h / 2>/dev/null || true
+
+    echo ""
+    echo "--- Memory ---"
+    free -h 2>/dev/null || true
+
+    if command -v systemctl &>/dev/null && [ -d /run/systemd/system ]; then
+        echo ""
+        echo "--- Failed Systemd Units ---"
+        systemctl --failed --no-pager 2>&1 || true
+        echo ""
+        echo "--- Student Auto-Reset Service ---"
+        systemctl status huvax-reset-guest.service --no-pager 2>&1 | head -n 15 || true
+    else
+        echo ""
+        echo "--- Systemd ---"
+        echo "Not running under systemd (e.g., container environment)."
+    fi
+
+    if command -v journalctl &>/dev/null && [ -d /run/systemd/system ]; then
+        echo ""
+        echo "--- Recent Boot Errors (journalctl -p err) ---"
+        journalctl -p err -b -n 40 --no-pager 2>&1 || true
+    fi
+
+    if command -v coredumpctl &>/dev/null && [ -d /run/systemd/system ]; then
+        echo ""
+        echo "--- Recent Core Dumps ---"
+        coredumpctl list --no-pager 2>&1 | tail -n 15 || true
+    fi
+
+    if command -v rpm-ostree &>/dev/null; then
+        echo ""
+        echo "--- rpm-ostree status ---"
+        rpm-ostree status 2>&1 || true
+    fi
+
+    echo ""
+    echo "--- Plymouth Theme ---"
+    plymouth-set-default-theme 2>/dev/null || echo "unknown"
+
+    echo ""
+    echo "--- Huvax Skills ---"
+    ls -1 /usr/share/huvax/skills 2>/dev/null || echo "none"
+}
+
+if [ "$MODE" = "print" ]; then
+    collect_report
+    exit 0
+fi
+
+REPORT_FILE="$(mktemp /tmp/huvax-doctor-XXXXXX.txt)"
+collect_report > "$REPORT_FILE"
+echo "Diagnostic report saved to: $REPORT_FILE"
+
+if ! command -v opencode &>/dev/null; then
+    echo "ERROR: opencode is not installed. Showing report instead:" >&2
+    cat "$REPORT_FILE"
+    exit 1
+fi
+
+PROMPT="Analyze the Huvax OS diagnostic report at ${REPORT_FILE}. Use the huvax-diagnose and huvax-os skills. Summarize any errors or risks clearly, explain likely root causes, and suggest safe fixes respecting immutable /usr rules."
+exec opencode --prompt "$PROMPT" "$@"

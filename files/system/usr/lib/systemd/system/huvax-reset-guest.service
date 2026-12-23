@@ -1,0 +1,12 @@
+[Unit]
+Description=Huvax OS University Lab Guest/Student Home Auto-Reset
+Before=sddm.service display-manager.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/huvax-reset-guest
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

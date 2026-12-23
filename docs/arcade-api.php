@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Huvaxstra Arcade Pro — Hardened Zero-Dependency PHP + SQLite Backend
+ * Huvax Arcade Pro — Hardened Zero-Dependency PHP + SQLite Backend
  * Aligned with OWASP Top 10 (2021):
  *   A01 Broken Access Control  -> session auth, CSRF tokens, same-origin checks, session rotation
  *   A02 Cryptographic Failures -> Argon2id/Bcrypt, CSPRNG SHA-256 hashed tokens, HttpOnly+SameSite=Strict+Secure

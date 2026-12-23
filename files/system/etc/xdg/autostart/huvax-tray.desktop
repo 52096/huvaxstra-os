@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Huvax Tray (HUVI-BOT)
+Exec=/usr/bin/huvax-tray
+Icon=huvax-tray
+Terminal=false
+X-KDE-autostart-after=panel
+OnlyShowIn=KDE;

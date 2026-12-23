@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Huvax OS
+Description=Huvax OS Animated Boot Splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/huvax
+ScriptFile=/usr/share/plymouth/themes/huvax/huvax.script

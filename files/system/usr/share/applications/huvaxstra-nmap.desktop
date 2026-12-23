@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Nmap Network Scanner
-Name[fa]=اسکنر شبکه Nmap
-Exec=konsole -e bash -c "nmap --help | head -n 30; exec bash"
-Icon=network-server
-Terminal=false
-Categories=Network;X-Huvaxstra-Net;X-Huvaxstra-Sec;

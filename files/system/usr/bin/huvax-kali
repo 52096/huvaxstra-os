@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONTAINER_NAME="huvax-kali"
+
+if ! distrobox list --no-color 2>/dev/null | awk -F'|' 'NR>1 {gsub(/^[ \t]+|[ \t]+$/, "", $2); print $2}' | grep -qx "$CONTAINER_NAME"; then
+    echo "Creating isolated Kali Linux lab container (${CONTAINER_NAME})..."
+    distrobox create --name "$CONTAINER_NAME" --image docker.io/kalilinux/kali-rolling --yes
+fi
+
+exec distrobox enter "$CONTAINER_NAME"

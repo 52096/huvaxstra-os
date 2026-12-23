@@ -1,0 +1,34 @@
+# Huvax OS GRUB Theme (Deep Navy / Cyan / Gold)
+
+title-text: "HUVAX OS"
+title-color: "#6fd6e8"
+title-align: "center"
+desktop-image: "background.png"
+desktop-color: "#050b18"
+terminal-left: "10%"
+terminal-top: "20%"
+terminal-width: "80%"
+terminal-height: "60%"
+
++ boot_menu {
+    left = 20%
+    top = 38%
+    width = 60%
+    height = 42%
+    item_color = "#d7e6f5"
+    selected_item_color = "#f4d683"
+    item_height = 36
+    item_padding = 12
+    item_spacing = 6
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
+
++ label {
+    left = 0
+    top = 86%
+    width = 100%
+    align = "center"
+    text = "Use Arrow Keys to select · Enter to boot · e to edit"
+    color = "#8eaac9"
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Huvax Tray (HUVI-BOT)
+Name[fa]=همراه هووی‌بوت (Tray)
+Comment=Quick system, lab, store, arcade, and agentic actions
+Exec=/usr/bin/huvax-tray
+Icon=huvax-tray
+Terminal=false
+Categories=System;Utility;X-Huvax-AI;

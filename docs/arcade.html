@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HUVAXSTRA ARCADE — بازی‌سنتر آنلاین سگا</title>
+  <title>HUVAX ARCADE — بازی‌سنتر آنلاین سگا</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -137,8 +137,8 @@
   <header>
     <div class="nav">
       <a class="brand" href="index.html">
-        <img src="assets/logo.png" alt="Huvaxstra OS" />
-        <span>HUVAXSTRA <strong style="color:var(--pink)">ARCADE</strong></span>
+        <img src="assets/logo.png" alt="Huvax OS" />
+        <span>HUVAX <strong style="color:var(--pink)">ARCADE</strong></span>
       </a>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <label class="btn btn-gold" for="localRomInput">📂 باز کردن رام محلی</label>
@@ -151,7 +151,7 @@
   <main class="wrap">
     <section class="hero">
       <div>
-        <h1>HUVAXSTRA ARCADE</h1>
+        <h1>HUVAX ARCADE</h1>
         <p>بازی‌سنتر آنلاین سگا جنسیس / مگادرایو — مستقیم روی مرورگر (با EmulatorJS / WebAssembly) یا از روی فایل رام خودت! 🎮</p>
       </div>
       <div id="countBadge" class="pill gold" style="font-size:12px;padding:6px 12px;">READY</div>
@@ -221,7 +221,7 @@
     // Default game server URL (override via ?server=... or localStorage)
     const DEFAULT_SERVER = 'https://huvax.ir/sega';
     const params = new URLSearchParams(location.search);
-    const saved = localStorage.getItem('huvaxstra_arcade_server') || DEFAULT_SERVER;
+    const saved = localStorage.getItem('huvax_arcade_server') || DEFAULT_SERVER;
     serverInput.value = params.get('server') || saved;
 
     let allGames = [];
@@ -317,7 +317,7 @@
         statusMsg.textContent = 'لطفاً آدرس سرور بازی‌ها را وارد کن (مثلاً https://games.example.ir/sega).';
         return;
       }
-      localStorage.setItem('huvaxstra_arcade_server', url);
+      localStorage.setItem('huvax_arcade_server', url);
       statusMsg.textContent = 'در حال دریافت index.json...';
       try {
         const res = await fetch(`${url}/index.json`);

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://huvax.ir blob:; object-src 'none'; base-uri 'self';" />
-  <title>HUVAXSTRA ARCADE PRO — بازی‌سنتر اختصاصی با لیدربورد</title>
+  <title>HUVAX ARCADE PRO — بازی‌سنتر اختصاصی با لیدربورد</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <script src="vendor/arcade-pro/fflate.umd.js"></script>
   <script src="vendor/arcade-pro/nostalgist.umd.js"></script>
@@ -279,8 +279,8 @@
   <header>
     <div class="nav">
       <a class="brand" href="index.html">
-        <img src="assets/logo.png" alt="Huvaxstra OS" />
-        <span>HUVAXSTRA <strong style="color:var(--pink)">ARCADE PRO</strong></span>
+        <img src="assets/logo.png" alt="Huvax OS" />
+        <span>HUVAX <strong style="color:var(--pink)">ARCADE PRO</strong></span>
       </a>
       <div class="tabs">
         <button class="tab-btn active" data-view="games" type="button">🎮 بازی‌ها</button>
@@ -410,7 +410,7 @@
     <section id="view-account" class="view">
       <div id="loggedOutPanel" class="card auth-shell">
         <div class="auth-head">
-          <img src="assets/logo.png" alt="Huvaxstra" />
+          <img src="assets/logo.png" alt="Huvax" />
           <h2>حساب کاربری Arcade Pro</h2>
           <p>امتیاز، تاریخچه بازی و علاقه‌مندی‌ها با امنیت استاندارد OWASP</p>
         </div>
@@ -531,7 +531,7 @@
 
     const $ = (id) => document.getElementById(id);
     const romServerInput = $('romServerInput');
-    romServerInput.value = localStorage.getItem('huvaxstra_arcade_server') || DEFAULT_ROM_SERVER;
+    romServerInput.value = localStorage.getItem('huvax_arcade_server') || DEFAULT_ROM_SERVER;
 
     function fmtDur(sec) {
       sec = Math.max(0, Math.floor(sec || 0));
@@ -873,7 +873,7 @@
     // IndexedDB save states (100% local in browser!)
     function openSaveDb() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open('huvaxstra-arcade-saves', 1);
+        const req = indexedDB.open('huvax-arcade-saves', 1);
         req.onupgradeneeded = () => req.result.createObjectStore('states');
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -976,7 +976,7 @@
     $('playBtn').addEventListener('click', async () => {
       if (!state.selected) return;
       const g = state.selected;
-      localStorage.setItem('huvaxstra_arcade_server', romBase());
+      localStorage.setItem('huvax_arcade_server', romBase());
       $('statusMsg').textContent = `در حال دانلود ${g.title || g.file}...`;
       try {
         const res = await fetch(romUrl(g));
@@ -1125,7 +1125,7 @@
     $('searchInput').addEventListener('input', renderList);
     $('genreFilter').addEventListener('change', renderList);
     $('modeFilter').addEventListener('change', renderList);
-    romServerInput.addEventListener('change', () => localStorage.setItem('huvaxstra_arcade_server', romBase()));
+    romServerInput.addEventListener('change', () => localStorage.setItem('huvax_arcade_server', romBase()));
     window.addEventListener('beforeunload', () => { flushPlayLog(); });
 
     checkMe();

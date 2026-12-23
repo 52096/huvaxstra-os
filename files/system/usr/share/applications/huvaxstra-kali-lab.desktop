@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Kali Linux Lab (Distrobox)
-Name[fa]=آزمایشگاه ایزوله کالی لینوکس
-Exec=konsole -e /usr/bin/huvaxstra-kali
-Icon=security-high
-Terminal=false
-Categories=System;X-Huvaxstra-Sec;

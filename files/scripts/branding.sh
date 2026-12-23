@@ -14,15 +14,15 @@ set_os_release_var() {
 }
 
 if [ -f "$OS_RELEASE" ]; then
-    set_os_release_var "NAME" '"Huvaxstra OS"'
-    set_os_release_var "PRETTY_NAME" '"Huvaxstra OS (University CS Edition)"'
-    set_os_release_var "ID" "huvaxstra"
+    set_os_release_var "NAME" '"Huvax OS"'
+    set_os_release_var "PRETTY_NAME" '"Huvax OS (University CS Edition)"'
+    set_os_release_var "ID" "huvax"
     set_os_release_var "ID_LIKE" '"fedora"'
-    set_os_release_var "DEFAULT_HOSTNAME" "huvaxstra"
-    set_os_release_var "LOGO" "huvaxstra-logo"
+    set_os_release_var "DEFAULT_HOSTNAME" "huvax"
+    set_os_release_var "LOGO" "huvax-logo"
 fi
 
 cat << 'EOF' > /etc/issue
-Huvaxstra OS (University CS & Security Edition) \r on \m (\l)
+Huvax OS (University CS & Security Edition) \r on \m (\l)
 
 EOF

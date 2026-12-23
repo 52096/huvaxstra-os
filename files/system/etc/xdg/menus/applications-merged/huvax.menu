@@ -1,0 +1,69 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+ "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<Menu>
+  <Name>Applications</Name>
+
+  <Menu>
+    <Name>HuvaxAI</Name>
+    <Directory>huvax-ai.directory</Directory>
+    <Include>
+      <Category>X-Huvax-AI</Category>
+      <Filename>huvax-tray.desktop</Filename>
+      <Filename>huvax-store.desktop</Filename>
+      <Filename>huvax-arcade.desktop</Filename>
+    </Include>
+  </Menu>
+
+  <Menu>
+    <Name>HuvaxDev</Name>
+    <Directory>huvax-dev.directory</Directory>
+    <Include>
+      <Category>X-Huvax-Dev</Category>
+      <Filename>com.visualstudio.code.desktop</Filename>
+      <Filename>io.dbeaver.DBeaverCommunity.desktop</Filename>
+      <Filename>com.usebruno.Bruno.desktop</Filename>
+      <Filename>com.jgraph.drawio.desktop.desktop</Filename>
+    </Include>
+  </Menu>
+
+  <Menu>
+    <Name>HuvaxNet</Name>
+    <Directory>huvax-net.directory</Directory>
+    <Include>
+      <Category>X-Huvax-Net</Category>
+      <Filename>org.wireshark.Wireshark.desktop</Filename>
+      <Filename>virt-manager.desktop</Filename>
+    </Include>
+  </Menu>
+
+  <Menu>
+    <Name>HuvaxSec</Name>
+    <Directory>huvax-sec.directory</Directory>
+    <Include>
+      <Category>X-Huvax-Sec</Category>
+      <Filename>org.zaproxy.ZAP.desktop</Filename>
+      <Filename>org.keepassxc.KeePassXC.desktop</Filename>
+    </Include>
+  </Menu>
+
+  <Menu>
+    <Name>HuvaxCrypto</Name>
+    <Directory>huvax-crypto.directory</Directory>
+    <Include>
+      <Category>X-Huvax-Crypto</Category>
+      <Filename>org.keepassxc.KeePassXC.desktop</Filename>
+    </Include>
+  </Menu>
+
+  <Menu>
+    <Name>HuvaxResearch</Name>
+    <Directory>huvax-research.directory</Directory>
+    <Include>
+      <Category>X-Huvax-Research</Category>
+      <Filename>org.zotero.Zotero.desktop</Filename>
+      <Filename>md.obsidian.Obsidian.desktop</Filename>
+      <Filename>org.libreoffice.LibreOffice.desktop</Filename>
+      <Filename>org.kde.okular.desktop</Filename>
+    </Include>
+  </Menu>
+</Menu>
