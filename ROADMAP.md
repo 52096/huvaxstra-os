@@ -30,7 +30,13 @@ Planned features and polish items to implement after validating the first booted
   - Removed automatic 12-app Flathub first-boot download storm (moved to `Huvaxstra Store`) so boot logs stay clean.
   - Fixed menu icons (`Kali Linux Lab`, `Nmap`, `GNU Octave`) and added standard fallback XDG categories to all launchers.
 
-## v1.2 — Slim Edition, Hosting & Smarter Agentic UX
+## v1.2 — Slim Edition, Delta Updates & Smarter Agentic UX
+
+- [x] **Top-Level Categorized Menu (`Huvaxstra: ...`)**
+  - Promoted all tracks (`AI & Arcade`, `Dev`, `Network`, `Security`, `Crypto`, `Research`) directly under `Applications` so KDE Plasma 6 Kickoff displays each group as its own sidebar category instead of flattening them into one list.
+
+- [ ] **Smart Delta Updates (`--chunkah` / Rechunking)**
+  - Enable rechunking in CI builds so small changes (wallpaper, tray, store, catalog) download tens of MB instead of multi-GB combined layers during `rpm-ostree upgrade`.
 
 - [ ] **Slim Edition (`recipes/recipe-slim.yml`)**
   - Optional ~4.5–5.5 GB ISO for fast downloads and quick VM installs (<10 min).

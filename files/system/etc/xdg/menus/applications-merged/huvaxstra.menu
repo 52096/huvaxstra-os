@@ -2,60 +2,68 @@
  "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
 <Menu>
   <Name>Applications</Name>
+
   <Menu>
-    <Name>HuvaxstraLab</Name>
-    <Directory>huvaxstra-root.directory</Directory>
+    <Name>HuvaxstraAI</Name>
+    <Directory>huvaxstra-ai.directory</Directory>
+    <Include>
+      <Category>X-Huvaxstra-AI</Category>
+      <Filename>huvaxstra-tray.desktop</Filename>
+      <Filename>huvaxstra-store.desktop</Filename>
+      <Filename>huvaxstra-arcade.desktop</Filename>
+    </Include>
+  </Menu>
 
-    <Menu>
-      <Name>HuvaxstraDev</Name>
-      <Directory>huvaxstra-dev.directory</Directory>
-      <Include>
-        <Category>X-Huvaxstra-Dev</Category>
-        <Filename>com.visualstudio.code.desktop</Filename>
-        <Filename>io.dbeaver.DBeaverCommunity.desktop</Filename>
-        <Filename>com.usebruno.Bruno.desktop</Filename>
-        <Filename>com.jgraph.drawio.desktop.desktop</Filename>
-      </Include>
-    </Menu>
+  <Menu>
+    <Name>HuvaxstraDev</Name>
+    <Directory>huvaxstra-dev.directory</Directory>
+    <Include>
+      <Category>X-Huvaxstra-Dev</Category>
+      <Filename>com.visualstudio.code.desktop</Filename>
+      <Filename>io.dbeaver.DBeaverCommunity.desktop</Filename>
+      <Filename>com.usebruno.Bruno.desktop</Filename>
+      <Filename>com.jgraph.drawio.desktop.desktop</Filename>
+    </Include>
+  </Menu>
 
-    <Menu>
-      <Name>HuvaxstraNet</Name>
-      <Directory>huvaxstra-net.directory</Directory>
-      <Include>
-        <Category>X-Huvaxstra-Net</Category>
-        <Filename>org.wireshark.Wireshark.desktop</Filename>
-        <Filename>virt-manager.desktop</Filename>
-      </Include>
-    </Menu>
+  <Menu>
+    <Name>HuvaxstraNet</Name>
+    <Directory>huvaxstra-net.directory</Directory>
+    <Include>
+      <Category>X-Huvaxstra-Net</Category>
+      <Filename>org.wireshark.Wireshark.desktop</Filename>
+      <Filename>virt-manager.desktop</Filename>
+    </Include>
+  </Menu>
 
-    <Menu>
-      <Name>HuvaxstraSec</Name>
-      <Directory>huvaxstra-sec.directory</Directory>
-      <Include>
-        <Category>X-Huvaxstra-Sec</Category>
-        <Filename>org.zaproxy.ZAP.desktop</Filename>
-        <Filename>org.keepassxc.KeePassXC.desktop</Filename>
-      </Include>
-    </Menu>
+  <Menu>
+    <Name>HuvaxstraSec</Name>
+    <Directory>huvaxstra-sec.directory</Directory>
+    <Include>
+      <Category>X-Huvaxstra-Sec</Category>
+      <Filename>org.zaproxy.ZAP.desktop</Filename>
+      <Filename>org.keepassxc.KeePassXC.desktop</Filename>
+    </Include>
+  </Menu>
 
-    <Menu>
-      <Name>HuvaxstraCrypto</Name>
-      <Directory>huvaxstra-crypto.directory</Directory>
-      <Include>
-        <Category>X-Huvaxstra-Crypto</Category>
-      </Include>
-    </Menu>
+  <Menu>
+    <Name>HuvaxstraCrypto</Name>
+    <Directory>huvaxstra-crypto.directory</Directory>
+    <Include>
+      <Category>X-Huvaxstra-Crypto</Category>
+      <Filename>org.keepassxc.KeePassXC.desktop</Filename>
+    </Include>
+  </Menu>
 
-    <Menu>
-      <Name>HuvaxstraResearch</Name>
-      <Directory>huvaxstra-research.directory</Directory>
-      <Include>
-        <Category>X-Huvaxstra-Research</Category>
-        <Filename>org.zotero.Zotero.desktop</Filename>
-        <Filename>md.obsidian.Obsidian.desktop</Filename>
-        <Filename>org.libreoffice.LibreOffice.desktop</Filename>
-        <Filename>org.kde.okular.desktop</Filename>
-      </Include>
-    </Menu>
+  <Menu>
+    <Name>HuvaxstraResearch</Name>
+    <Directory>huvaxstra-research.directory</Directory>
+    <Include>
+      <Category>X-Huvaxstra-Research</Category>
+      <Filename>org.zotero.Zotero.desktop</Filename>
+      <Filename>md.obsidian.Obsidian.desktop</Filename>
+      <Filename>org.libreoffice.LibreOffice.desktop</Filename>
+      <Filename>org.kde.okular.desktop</Filename>
+    </Include>
   </Menu>
 </Menu>
