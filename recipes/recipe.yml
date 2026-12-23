@@ -128,7 +128,7 @@ modules:
       - tools.sh
     snippets:
       - "chgrp wireshark /usr/bin/dumpcap && chmod 750 /usr/bin/dumpcap && setcap cap_net_raw,cap_net_admin=eip /usr/bin/dumpcap || true"
-      - "chmod +x /usr/bin/huvaxstra-kali /usr/bin/huvaxstra-reset-guest /usr/bin/huvaxstra-lab-setup /usr/bin/huvaxstra-doctor /usr/bin/huvaxstra-agent /usr/bin/huvaxstra-store /usr/bin/huvaxstra-arcade /usr/bin/huvaxstra-tray || true"
+      - "chmod +x /usr/bin/huvaxstra-kali /usr/bin/huvaxstra-reset-guest /usr/bin/huvaxstra-lab-setup /usr/bin/huvaxstra-doctor /usr/bin/huvaxstra-agent /usr/bin/huvaxstra-store /usr/bin/huvaxstra-arcade /usr/bin/huvaxstra-arcade-index /usr/bin/huvaxstra-tray || true"
       - "update-desktop-database /usr/share/applications || true"
       - "gtk-update-icon-cache -f /usr/share/icons/hicolor || true"
 

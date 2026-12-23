@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Huvaxstra Store — lightweight catalog installer powered by Flathub and ujust."""
+"""Huvaxstra Store — shiny modern-classic catalog installer powered by Flathub and ujust."""
 
 import json
 import os
@@ -8,51 +8,129 @@ import subprocess
 import sys
 
 CATALOG_PATH = "/usr/share/huvaxstra/store/catalog.json"
-LOGO_PATH = "/usr/share/icons/hicolor/512x512/apps/huvaxstra-logo.png"
+ICON_PATH = "/usr/share/icons/hicolor/scalable/apps/huvaxstra-tray.svg"
+LOGO_FALLBACK = "/usr/share/icons/hicolor/512x512/apps/huvaxstra-logo.png"
 
 STYLE = """
-QWidget {
-    background-color: #0b1020;
+QMainWindow, QWidget#root {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+        stop:0 #080d1a, stop:0.55 #0d162a, stop:1 #060a14);
     color: #f3efe6;
     font-family: 'Vazirmatn', 'Noto Sans', sans-serif;
     font-size: 13px;
 }
+QWidget {
+    color: #f3efe6;
+    font-family: 'Vazirmatn', 'Noto Sans', sans-serif;
+    background: transparent;
+}
+QFrame#heroBar {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #111d36, stop:0.65 #0f1b32, stop:1 #1b1a2e);
+    border: 1px solid #35507a;
+    border-bottom: 2px solid #bfa35e;
+    border-radius: 12px;
+}
 QLineEdit, QComboBox {
-    background-color: #111a2e;
-    border: 2px solid #2d456b;
-    border-radius: 6px;
-    padding: 6px 10px;
-    color: #eaf6ff;
+    background-color: #0b1325;
+    border: 1px solid #324c75;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #eef8ff;
+    selection-background-color: #214f73;
 }
 QLineEdit:focus, QComboBox:focus {
-    border-color: #6fd6e8;
+    border: 1px solid #6fd6e8;
+}
+QComboBox::drop-down {
+    border: none;
+    padding-right: 8px;
+}
+QComboBox QAbstractItemView {
+    background-color: #0e182e;
+    color: #f3efe6;
+    border: 1px solid #385582;
+    selection-background-color: #19385a;
 }
 QPushButton {
-    background-color: #142642;
-    border: 2px solid #6fd6e8;
-    border-radius: 6px;
-    padding: 6px 14px;
-    color: #aef0ff;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #1c3558, stop:1 #11223d);
+    border: 1px solid #6fd6e8;
+    border-radius: 8px;
+    padding: 7px 16px;
+    color: #dff8ff;
     font-weight: 700;
 }
 QPushButton:hover {
-    background-color: #6fd6e8;
-    color: #050b18;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #85e3f3, stop:1 #4ab6cc);
+    color: #04101c;
+    border-color: #b8f4ff;
 }
 QPushButton#installedBtn {
-    border-color: #78e8b8;
-    color: #78e8b8;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #1a473a, stop:1 #0f2d24);
+    border: 1px solid #78e8b8;
+    color: #aef7d7;
 }
 QPushButton#installedBtn:hover {
-    background-color: #78e8b8;
+    background: #78e8b8;
     color: #032016;
 }
+QPushButton#ujustBtn {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #3a2e18, stop:1 #241c0f);
+    border: 1px solid #ecc77e;
+    color: #f6dca2;
+}
+QPushButton#ujustBtn:hover {
+    background: #ecc77e;
+    color: #1f1606;
+}
 QFrame#card {
-    background-color: #10192d;
-    border: 1px solid #263d61;
-    border-radius: 8px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #131f38, stop:1 #0d1629);
+    border: 1px solid #2b446b;
+    border-radius: 10px;
+}
+QFrame#card:hover {
+    border: 1px solid #6fd6e8;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #182746, stop:1 #101b33);
+}
+QScrollArea {
+    background: transparent;
+    border: none;
+}
+QScrollBar:vertical {
+    background: #0a1122;
+    width: 8px;
+    border-radius: 4px;
+}
+QScrollBar::handle:vertical {
+    background: #2f4d78;
+    border-radius: 4px;
+    min-height: 24px;
+}
+QScrollBar::handle:vertical:hover {
+    background: #6fd6e8;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
 }
 """
+
+CAT_COLORS = {
+    "Dev": "#6fd6e8",
+    "Network": "#7ec8ff",
+    "Security": "#ff8da8",
+    "Crypto": "#ecc77e",
+    "Research": "#c8b3f5",
+    "AI": "#78e8b8",
+    "Arcade": "#e598b5",
+    "Internet": "#8cd9ff",
+    "System": "#bfa35e",
+}
 
 
 def get_installed_flatpaks():
@@ -102,38 +180,48 @@ def main():
         catalog = json.load(f)
     apps = catalog.get("apps", [])
 
+    icon_file = ICON_PATH if os.path.exists(ICON_PATH) else LOGO_FALLBACK
     app = QApplication(sys.argv)
     app.setStyleSheet(STYLE)
-    if os.path.exists(LOGO_PATH):
-        app.setWindowIcon(QIcon(LOGO_PATH))
+    if os.path.exists(icon_file):
+        app.setWindowIcon(QIcon(icon_file))
 
     win = QMainWindow()
     win.setWindowTitle("Huvaxstra Store")
-    win.resize(860, 620)
+    win.resize(900, 650)
 
     root = QWidget()
+    root.setObjectName("root")
     layout = QVBoxLayout(root)
-    layout.setContentsMargins(18, 16, 18, 16)
-    layout.setSpacing(12)
+    layout.setContentsMargins(20, 18, 20, 18)
+    layout.setSpacing(14)
 
-    # Header
-    hdr = QHBoxLayout()
-    if os.path.exists(LOGO_PATH):
+    # Shiny hero header
+    hero = QFrame()
+    hero.setObjectName("heroBar")
+    hdr = QHBoxLayout(hero)
+    hdr.setContentsMargins(18, 14, 18, 14)
+    if os.path.exists(icon_file):
         logo_lbl = QLabel()
-        logo_lbl.setPixmap(QPixmap(LOGO_PATH).scaled(40, 40, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        logo_lbl.setPixmap(QPixmap(icon_file).scaled(46, 46, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
         hdr.addWidget(logo_lbl)
+        hdr.addSpacing(8)
     title_col = QVBoxLayout()
-    t = QLabel("Huvaxstra Store")
-    t.setStyleSheet("font-size: 20px; font-weight: 800; color: #6fd6e8;")
-    sub = QLabel("One-click installs from official Flathub & built-in ujust recipes")
-    sub.setStyleSheet("color: #9cb2cf; font-size: 12px;")
+    title_col.setSpacing(2)
+    t = QLabel("HUVAXSTRA STORE")
+    t.setStyleSheet("font-size: 19px; font-weight: 800; color: #f3efe6; letter-spacing: 1px;")
+    sub = QLabel("Curated apps & built-in ujust modules — direct from official sources")
+    sub.setStyleSheet("color: #9cb6d4; font-size: 12px;")
     title_col.addWidget(t)
     title_col.addWidget(sub)
     hdr.addLayout(title_col)
     hdr.addStretch()
-    refresh_btn = QPushButton("Refresh")
+    count_lbl = QLabel("")
+    count_lbl.setStyleSheet("color: #ecc77e; font-size: 12px; font-weight: 700; padding-right: 8px;")
+    hdr.addWidget(count_lbl)
+    refresh_btn = QPushButton("↻ Refresh")
     hdr.addWidget(refresh_btn)
-    layout.addLayout(hdr)
+    layout.addWidget(hero)
 
     # Filters
     filt = QHBoxLayout()
@@ -149,11 +237,10 @@ def main():
     # Scroll list
     scroll = QScrollArea()
     scroll.setWidgetResizable(True)
-    scroll.setFrameShape(QFrame.Shape.NoFrame)
     container = QWidget()
     list_layout = QVBoxLayout(container)
     list_layout.setSpacing(10)
-    list_layout.setContentsMargins(0, 0, 6, 0)
+    list_layout.setContentsMargins(0, 0, 8, 0)
     scroll.setWidget(container)
     layout.addWidget(scroll, 1)
 
@@ -171,6 +258,7 @@ def main():
         q = search.text().strip().lower()
         cat = cat_box.currentText()
         installed = state["installed"]
+        shown = 0
 
         for entry in apps:
             if cat != "All" and entry["category"] != cat:
@@ -178,39 +266,51 @@ def main():
             blob = f"{entry['name']} {entry['description']} {entry['category']} {entry['id']}".lower()
             if q and q not in blob:
                 continue
+            shown += 1
 
             card = QFrame()
             card.setObjectName("card")
             row = QHBoxLayout(card)
-            row.setContentsMargins(14, 10, 14, 10)
+            row.setContentsMargins(16, 12, 16, 12)
+            row.setSpacing(14)
 
             info = QVBoxLayout()
-            name_lbl = QLabel(f"{entry['name']}  <span style='color:#bfa35e;font-size:11px;'>[{entry['category']}]</span>")
-            name_lbl.setStyleSheet("font-size: 14px; font-weight: 700;")
+            info.setSpacing(4)
+            color = CAT_COLORS.get(entry["category"], "#bfa35e")
+            is_installed = entry["type"] == "flatpak" and entry["id"] in installed
+            status_badge = "  <span style='color:#78e8b8;font-size:11px;'>● Installed</span>" if is_installed else ""
+            name_lbl = QLabel(
+                f"<span style='font-size:14px;font-weight:700;color:#f3efe6;'>{entry['name']}</span>"
+                f"  <span style='color:{color};font-size:11px;font-weight:700;'>[{entry['category']}]</span>"
+                f"{status_badge}"
+            )
             desc_lbl = QLabel(entry["description"])
-            desc_lbl.setStyleSheet("color: #9cb2cf; font-size: 12px;")
+            desc_lbl.setStyleSheet("color: #9bb4d1; font-size: 12px;")
             info.addWidget(name_lbl)
             info.addWidget(desc_lbl)
             row.addLayout(info, 1)
 
             btn = QPushButton()
+            btn.setMinimumWidth(112)
             if entry["type"] == "flatpak":
                 app_id = entry["id"]
-                if app_id in installed:
-                    btn.setText("Launch")
+                if is_installed:
+                    btn.setText("▶ Launch")
                     btn.setObjectName("installedBtn")
                     btn.clicked.connect(lambda _=False, i=app_id: subprocess.Popen(["flatpak", "run", i]))
                 else:
-                    btn.setText("Install")
+                    btn.setText("⬇ Install")
                     btn.clicked.connect(lambda _=False, i=app_id: run_in_terminal(f"flatpak install -y flathub {i}"))
             else:
                 recipe = entry["id"]
-                btn.setText("Run ujust")
+                btn.setText("✦ Run ujust")
+                btn.setObjectName("ujustBtn")
                 btn.clicked.connect(lambda _=False, r=recipe: run_in_terminal(f"ujust {r}"))
 
             row.addWidget(btn)
             list_layout.addWidget(card)
 
+        count_lbl.setText(f"{shown} / {len(apps)} items")
         list_layout.addStretch()
 
     def do_refresh():

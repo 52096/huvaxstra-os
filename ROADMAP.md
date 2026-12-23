@@ -38,8 +38,12 @@ Planned features and polish items to implement after validating the first booted
 - [x] **Top-Level Categorized Menu (`Huvaxstra: ...`)**
   - Promoted all tracks (`AI & Arcade`, `Dev`, `Network`, `Security`, `Crypto`, `Research`) directly under `Applications` so KDE Plasma 6 Kickoff displays each group as its own sidebar category instead of flattening them into one list.
 
-- [ ] **Smart Delta Updates (`--chunkah` / Rechunking)**
-  - Enable rechunking in CI builds so small changes (wallpaper, tray, store, catalog) download tens of MB instead of multi-GB combined layers during `rpm-ostree upgrade`.
+- [x] **Smart Delta Updates (`--chunkah` / Rechunking)**
+  - Enabled `chunkah: true` in `build.yml` so small changes (wallpaper, tray, store, catalog) download tens of MB instead of multi-GB combined layers during `rpm-ostree upgrade`.
+
+- [x] **Native Dark Theme (`HuvaxstraDark.colors`) & Shiny Classic-Modern UI**
+  - Added `HuvaxstraDark.colors` (deep navy `#0b1020`, cyan `#6fd6e8`, antique gold `#ecc77e`) as the native KDE color scheme so the Tray menu, Kickoff, and desktop apps match seamlessly.
+  - Upgraded `Huvaxstra Store` and `Huvaxstra Arcade` into shiny dark-navy/gold/cyan Qt6 launchers with per-game download, search, favorites, and `huvaxstra-arcade-index`.
 
 - [ ] **Slim Edition (`recipes/recipe-slim.yml`)**
   - Optional ~4.5–5.5 GB ISO for fast downloads and quick VM installs (<10 min).

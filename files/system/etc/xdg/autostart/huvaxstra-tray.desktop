@@ -2,7 +2,7 @@
 Type=Application
 Name=Huvaxstra Tray (HUVI-BOT)
 Exec=/usr/bin/huvaxstra-tray
-Icon=huvaxstra-logo
+Icon=huvaxstra-tray
 Terminal=false
 X-KDE-autostart-after=panel
 OnlyShowIn=KDE;

@@ -6,7 +6,8 @@ import shutil
 import subprocess
 import sys
 
-LOGO_PATH = "/usr/share/icons/hicolor/512x512/apps/huvaxstra-logo.png"
+LOGO_PATH = "/usr/share/icons/hicolor/scalable/apps/huvaxstra-tray.svg"
+LOGO_FALLBACK = "/usr/share/icons/hicolor/512x512/apps/huvaxstra-logo.png"
 
 
 def open_in_terminal(cmd):
@@ -28,7 +29,8 @@ def main():
     app.setQuitOnLastWindowClosed(False)
     app.setApplicationName("Huvaxstra Tray")
 
-    icon = QIcon(LOGO_PATH) if os.path.exists(LOGO_PATH) else QIcon.fromTheme("applications-system")
+    icon_file = LOGO_PATH if os.path.exists(LOGO_PATH) else LOGO_FALLBACK
+    icon = QIcon(icon_file) if os.path.exists(icon_file) else QIcon.fromTheme("applications-system")
     tray = QSystemTrayIcon(icon, app)
     tray.setToolTip("HUVI-BOT — Huvaxstra OS")
 
@@ -97,6 +99,10 @@ def main():
     a_verify = QAction("Verify Lab Tools", menu)
     a_verify.triggered.connect(lambda: open_in_terminal("ujust verify-lab"))
     menu.addAction(a_verify)
+
+    a_theme = QAction("Apply Dark Theme", menu)
+    a_theme.triggered.connect(lambda: subprocess.Popen(["bash", "-c", "plasma-apply-colorscheme HuvaxstraDark || true"]))
+    menu.addAction(a_theme)
 
     menu.addSeparator()
 
