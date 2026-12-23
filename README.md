@@ -7,6 +7,7 @@
 [![Build OS Image](https://github.com/52096/huvaxstra-os/actions/workflows/build.yml/badge.svg)](https://github.com/52096/huvaxstra-os/actions/workflows/build.yml)
 [![Generate ISO](https://github.com/52096/huvaxstra-os/actions/workflows/iso.yml/badge.svg)](https://github.com/52096/huvaxstra-os/actions/workflows/iso.yml)
 [![Latest ISO](https://img.shields.io/github/v/release/52096/huvaxstra-os?label=ISO%20Release&color=00b8d4&labelColor=050b18)](https://github.com/52096/huvaxstra-os/releases)
+[![Website](https://img.shields.io/badge/landing-Huvaxstra%20OS-ff79c6?labelColor=050b18)](https://52096.github.io/huvaxstra-os/)
 [![Signed](https://img.shields.io/badge/signature-Cosign%20Verified-bfa35e?labelColor=050b18)](cosign.pub)
 [![Arch](https://img.shields.io/badge/arch-x86__64-00b8d4?labelColor=050b18)](https://github.com/52096/huvaxstra-os/releases)
 [![Persian](https://img.shields.io/badge/UX-EN%20%7C%20FA-bfa35e?labelColor=050b18)](#highlights)
