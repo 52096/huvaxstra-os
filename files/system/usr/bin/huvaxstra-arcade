@@ -8,8 +8,11 @@ import os
 import shutil
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
+
+DEFAULT_MIRROR_URL = "https://huvax.ir/sega"
 
 CONFIG_DIR = Path.home() / ".config" / "huvaxstra"
 CONFIG_FILE = CONFIG_DIR / "arcade.conf"
@@ -141,10 +144,10 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
 
 def load_mirror_url():
     if not CONFIG_FILE.exists():
-        return ""
+        return DEFAULT_MIRROR_URL
     cfg = configparser.ConfigParser()
     cfg.read(CONFIG_FILE, encoding="utf-8")
-    return cfg.get("arcade", "mirror_url", fallback="").strip()
+    return cfg.get("arcade", "mirror_url", fallback=DEFAULT_MIRROR_URL).strip() or DEFAULT_MIRROR_URL
 
 
 def save_mirror_url(url):
@@ -216,7 +219,7 @@ def download_one(base_url, entry):
     dest = ROMS_DIR / filename
     if dest.exists():
         return dest
-    url = entry.get("url") or f"{base_url.rstrip('/')}/{filename}"
+    url = entry.get("url") or f"{base_url.rstrip('/')}/{urllib.parse.quote(filename)}"
     tmp = dest.with_suffix(dest.suffix + ".part")
     urllib.request.urlretrieve(url, tmp)
     expected = entry.get("sha256", "").strip().lower()

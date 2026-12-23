@@ -218,8 +218,8 @@
     const closeStage = document.getElementById('closeStage');
     const localRomInput = document.getElementById('localRomInput');
 
-    // Optional default server URL (set once uploaded, or override via ?server=...)
-    const DEFAULT_SERVER = '';
+    // Default game server URL (override via ?server=... or localStorage)
+    const DEFAULT_SERVER = 'https://huvax.ir/sega';
     const params = new URLSearchParams(location.search);
     const saved = localStorage.getItem('huvaxstra_arcade_server') || DEFAULT_SERVER;
     serverInput.value = params.get('server') || saved;
@@ -329,7 +329,12 @@
         statusMsg.textContent = `✓ ${allGames.length} بازی لود شد! روی هر بازی کلیک کن تا داستانش را ببینی یا اجرا کنی.`;
         renderList();
       } catch (err) {
-        statusMsg.textContent = `خطا در خواندن کاتالوگ (${err.message}). مطمئن شو index.json و CORS (Access-Control-Allow-Origin: *) روی سرور فعاله.`;
+        if (!allGames.length) {
+          await loadBuiltInPreview();
+          statusMsg.textContent = `کاتالوگ از نسخهٔ محلی لود شد (${allGames.length} بازی). برای اجرای آنلاین در مرورگر، هدر CORS روی huvax.ir/sega لازم است (${err.message}).`;
+        } else {
+          statusMsg.textContent = `خطا در خواندن کاتالوگ (${err.message}). مطمئن شو index.json و CORS (Access-Control-Allow-Origin: *) روی سرور فعاله.`;
+        }
       }
     }
 
