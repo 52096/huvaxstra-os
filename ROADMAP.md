@@ -21,6 +21,11 @@ Planned features and polish items to implement after validating the first booted
 - [ ] **Default Nostalgic Desktop Wallpaper**
   - Install `docs/assets/wallpaper.jpg` (nostalgic pixel twilight observatory theme) to `/usr/share/wallpapers/Huvaxstra/` and configure it as the default desktop & lockscreen wallpaper.
 
+- [ ] **Huvaxstra Arcade (Nostalgic Retro Game Center)**
+  - RetroArch-backed pixel launcher (e.g., `Genesis Plus GX` core) matching the nostalgic theme.
+  - **Download once, play locally:** syncs a game library from a configurable external server URL (e.g., a self-hosted Iranian mirror) with checksum verification into local user storage so games run 100% offline after the first download.
+  - Keeps game ROMs out of the Git repository and ISO image (clean repo, smaller ISO, legal separation).
+
 - [ ] **Desktop Polish from First Boot Review**
   - Review and refine `Huvaxstra CS Lab` menu icons/categories, Persian font rendering (`Vazirmatn`), `us,ir` (`Alt+Shift`) switching, and Plymouth animation timing based on live VM screenshots.
 
@@ -39,3 +44,19 @@ Planned features and polish items to implement after validating the first booted
 
 - [ ] **Optional Tiling Edition (Hyprland Variant)**
   - Keep the primary desktop easy and bilingual; consider a separate plaintext keyboard-driven tiling edition later.
+
+## v2.0 — `huvaxstra-link` (Rust Serverless P2P Comms Suite)
+
+- [ ] **Flagship Rust P2P Companion built on `iroh`**
+  - Auto-generates a unique cryptographic identity (Ed25519 Node ID) on every OS install with no central signup server.
+  - **Phase 1:** Encrypted P2P file sharing (`iroh-blobs`, AirDrop-style between Huvaxstra machines) and P2P text chat (`iroh-gossip`).
+  - **Phase 2:** 1-to-1 encrypted voice & video calls (Opus / WebRTC over secure signaling) + optional LAN/mDNS peer discovery.
+  - **Phase 3:** Small serverless group rooms (2–4 peers).
+
+## v2.1 — Optional Lab Server Suite (`ujust` + Podman)
+
+- [ ] **`ujust setup-lab-mail` (Stalwart Mail Server)**
+  - One-command **Stalwart** (Rust) deployment inside Podman for internal LAN/university mailboxes (SMTP / IMAP / JMAP / CalDAV / CardDAV) without relying on public port 25.
+
+- [ ] **`ujust setup-meet` (Classroom SFU)**
+  - Optional **LiveKit** container deployed on a single lab host for large multi-party video classes (20+ students) where pure P2P mesh bandwidth saturates.
