@@ -4,30 +4,31 @@ Planned features and polish items to implement after validating the first booted
 
 ## v1.1 — Branding, Desktop & Tray
 
-- [ ] **Huvaxstra Store (Catalog App, No Upload Server)**
+- [x] **Huvaxstra Store (Catalog App, No Upload Server)**
   - Lightweight graphical catalog powered by a single `catalog.json` file.
   - One-click installs wired straight to official sources (`flatpak install flathub ...`, `distrobox`, and `ujust` recipes) — zero server hosting, zero manual uploads, automatic updates.
   - Organized by track (Dev, Network, Security, Crypto, Research, AI).
 
-- [ ] **Huvaxstra Tray (`huvaxstra-tray`)**
-  - Real graphical system tray companion (KDE StatusNotifierItem / PySide6 or Rust `ksni`), branded with **HUVI-BOT**.
-  - Quick actions: system status & `huvaxstra-doctor` (`opencode` analysis), launch **Kali Lab**, start/stop local **Ollama**, `student` auto-reset status, `verify-lab`, and open **Huvaxstra Store**.
+- [x] **Huvaxstra Tray (`huvaxstra-tray`)**
+  - Real graphical system tray companion (KDE StatusNotifierItem / PyQt6), branded with **HUVI-BOT**.
+  - Quick actions: system status & `huvaxstra-doctor` (`opencode` analysis), launch **Kali Lab**, start/stop local **Ollama**, `verify-lab`, **Huvaxstra Store**, and **Huvaxstra Arcade**.
 
-- [ ] **Full Installer & GRUB Rebranding**
-  - Patch ISO installer branding (`product.img` / `.buildstamp` + `#050b18` / `#00e5ff` header theme) so the installer displays **Huvaxstra OS** instead of upstream defaults.
-  - Update ISO boot menu (`grub.cfg` / `isolinux.cfg`) to `Install Huvaxstra OS` and set ISO volume label to `HUVAXSTRA-OS`.
-  - Add a custom installed-system GRUB theme matching the `#050b18` / `#00e5ff` / `#bfa35e` palette and hexagon **H** emblem.
+- [x] **GRUB Theme & ISO Boot Menu Rebranding (v1.1 pass)**
+  - Added custom installed-system GRUB theme matching the `#050b18` / `#00e5ff` / `#bfa35e` palette and hexagon **H** emblem.
+  - Added best-effort ISO GRUB boot menu remastering (`Install Huvaxstra OS`, volume label `HUVAXSTRA-OS`) in `iso.yml`.
+  - Follow-up: optional Anaconda WebUI `.buildstamp` / `product.img` header override.
 
-- [ ] **Default Nostalgic Desktop Wallpaper**
-  - Install `docs/assets/wallpaper.jpg` (nostalgic pixel twilight observatory theme) to `/usr/share/wallpapers/Huvaxstra/` and configure it as the default desktop & lockscreen wallpaper.
+- [x] **Default Nostalgic Desktop Wallpaper**
+  - Installed `docs/assets/wallpaper.jpg` (nostalgic pixel twilight observatory theme) to `/usr/share/wallpapers/Huvaxstra/` and configured it as the default desktop & lockscreen wallpaper.
 
-- [ ] **Huvaxstra Arcade (Nostalgic Retro Game Center)**
-  - RetroArch-backed pixel launcher (e.g., `Genesis Plus GX` core) matching the nostalgic theme.
+- [x] **Huvaxstra Arcade (Nostalgic Retro Game Center)**
+  - RetroArch-backed launcher matching the nostalgic theme.
   - **Download once, play locally:** syncs a game library from a configurable external server URL (e.g., a self-hosted Iranian mirror) with checksum verification into local user storage so games run 100% offline after the first download.
   - Keeps game ROMs out of the Git repository and ISO image (clean repo, smaller ISO, legal separation).
 
-- [ ] **Desktop Polish from First Boot Review**
-  - Review and refine `Huvaxstra CS Lab` menu icons/categories, Persian font rendering (`Vazirmatn`), `us,ir` (`Alt+Shift`) switching, and Plymouth animation timing based on live VM screenshots.
+- [x] **Desktop & First-Boot Fixes**
+  - Removed automatic 12-app Flathub first-boot download storm (moved to `Huvaxstra Store`) so boot logs stay clean.
+  - Fixed menu icons (`Kali Linux Lab`, `Nmap`, `GNU Octave`) and added standard fallback XDG categories to all launchers.
 
 ## v1.2 — Slim Edition, Hosting & Smarter Agentic UX
 

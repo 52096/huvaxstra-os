@@ -19,7 +19,7 @@ verify-lab:
     #!/usr/bin/env bash
     set -euo pipefail
     echo "=== Huvaxstra OS Tooling Check ==="
-    for cmd in gcc g++ clang gdb python3 go rustc cargo node npm tsc tsx bun opencode huvaxstra-doctor huvaxstra-agent javac nvim tmux zsh podman wireshark nmap tcpdump radare2 binwalk sqlmap john hashcat hydra aircrack-ng xelatex octave R pandoc distrobox; do
+    for cmd in gcc g++ clang gdb python3 go rustc cargo node npm tsc tsx bun opencode huvaxstra-doctor huvaxstra-agent huvaxstra-store huvaxstra-arcade huvaxstra-tray javac nvim tmux zsh podman wireshark nmap tcpdump radare2 binwalk sqlmap john hashcat hydra aircrack-ng xelatex octave R pandoc distrobox; do
         if command -v "$cmd" &>/dev/null; then
             printf "  [OK]   %s (%s)\n" "$cmd" "$(command -v "$cmd")"
         else

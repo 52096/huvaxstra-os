@@ -1,0 +1,9 @@
+GRUB_TIMEOUT=5
+GRUB_DISTRIBUTOR="Huvaxstra OS"
+GRUB_DEFAULT=saved
+GRUB_DISABLE_SUBMENU=true
+GRUB_GFXMODE="auto"
+GRUB_TERMINAL_OUTPUT="gfxterm"
+GRUB_THEME="/usr/share/grub/themes/huvaxstra/theme.txt"
+GRUB_CMDLINE_LINUX_DEFAULT="rhgb quiet"
+GRUB_DISABLE_RECOVERY="true"

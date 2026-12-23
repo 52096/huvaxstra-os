@@ -17,6 +17,7 @@ modules:
       packages:
         - plymouth-scripts
         - plymouth-plugin-script
+        - python3-pyqt6-base
         - vazirmatn-vf-fonts
         - google-noto-sans-arabic-fonts
         - google-noto-naskh-arabic-fonts
@@ -106,21 +107,9 @@ modules:
 
   - type: default-flatpaks
     configurations:
-      - notify: true
+      - notify: false
         scope: system
-        install:
-          - org.libreoffice.LibreOffice
-          - org.mozilla.firefox
-          - org.kde.okular
-          - com.visualstudio.code
-          - io.dbeaver.DBeaverCommunity
-          - com.usebruno.Bruno
-          - com.jgraph.drawio.desktop
-          - org.zaproxy.ZAP
-          - org.keepassxc.KeePassXC
-          - org.zotero.Zotero
-          - md.obsidian.Obsidian
-          - com.github.tchx84.Flatseal
+        install: []
       - scope: user
 
   - type: justfiles
@@ -139,7 +128,7 @@ modules:
       - tools.sh
     snippets:
       - "chgrp wireshark /usr/bin/dumpcap && chmod 750 /usr/bin/dumpcap && setcap cap_net_raw,cap_net_admin=eip /usr/bin/dumpcap || true"
-      - "chmod +x /usr/bin/huvaxstra-kali /usr/bin/huvaxstra-reset-guest /usr/bin/huvaxstra-lab-setup /usr/bin/huvaxstra-doctor /usr/bin/huvaxstra-agent || true"
+      - "chmod +x /usr/bin/huvaxstra-kali /usr/bin/huvaxstra-reset-guest /usr/bin/huvaxstra-lab-setup /usr/bin/huvaxstra-doctor /usr/bin/huvaxstra-agent /usr/bin/huvaxstra-store /usr/bin/huvaxstra-arcade /usr/bin/huvaxstra-tray || true"
       - "update-desktop-database /usr/share/applications || true"
       - "gtk-update-icon-cache -f /usr/share/icons/hicolor || true"
 

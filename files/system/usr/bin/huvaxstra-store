@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Huvaxstra Store — lightweight catalog installer powered by Flathub and ujust."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+CATALOG_PATH = "/usr/share/huvaxstra/store/catalog.json"
+LOGO_PATH = "/usr/share/icons/hicolor/512x512/apps/huvaxstra-logo.png"
+
+STYLE = """
+QWidget {
+    background-color: #0b1020;
+    color: #f3efe6;
+    font-family: 'Vazirmatn', 'Noto Sans', sans-serif;
+    font-size: 13px;
+}
+QLineEdit, QComboBox {
+    background-color: #111a2e;
+    border: 2px solid #2d456b;
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: #eaf6ff;
+}
+QLineEdit:focus, QComboBox:focus {
+    border-color: #6fd6e8;
+}
+QPushButton {
+    background-color: #142642;
+    border: 2px solid #6fd6e8;
+    border-radius: 6px;
+    padding: 6px 14px;
+    color: #aef0ff;
+    font-weight: 700;
+}
+QPushButton:hover {
+    background-color: #6fd6e8;
+    color: #050b18;
+}
+QPushButton#installedBtn {
+    border-color: #78e8b8;
+    color: #78e8b8;
+}
+QPushButton#installedBtn:hover {
+    background-color: #78e8b8;
+    color: #032016;
+}
+QFrame#card {
+    background-color: #10192d;
+    border: 1px solid #263d61;
+    border-radius: 8px;
+}
+"""
+
+
+def get_installed_flatpaks():
+    if not shutil.which("flatpak"):
+        return set()
+    try:
+        out = subprocess.check_output(
+            ["flatpak", "list", "--app", "--columns=application"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+        )
+        return {line.strip() for line in out.splitlines() if line.strip()}
+    except Exception:
+        return set()
+
+
+def run_in_terminal(cmd):
+    if shutil.which("konsole"):
+        subprocess.Popen(["konsole", "-e", "bash", "-c", f"{cmd}; echo; read -p 'Press Enter to close...'"])
+    else:
+        subprocess.Popen(["bash", "-c", cmd])
+
+
+def main():
+    try:
+        from PyQt6.QtCore import Qt
+        from PyQt6.QtGui import QIcon, QPixmap
+        from PyQt6.QtWidgets import (
+            QApplication,
+            QComboBox,
+            QFrame,
+            QHBoxLayout,
+            QLabel,
+            QLineEdit,
+            QMainWindow,
+            QPushButton,
+            QScrollArea,
+            QVBoxLayout,
+            QWidget,
+        )
+    except ImportError:
+        print("ERROR: python3-pyqt6-base is required for Huvaxstra Store.", file=sys.stderr)
+        sys.exit(1)
+
+    with open(CATALOG_PATH, "r", encoding="utf-8") as f:
+        catalog = json.load(f)
+    apps = catalog.get("apps", [])
+
+    app = QApplication(sys.argv)
+    app.setStyleSheet(STYLE)
+    if os.path.exists(LOGO_PATH):
+        app.setWindowIcon(QIcon(LOGO_PATH))
+
+    win = QMainWindow()
+    win.setWindowTitle("Huvaxstra Store")
+    win.resize(860, 620)
+
+    root = QWidget()
+    layout = QVBoxLayout(root)
+    layout.setContentsMargins(18, 16, 18, 16)
+    layout.setSpacing(12)
+
+    # Header
+    hdr = QHBoxLayout()
+    if os.path.exists(LOGO_PATH):
+        logo_lbl = QLabel()
+        logo_lbl.setPixmap(QPixmap(LOGO_PATH).scaled(40, 40, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        hdr.addWidget(logo_lbl)
+    title_col = QVBoxLayout()
+    t = QLabel("Huvaxstra Store")
+    t.setStyleSheet("font-size: 20px; font-weight: 800; color: #6fd6e8;")
+    sub = QLabel("One-click installs from official Flathub & built-in ujust recipes")
+    sub.setStyleSheet("color: #9cb2cf; font-size: 12px;")
+    title_col.addWidget(t)
+    title_col.addWidget(sub)
+    hdr.addLayout(title_col)
+    hdr.addStretch()
+    refresh_btn = QPushButton("Refresh")
+    hdr.addWidget(refresh_btn)
+    layout.addLayout(hdr)
+
+    # Filters
+    filt = QHBoxLayout()
+    search = QLineEdit()
+    search.setPlaceholderText("Search apps, tools, or categories...")
+    cat_box = QComboBox()
+    cats = ["All"] + sorted({a["category"] for a in apps})
+    cat_box.addItems(cats)
+    filt.addWidget(search, 3)
+    filt.addWidget(cat_box, 1)
+    layout.addLayout(filt)
+
+    # Scroll list
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setFrameShape(QFrame.Shape.NoFrame)
+    container = QWidget()
+    list_layout = QVBoxLayout(container)
+    list_layout.setSpacing(10)
+    list_layout.setContentsMargins(0, 0, 6, 0)
+    scroll.setWidget(container)
+    layout.addWidget(scroll, 1)
+
+    state = {"installed": get_installed_flatpaks()}
+
+    def clear_layout():
+        while list_layout.count():
+            item = list_layout.takeAt(0)
+            w = item.widget()
+            if w is not None:
+                w.deleteLater()
+
+    def render():
+        clear_layout()
+        q = search.text().strip().lower()
+        cat = cat_box.currentText()
+        installed = state["installed"]
+
+        for entry in apps:
+            if cat != "All" and entry["category"] != cat:
+                continue
+            blob = f"{entry['name']} {entry['description']} {entry['category']} {entry['id']}".lower()
+            if q and q not in blob:
+                continue
+
+            card = QFrame()
+            card.setObjectName("card")
+            row = QHBoxLayout(card)
+            row.setContentsMargins(14, 10, 14, 10)
+
+            info = QVBoxLayout()
+            name_lbl = QLabel(f"{entry['name']}  <span style='color:#bfa35e;font-size:11px;'>[{entry['category']}]</span>")
+            name_lbl.setStyleSheet("font-size: 14px; font-weight: 700;")
+            desc_lbl = QLabel(entry["description"])
+            desc_lbl.setStyleSheet("color: #9cb2cf; font-size: 12px;")
+            info.addWidget(name_lbl)
+            info.addWidget(desc_lbl)
+            row.addLayout(info, 1)
+
+            btn = QPushButton()
+            if entry["type"] == "flatpak":
+                app_id = entry["id"]
+                if app_id in installed:
+                    btn.setText("Launch")
+                    btn.setObjectName("installedBtn")
+                    btn.clicked.connect(lambda _=False, i=app_id: subprocess.Popen(["flatpak", "run", i]))
+                else:
+                    btn.setText("Install")
+                    btn.clicked.connect(lambda _=False, i=app_id: run_in_terminal(f"flatpak install -y flathub {i}"))
+            else:
+                recipe = entry["id"]
+                btn.setText("Run ujust")
+                btn.clicked.connect(lambda _=False, r=recipe: run_in_terminal(f"ujust {r}"))
+
+            row.addWidget(btn)
+            list_layout.addWidget(card)
+
+        list_layout.addStretch()
+
+    def do_refresh():
+        state["installed"] = get_installed_flatpaks()
+        render()
+
+    search.textChanged.connect(lambda _: render())
+    cat_box.currentTextChanged.connect(lambda _: render())
+    refresh_btn.clicked.connect(do_refresh)
+
+    render()
+    win.setCentralWidget(root)
+    win.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

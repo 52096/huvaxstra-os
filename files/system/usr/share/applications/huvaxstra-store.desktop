@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Huvaxstra Store
+Name[fa]=فروشگاه و کاتالوگ هووخشتره
+Comment=One-click app installer powered by Flathub and ujust
+Exec=/usr/bin/huvaxstra-store
+Icon=huvaxstra-logo
+Terminal=false
+Categories=System;PackageManager;X-Huvaxstra-Dev;

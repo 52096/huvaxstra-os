@@ -5,4 +5,4 @@ Name[fa]=مهندسی معکوس Radare2
 Exec=konsole -e bash -c "r2 -v; exec bash"
 Icon=applications-engineering
 Terminal=false
-Categories=X-Huvaxstra-Sec;
+Categories=Development;X-Huvaxstra-Sec;

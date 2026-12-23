@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Huvaxstra Arcade — nostalgic RetroArch launcher with download-once local ROM cache."""
+
+import configparser
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+CONFIG_DIR = Path.home() / ".config" / "huvaxstra"
+CONFIG_FILE = CONFIG_DIR / "arcade.conf"
+DATA_DIR = Path.home() / ".local" / "share" / "huvaxstra-arcade"
+ROMS_DIR = DATA_DIR / "roms"
+LOGO_PATH = "/usr/share/icons/hicolor/512x512/apps/huvaxstra-logo.png"
+
+ROM_EXTS = {".md", ".gen", ".bin", ".smd", ".zip", ".7z", ".gg", ".sms"}
+
+STYLE = """
+QWidget {
+    background-color: #0b1020;
+    color: #f3efe6;
+    font-family: 'Vazirmatn', 'Noto Sans', sans-serif;
+    font-size: 13px;
+}
+QLineEdit, QListWidget {
+    background-color: #111a2e;
+    border: 2px solid #2d456b;
+    border-radius: 6px;
+    padding: 6px;
+    color: #eaf6ff;
+}
+QPushButton {
+    background-color: #142642;
+    border: 2px solid #e598b5;
+    border-radius: 6px;
+    padding: 6px 14px;
+    color: #ffd3e4;
+    font-weight: 700;
+}
+QPushButton:hover {
+    background-color: #e598b5;
+    color: #160914;
+}
+"""
+
+
+def load_mirror_url():
+    if not CONFIG_FILE.exists():
+        return ""
+    cfg = configparser.ConfigParser()
+    cfg.read(CONFIG_FILE, encoding="utf-8")
+    return cfg.get("arcade", "mirror_url", fallback="").strip()
+
+
+def save_mirror_url(url):
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    cfg = configparser.ConfigParser()
+    cfg["arcade"] = {"mirror_url": url.strip()}
+    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+        cfg.write(f)
+
+
+def has_retroarch():
+    if shutil.which("retroarch"):
+        return ("bin", "retroarch")
+    if shutil.which("flatpak"):
+        res = subprocess.run(
+            ["flatpak", "info", "org.libretro.RetroArch"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if res.returncode == 0:
+            return ("flatpak", "org.libretro.RetroArch")
+    return None
+
+
+def launch_rom(rom_path):
+    engine = has_retroarch()
+    if not engine:
+        return False
+    kind, target = engine
+    if kind == "bin":
+        subprocess.Popen([target, str(rom_path)])
+    else:
+        subprocess.Popen(["flatpak", "run", target, str(rom_path)])
+    return True
+
+
+def sync_from_mirror(base_url):
+    """Download index.json ({games:[{file,sha256}]}) once into ROMS_DIR and verify checksums."""
+    ROMS_DIR.mkdir(parents=True, exist_ok=True)
+    base_url = base_url.rstrip("/")
+    with urllib.request.urlopen(f"{base_url}/index.json", timeout=15) as resp:
+        index = json.loads(resp.read().decode("utf-8"))
+    downloaded = 0
+    for item in index.get("games", []):
+        filename = os.path.basename(item["file"])
+        dest = ROMS_DIR / filename
+        if dest.exists():
+            continue
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        urllib.request.urlretrieve(f"{base_url}/{filename}", tmp)
+        expected = item.get("sha256", "").strip().lower()
+        if expected:
+            h = hashlib.sha256(tmp.read_bytes()).hexdigest()
+            if h != expected:
+                tmp.unlink(missing_ok=True)
+                raise ValueError(f"Checksum mismatch for {filename}")
+        tmp.rename(dest)
+        downloaded += 1
+    return downloaded
+
+
+def main():
+    try:
+        from PyQt6.QtGui import QIcon
+        from PyQt6.QtWidgets import (
+            QApplication,
+            QHBoxLayout,
+            QLabel,
+            QLineEdit,
+            QListWidget,
+            QMainWindow,
+            QMessageBox,
+            QPushButton,
+            QVBoxLayout,
+            QWidget,
+        )
+    except ImportError:
+        print("ERROR: python3-pyqt6-base is required for Huvaxstra Arcade.", file=sys.stderr)
+        sys.exit(1)
+
+    ROMS_DIR.mkdir(parents=True, exist_ok=True)
+    app = QApplication(sys.argv)
+    app.setStyleSheet(STYLE)
+    if os.path.exists(LOGO_PATH):
+        app.setWindowIcon(QIcon(LOGO_PATH))
+
+    win = QMainWindow()
+    win.setWindowTitle("Huvaxstra Arcade")
+    win.resize(720, 520)
+
+    root = QWidget()
+    layout = QVBoxLayout(root)
+    layout.setContentsMargins(18, 16, 18, 16)
+    layout.setSpacing(10)
+
+    title = QLabel("Huvaxstra Arcade")
+    title.setStyleSheet("font-size: 20px; font-weight: 800; color: #e598b5;")
+    sub = QLabel(f"Local ROM library: {ROMS_DIR} (download once, play offline forever)")
+    sub.setStyleSheet("color: #9cb2cf; font-size: 12px;")
+    layout.addWidget(title)
+    layout.addWidget(sub)
+
+    mirror_row = QHBoxLayout()
+    mirror_input = QLineEdit(load_mirror_url())
+    mirror_input.setPlaceholderText("Game server URL (e.g. https://games.example.ir/sega)")
+    sync_btn = QPushButton("Sync Once")
+    mirror_row.addWidget(mirror_input, 1)
+    mirror_row.addWidget(sync_btn)
+    layout.addLayout(mirror_row)
+
+    games_list = QListWidget()
+    layout.addWidget(games_list, 1)
+
+    status = QLabel("")
+    status.setStyleSheet("color: #78e8b8; font-size: 12px;")
+    layout.addWidget(status)
+
+    btns = QHBoxLayout()
+    play_btn = QPushButton("Play Selected")
+    folder_btn = QPushButton("Open ROM Folder")
+    install_ra_btn = QPushButton("Install RetroArch")
+    btns.addWidget(play_btn)
+    btns.addWidget(folder_btn)
+    btns.addStretch()
+    btns.addWidget(install_ra_btn)
+    layout.addLayout(btns)
+
+    def refresh_games():
+        games_list.clear()
+        files = sorted(p for p in ROMS_DIR.iterdir() if p.is_file() and p.suffix.lower() in ROM_EXTS)
+        for p in files:
+            games_list.addItem(p.name)
+        status.setText(f"{len(files)} local game(s) ready.")
+
+    def on_sync():
+        url = mirror_input.text().strip()
+        if not url:
+            QMessageBox.information(win, "Huvaxstra Arcade", "Enter your game server URL first, or drop ROMs directly into the local ROM folder.")
+            return
+        save_mirror_url(url)
+        from PyQt6.QtCore import QThread, pyqtSignal
+
+        class SyncWorker(QThread):
+            done = pyqtSignal(int)
+            failed = pyqtSignal(str)
+
+            def run(self):
+                try:
+                    self.done.emit(sync_from_mirror(url))
+                except Exception as exc:
+                    self.failed.emit(str(exc))
+
+        sync_btn.setEnabled(False)
+        status.setText("Syncing games from server...")
+        worker = SyncWorker(win)
+        win._sync_worker = worker
+
+        def finish_ok(count):
+            sync_btn.setEnabled(True)
+            refresh_games()
+            QMessageBox.information(win, "Huvaxstra Arcade", f"Synced {count} new game(s) into local storage.")
+
+        def finish_err(msg):
+            sync_btn.setEnabled(True)
+            status.setText("Sync failed.")
+            QMessageBox.warning(win, "Sync Failed", msg)
+
+        worker.done.connect(finish_ok)
+        worker.failed.connect(finish_err)
+        worker.start()
+
+    def on_play():
+        item = games_list.currentItem()
+        if not item:
+            return
+        if not launch_rom(ROMS_DIR / item.text()):
+            QMessageBox.information(win, "RetroArch Missing", "Click 'Install RetroArch' to install the emulator engine from Flathub.")
+
+    def on_install_ra():
+        if shutil.which("konsole"):
+            subprocess.Popen(["konsole", "-e", "bash", "-c", "flatpak install -y flathub org.libretro.RetroArch; echo; read -p 'Press Enter to close...'"])
+        else:
+            QMessageBox.information(win, "Install RetroArch", "Run: flatpak install -y flathub org.libretro.RetroArch")
+
+    sync_btn.clicked.connect(on_sync)
+    play_btn.clicked.connect(on_play)
+    games_list.itemDoubleClicked.connect(lambda _: on_play())
+    folder_btn.clicked.connect(lambda: subprocess.Popen(["xdg-open", str(ROMS_DIR)]))
+    install_ra_btn.clicked.connect(on_install_ra)
+
+    refresh_games()
+    win.setCentralWidget(root)
+    win.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

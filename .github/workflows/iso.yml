@@ -38,7 +38,7 @@ jobs:
       - name: Install podman and BlueBuild CLI
         run: |
           sudo apt-get update
-          sudo apt-get install -y podman
+          sudo apt-get install -y podman xorriso
           podman create --pull always --name blue-build-installer ghcr.io/blue-build/cli:latest-installer
           podman cp blue-build-installer:/out/bluebuild /tmp/bluebuild
           sudo mv /tmp/bluebuild /usr/local/bin/bluebuild
@@ -64,6 +64,36 @@ jobs:
             -I podman \
             -R podman \
             image "${IMAGE_REF}"
+          ls -lh ./iso-output
+
+      - name: Rebrand ISO GRUB boot menu entries (best-effort)
+        run: |
+          set -euo pipefail
+          ISO_PATH="./iso-output/huvaxstra-os.iso"
+          TMP_PATCH="$(mktemp -d)"
+          REBRAND_ARGS=()
+          for cfg in "/EFI/BOOT/grub.cfg" "/boot/grub2/grub.cfg" "/boot/grub/grub.cfg"; do
+            base="$(echo "$cfg" | tr '/' '_')"
+            local_cfg="${TMP_PATCH}/${base}"
+            if xorriso -osirrox on -indev "$ISO_PATH" -extract "$cfg" "$local_cfg" 2>/dev/null; then
+              sed -i -E \
+                -e 's/Install Fedora Linux [0-9]+( \([^)]*\))?/Install Huvaxstra OS/g' \
+                -e 's/Test this media & install Fedora Linux [0-9]+( \([^)]*\))?/Test media \& install Huvaxstra OS/g' \
+                -e 's/Troubleshooting -->/Huvaxstra OS Troubleshooting -->/g' \
+                "$local_cfg"
+              REBRAND_ARGS+=(-map "$local_cfg" "$cfg")
+              echo "Patched ISO boot config: ${cfg}"
+            fi
+          done
+          if [ "${#REBRAND_ARGS[@]}" -gt 0 ]; then
+            sudo xorriso -indev "$ISO_PATH" -outdev "${ISO_PATH}.rebranded" \
+              -boot_image any replay \
+              -volid "HUVAXSTRA-OS" \
+              "${REBRAND_ARGS[@]}" && sudo mv "${ISO_PATH}.rebranded" "$ISO_PATH" || echo "WARN: GRUB remaster skipped; keeping original ISO"
+          else
+            echo "INFO: No extractable grub.cfg entries found; keeping original ISO."
+          fi
+          rm -rf "$TMP_PATCH"
           ls -lh ./iso-output
 
       - name: Checksum and split ISO for GitHub Release (<2 GB chunks)
