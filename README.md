@@ -137,15 +137,7 @@ All tools are organized into five bilingual tracks inside the **`Huvaxstra CS La
 
 ## Download ISO
 
-Bootable installer ISOs are published on the [**Releases**](https://github.com/52096/huvaxstra-os/releases) page in `1900 MB` chunks (to fit GitHub's 2 GB per-asset limit).
-
-Download all `huvaxstra-os.iso.part-*` files plus `parts.sha256` and `huvaxstra-os.iso.sha256`, then verify and reassemble:
-
-```bash
-sha256sum -c parts.sha256
-cat huvaxstra-os.iso.part-* > huvaxstra-os.iso
-sha256sum -c huvaxstra-os.iso.sha256
-```
+Download the full bootable **Huvaxstra OS** ISO directly from the [**Releases**](https://github.com/52096/huvaxstra-os/releases) page and flash it to a USB drive or boot it inside a VM.
 
 To build a fresh ISO anytime, open **Actions → `generate-iso` → Run workflow**.
 
