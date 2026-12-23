@@ -250,6 +250,7 @@ def main():
             QMainWindow,
             QMessageBox,
             QPushButton,
+            QTextBrowser,
             QVBoxLayout,
             QWidget,
         )
@@ -346,10 +347,17 @@ def main():
     d_status = QLabel("")
     d_status.setStyleSheet("color: #78e8b8; font-size: 12px; font-weight: 700;")
 
+    d_story = QTextBrowser()
+    d_story.setStyleSheet(
+        "background-color: #090f20; border: 1px solid #2b3c63; border-radius: 8px; "
+        "padding: 10px; color: #dbe9fa; font-size: 12.5px;"
+    )
+    d_story.setPlaceholderText("Game story & description will appear here.")
+
     dlay.addWidget(d_title)
     dlay.addWidget(d_meta)
     dlay.addWidget(d_status)
-    dlay.addStretch()
+    dlay.addWidget(d_story, 1)
 
     fav_btn = QPushButton("☆ Toggle Favorite")
     fav_btn.setObjectName("goldBtn")
@@ -382,7 +390,16 @@ def main():
                 "file": fn,
                 "title": item.get("title") or pretty_title(fn),
                 "platform": item.get("platform", "Sega"),
-                "genre": item.get("genre", "Classic"),
+                "year": item.get("year"),
+                "genre": item.get("genre") or "Classic",
+                "developer": item.get("developer") or "",
+                "publisher": item.get("publisher") or "",
+                "franchise": item.get("franchise") or "",
+                "players": item.get("players") or "",
+                "rating": item.get("rating"),
+                "region": item.get("region") or "",
+                "serial": item.get("serial") or "",
+                "story": item.get("story") or "",
                 "size": item.get("size", 0),
                 "sha256": item.get("sha256", ""),
                 "url": item.get("url", ""),
@@ -435,9 +452,25 @@ def main():
         g = item.data(Qt.ItemDataRole.UserRole)
         state["selected"] = g
         star = "★ " if g["file"] in state["favs"] else ""
-        d_title.setText(f"{star}{g['title']}")
-        size_mb = f" · {g['size'] / 1024 / 1024:.2f} MB" if g.get("size") else ""
-        d_meta.setText(f"Platform: {g['platform']} · Genre: {g['genre']}{size_mb}\nFile: {g['file']}")
+        yr = f" ({g['year']})" if g.get("year") else ""
+        d_title.setText(f"{star}{g['title']}{yr}")
+        size_mb = f"{g['size'] / 1024 / 1024:.2f} MB" if g.get("size") else "—"
+        lines = [f"Platform: {g.get('platform', 'Sega')} · Genre: {g.get('genre', 'Classic')}"]
+        if g.get("developer") or g.get("publisher"):
+            lines.append(f"Dev: {g.get('developer') or '—'} · Pub: {g.get('publisher') or '—'}")
+        extras = []
+        if g.get("players"):
+            extras.append(f"Players: {g['players']}")
+        if g.get("rating") is not None:
+            extras.append(f"Rating: {g['rating']}/5")
+        if g.get("region"):
+            extras.append(g["region"])
+        if extras:
+            lines.append(" · ".join(extras))
+        serial_part = f" · Serial: {g['serial']}" if g.get("serial") else ""
+        lines.append(f"Size: {size_mb}{serial_part}")
+        d_meta.setText("\n".join(lines))
+        d_story.setPlainText(g.get("story") or "No synopsis available for this title.")
         if g["local"]:
             d_status.setText("✓ Downloaded locally — ready offline")
             d_status.setStyleSheet("color: #78e8b8; font-size: 12px; font-weight: 700;")
