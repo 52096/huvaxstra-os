@@ -10,21 +10,21 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-0: #050b18;
-      --bg-1: #09142b;
-      --bg-2: #0f1f3d;
-      --bg-card: #0c1830;
-      --line: #234373;
-      --cyan: #00e5ff;
-      --cyan-soft: #7ff3ff;
+      --bg-0: #0b1020;
+      --bg-1: #11182c;
+      --bg-2: #19243d;
+      --bg-card: rgba(12, 18, 34, 0.78);
+      --line: #344a6e;
+      --cyan: #6fd6e8;
+      --cyan-soft: #aeeaf5;
       --gold: #bfa35e;
-      --gold-bright: #f4d683;
-      --mint: #4dffbe;
-      --pink: #ff79c6;
-      --purple: #b58cff;
-      --text: #eaf6ff;
-      --muted: #8eaac9;
-      --pixel-shadow: 6px 6px 0 #02060f;
+      --gold-bright: #ecc77e;
+      --mint: #78e8b8;
+      --pink: #e598b5;
+      --purple: #b8a3e6;
+      --text: #f3efe6;
+      --muted: #b0bccf;
+      --pixel-shadow: 5px 5px 0 rgba(4, 7, 15, 0.72);
       --font-fa: 'Vazirmatn', system-ui, sans-serif;
       --font-px: 'Press Start 2P', 'Silkscreen', monospace;
       --font-px2: 'Silkscreen', 'JetBrains Mono', monospace;
@@ -36,19 +36,39 @@
     html { scroll-behavior: smooth; }
 
     body {
-      background: var(--bg-0);
+      background-color: var(--bg-0);
+      background-image:
+        linear-gradient(180deg, rgba(7, 11, 22, 0.42) 0%, rgba(11, 16, 30, 0.56) 48%, rgba(7, 10, 20, 0.84) 100%),
+        url('assets/wallpaper.jpg');
+      background-size: cover, cover;
+      background-position: center, center bottom;
+      background-attachment: fixed, fixed;
+      background-repeat: no-repeat, no-repeat;
       color: var(--text);
       font-family: var(--font-fa);
       line-height: 1.75;
       overflow-x: hidden;
       min-height: 100vh;
-      background-image:
-        radial-gradient(circle at 18% 12%, rgba(0, 229, 255, 0.14), transparent 36%),
-        radial-gradient(circle at 82% 18%, rgba(255, 121, 198, 0.11), transparent 34%),
-        radial-gradient(circle at 50% 88%, rgba(191, 163, 94, 0.10), transparent 40%),
-        linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    body.zen main,
+    body.zen footer {
+      opacity: 0.04;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    main, footer { transition: opacity 0.35s ease; }
+
+    /* Subtle nostalgic film grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.12;
+      background-image: radial-gradient(rgba(255, 240, 210, 0.18) 1px, transparent 0);
+      background-size: 4px 4px;
     }
 
     html[lang="en"] body { font-family: var(--font-mono); line-height: 1.65; }
@@ -101,10 +121,12 @@
     /* Pixel frame utility */
     .px-box {
       background: var(--bg-card);
-      border: 3px solid var(--line);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      border: 2px solid var(--line);
       box-shadow:
-        inset -3px -3px 0 rgba(0, 0, 0, 0.35),
-        inset 3px 3px 0 rgba(255, 255, 255, 0.05),
+        inset -2px -2px 0 rgba(0, 0, 0, 0.3),
+        inset 2px 2px 0 rgba(255, 240, 210, 0.07),
         var(--pixel-shadow);
     }
 
@@ -671,6 +693,7 @@
       <div class="toggles">
         <button class="btn btn-sm" id="langToggle" type="button">EN</button>
         <button class="btn btn-sm" id="crtToggle" type="button">CRT</button>
+        <button class="btn btn-sm" id="zenToggle" type="button">ZEN</button>
         <button class="btn btn-sm" id="sfxToggle" type="button">SFX: OFF</button>
       </div>
     </div>
@@ -945,6 +968,7 @@
 
     // CRT toggle
     const crtBtn = document.getElementById('crtToggle');
+    const zenBtn = document.getElementById('zenToggle');
     const pauseBootBtn = document.getElementById('pauseBootBtn');
     const crtLed = document.getElementById('crtLed');
     function toggleCrt() {
@@ -956,6 +980,11 @@
     }
     crtBtn.addEventListener('click', toggleCrt);
     pauseBootBtn.addEventListener('click', toggleCrt);
+    zenBtn.addEventListener('click', () => {
+      document.body.classList.toggle('zen');
+      zenBtn.classList.toggle('active', document.body.classList.contains('zen'));
+      blip(440, 0.07);
+    });
 
     // Language switcher FA / EN
     let lang = 'fa';
