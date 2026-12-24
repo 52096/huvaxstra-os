@@ -1,0 +1,54 @@
+S	welcome	Welcome & Heritage	خوش‌آمد و هویت هووخشتره	Overview	Huvax (Huvaxštra / Cyaxares) honors the Median king (~625–585 BCE), whose Old Persian name means 'Good Sovereignty'. Built around clarity, security, calm aesthetics, and ready-to-use academic and AI tooling.
+C	welcome	Why Atomic & Immutable?	Core OS files are read-only and cryptographically signed (Cosign). Updates are atomic, and you can roll back to the previous deployment on boot if anything goes wrong.
+C	welcome	Cohesive Boot-to-Desktop Experience	From GRUB and Plymouth boot animation to the login screen, live astronomical wallpaper, HuvaxDark theme, and HUVI-BOT companion, every layer shares one cohesive identity.
+X	welcome	cat /etc/os-release	Show Huvax OS release info
+X	welcome	ujust verify-lab	Verify all 40+ CS, security & agentic tools
+S	quickstart	Quick Start	شروع سریع پس از نصب	Start	Four quick steps to get productive right after first boot:
+C	quickstart	1. HUVI-BOT System Tray	Click the HUVI-BOT icon near the clock for instant access to this Guide, Huvax Hub, Store, Arcade, Shahnameh, AI diagnostics, Ollama, and Kali Lab.
+C	quickstart	2. Iranian Live Wallpapers & Quotes	Right-click desktop → Configure Desktop and Wallpaper to switch between Observatory, Persepolis, and Si-o-Se-Pol, resize/reposition the Shahnameh card, or drag it freely. Click the open sky for shooting stars!
+C	quickstart	3. Curated Application Menu	The application menu includes 6 Huvax categories: AI & Arcade, Dev, Network, Security, Crypto, and Research.
+X	quickstart	hub	Open the Rust TUI command center (huvax-hub)
+X	quickstart	huvax-store	Launch Huvax Store (one-click app installer)
+X	quickstart	os-status	Inspect deployed atomic OS image
+S	agentic	Agentic Layer & AI	لایهٔ ایجنتیک و هوش مصنوعی	AI	Huvax OS ships with native agentic coding CLIs, built-in OS skills, and isolated local LLM support via Ollama in Podman.
+C	agentic	Built-in System Skills	Four system skills live in /usr/share/huvax/skills/ and are auto-linked into user config: huvax-os, huvax-diagnose, huvax-lab, and huvax-theme.
+C	agentic	AI-Assisted Diagnostics	Run ujust diagnose-ai to gather boot errors, failed services, and network state and hand them straight to OpenCode for root-cause analysis.
+C	agentic	Local Offline AI (Ollama)	Ollama runs in an isolated Podman container bound to 127.0.0.1:11434, keeping the host OS clean and immutable.
+X	agentic	opencode	Start OpenCode CLI agent
+X	agentic	ujust diagnose	Run system diagnostics report
+X	agentic	ujust diagnose-ai	Analyze system errors with OpenCode AI
+X	agentic	ujust agents	List available AI coding agents
+X	agentic	ujust setup-local-ai	Start isolated local Ollama container
+S	hub	Huvax Hub (Rust TUI) & RTL	هاب ترمینال (huvax-hub) و زبان فارسی	TUI	huvax-hub is a lightweight Rust TUI built with ratatui & crossterm running inside Konsole—combining Omarchy-style speed with native HarfBuzz/BiDi Persian rendering.
+C	hub	huvax-hub Keybindings	1-6 or Tab / Left / Right to switch tabs (Home, Launch, Tools, Beyt, Doctor, Guide) · j/k or Up/Down to move · Enter to run · b for new couplet · / to search · f for full corpus · r to refresh · q to quit.
+C	hub	Why Konsole Over Alacritty / Rio?	Pure GPU Rust terminals like Alacritty and Rio still lack full native Persian RTL/BiDi shaping. Konsole delivers crisp native shaping and runs reliably inside VMs like GNOME Boxes.
+X	hub	huvax-hub	Launch Huvax Hub Rust TUI (alias: hub)
+X	hub	ujust hub	Launch Huvax Hub via ujust
+X	hub	tmux	Start tmux terminal multiplexer
+S	tools	CS, Security & Lab Tools	ابزارهای دانشگاهی، امنیت و آزمایشگاه	40+	Compilers, modern runtimes, network/security analyzers, and scientific publishing tools are pre-installed and ready from minute one.
+C	tools	Development Runtimes	gcc, g++, clang, gdb, lldb, valgrind, cmake, ninja, python3, java, go, rustc, cargo, nodejs, npm, TypeScript (tsc/tsx), Bun, neovim, tmux, zsh, podman, distrobox, sqlite, postgresql.
+C	tools	Security, Network & Crypto	wireshark, tcpdump, nmap, iperf3, mtr, socat, wireguard-tools, openvpn, radare2, binwalk, sqlmap, john, hashcat, hydra, aircrack-ng, steghide, lynis, openssl, gnupg2, age.
+C	tools	Research & University Lab Reset	XeLaTeX (xepersian + bidi), Octave, R, Graphviz, and Pandoc for Persian academic theses. Use setup-student-lab / reset-student for auto-resetting university lab workstations.
+X	tools	ujust kali-lab	Enter isolated Kali Linux Distrobox lab
+X	tools	ujust setup-student-lab	Configure auto-resetting student lab user
+X	tools	ujust reset-student	Reset student home directory immediately
+S	apps	Store, Arcade & Shahnameh	فروشگاه، آرکید سگا و شاهنامه آفلاین	Apps	Signature Huvax desktop apps follow the HuvaxDark gold-and-cyan aesthetic and launch from Kickoff, HUVI-BOT tray, or terminal.
+C	apps	Huvax Store	Curated 24-app catalog synced live from huvax.ir with offline fallback, EN/FA toggle, Flatpak/ujust actions, and quick Ubuntu/Arch distrobox setup.
+C	apps	Huvax Arcade	Browse 1,699 Sega Genesis classics with SHA256-verified downloads from huvax.ir/sega, favorites, and game stories. Web edition: https://huvax.ir/arcade-pro.html
+C	apps	Offline Ferdowsi Shahnameh	All 49,608 couplets stored offline with a modern card-based literary reader, Midnight/Parchment themes, font scaling, topic chips, and Zen Mode.
+X	apps	huvax-shahnameh	Open offline Shahnameh reader
+X	apps	huvax-beyt --all	Print a random couplet from the full Shahnameh
+X	apps	huvax-arcade	Open Huvax Arcade launcher
+S	system	Updates, Disk & Troubleshooting	به‌روزرسانی، فضای دیسک و رفع اشکال	Ops	Atomic updates keep the OS reliable and rollback-friendly. Here are the essential maintenance commands.
+C	system	Atomic Rollback	Select the previous entry (ostree:1) in GRUB at boot, or run sudo rpm-ostree rollback from the terminal.
+C	system	Fixing DNS / VM Network Icon	If ghcr.io fails to resolve inside a VM, pin DNS to 1.1.1.1 / 8.8.8.8 via nmcli and bounce the connection.
+X	system	os-update	Upgrade Huvax OS atomically
+X	system	sudo bootc switch ghcr.io/52096/huvax:latest	Switch directly to official Huvax OCI image
+X	system	sudo rpm-ostree cleanup -b -p -r && df -h /var	Prune unused layers and check /var free space
+X	system	sudo rpm-ostree rollback	Roll back to the previous OS deployment
+S	cheatsheet	Command Cheatsheet	مرجع سریع دستورها و میانبرها	Ref	All essential Huvax OS commands and aliases in one place. Click Copy or Run.
+C	cheatsheet	Built-in Shell Aliases	hub → huvax-hub  |  beyt → huvax-beyt  |  kali-lab → huvax-kali  |  os-status → rpm-ostree status  |  os-update → sudo rpm-ostree upgrade  |  ll → ls -alF --color=auto
+X	cheatsheet	ujust --list	List all available ujust recipes
+X	cheatsheet	huvax-guide	Open this desktop Guide app
+X	cheatsheet	huvax-guide --cli	Print concise handbook right in the terminal
+X	cheatsheet	plasma-apply-colorscheme HuvaxDark	Re-apply the official HuvaxDark color scheme

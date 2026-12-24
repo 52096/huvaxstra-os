@@ -25,6 +25,16 @@ pub struct Couplet {
     pub m2: String,
 }
 
+#[derive(Clone, Debug)]
+pub struct GuideSection {
+    pub title_en: String,
+    pub title_fa: String,
+    pub badge: String,
+    pub intro: String,
+    pub cards: Vec<(String, String)>,
+    pub commands: Vec<(String, String)>,
+}
+
 pub fn launcher_items() -> Vec<LaunchItem> {
     vec![
         LaunchItem {
@@ -336,4 +346,63 @@ pub fn count_corpus_lines() -> usize {
         .ok()
         .map(|s| s.lines().filter(|l| l.contains('\t')).count())
         .unwrap_or(0)
+}
+
+pub fn load_guide_sections() -> Vec<GuideSection> {
+    let path = Path::new("/usr/share/huvax/guide/guide-cli.tsv");
+    let Ok(text) = fs::read_to_string(path) else {
+        return vec![GuideSection {
+            title_en: "Quick Start".to_string(),
+            title_fa: "شروع سریع".to_string(),
+            badge: "Ref".to_string(),
+            intro: "Run `huvax-guide` for the desktop handbook or `ujust --list` for commands.".to_string(),
+            cards: vec![(
+                "Huvax OS Commands".to_string(),
+                "hub, opencode, ujust verify-lab, ujust diagnose-ai, ujust kali-lab, huvax-store, huvax-arcade, huvax-shahnameh".to_string(),
+            )],
+            commands: vec![
+                ("huvax-guide".to_string(), "Open desktop handbook".to_string()),
+                ("ujust verify-lab".to_string(), "Verify installed CS/security tools".to_string()),
+            ],
+        }];
+    };
+
+    let mut sections: Vec<GuideSection> = Vec::new();
+    let mut index_map: Vec<String> = Vec::new();
+
+    for line in text.lines() {
+        let cols: Vec<&str> = line.split('\t').collect();
+        if cols.len() < 4 {
+            continue;
+        }
+        match cols[0] {
+            "S" if cols.len() >= 6 => {
+                index_map.push(cols[1].to_string());
+                sections.push(GuideSection {
+                    title_en: cols[2].to_string(),
+                    title_fa: cols[3].to_string(),
+                    badge: cols[4].to_string(),
+                    intro: cols[5].to_string(),
+                    cards: Vec::new(),
+                    commands: Vec::new(),
+                });
+            }
+            "C" => {
+                if let Some(pos) = index_map.iter().position(|id| id == cols[1]) {
+                    sections[pos]
+                        .cards
+                        .push((cols[2].to_string(), cols[3].to_string()));
+                }
+            }
+            "X" => {
+                if let Some(pos) = index_map.iter().position(|id| id == cols[1]) {
+                    sections[pos]
+                        .commands
+                        .push((cols[2].to_string(), cols[3].to_string()));
+                }
+            }
+            _ => {}
+        }
+    }
+    sections
 }

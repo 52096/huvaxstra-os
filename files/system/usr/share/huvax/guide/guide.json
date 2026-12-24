@@ -1,0 +1,370 @@
+{
+  "version": "1.4",
+  "title_fa": "راهنمای جامع سیستم‌عامل هووخشتره",
+  "title_en": "Huvax OS Complete Handbook",
+  "subtitle_fa": "سیستم‌عامل تغییرناپذیر، امن، ایجنتیک و فارسی‌دوست برای دانشگاه، برنامه‌نویسی، تست نفوذ و پژوهش",
+  "subtitle_en": "Immutable, signed, agent-ready & Persian-heritage OS for university CS, security & research",
+  "sections": [
+    {
+      "id": "welcome",
+      "icon": "🏛️",
+      "title_fa": "خوش‌آمد و هویت هووخشتره",
+      "title_en": "Welcome & Heritage",
+      "badge_fa": "آشنایی",
+      "badge_en": "Overview",
+      "intro_fa": "نام «هووخشتره» (Huvaxštra / Cyaxares) برگرفته از پادشاه بزرگ ماد (حدود ۶۲۵–۵۸۵ پیش از میلاد) و در فارسی باستان به معنای «فرمانروایی نیک» است. این سیستم‌عامل با همین آرمان ساخته شده: اقتدار مهندسی، آرامش، امنیت و ابزارهای آماده برای دانشجو، پژوهشگر و توسعه‌دهنده ایرانی.",
+      "intro_en": "Huvax (Huvaxštra / Cyaxares) honors the Median king (~625–585 BCE), whose Old Persian name means 'Good Sovereignty'. Built around clarity, security, calm aesthetics, and ready-to-use academic and AI tooling.",
+      "cards": [
+        {
+          "title_fa": "چرا سیستم‌عامل تغییرناپذیر (Atomic / Immutable)؟",
+          "title_en": "Why Atomic & Immutable?",
+          "body_fa": "هستهٔ سیستم‌عامل به‌صورت فقط‌خواندنی و امضاشده (Cosign) به‌روزرسانی می‌شود. اگر آپدیتی مشکلی داشته باشد یا آزمایشگاه دانشجویی دستکاری شود، تنها با یک ری‌استارت می‌توانید به نسخهٔ قبلی برگردید.",
+          "body_en": "Core OS files are read-only and cryptographically signed (Cosign). Updates are atomic, and you can roll back to the previous deployment on boot if anything goes wrong."
+        },
+        {
+          "title_fa": "مسیر یکپارچه از بوت تا دسکتاپ",
+          "title_en": "Cohesive Boot-to-Desktop Experience",
+          "body_fa": "از لحظهٔ روشن شدن سیستم (GRUB) تا انیمیشن بوت (Plymouth)، صفحهٔ ورود، دسکتاپ زندهٔ آسمان و ماه واقعی، تم HuvaxDark و ربات همراه HUVI-BOT همه‌چیز با هویت واحد هووخشتره طراحی شده است.",
+          "body_en": "From GRUB and Plymouth boot animation to the login screen, live astronomical wallpaper, HuvaxDark theme, and HUVI-BOT companion, every layer shares one cohesive identity."
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "cat /etc/os-release",
+          "fa": "مشاهدهٔ مشخصات و نسخهٔ فعلی هووخشتره",
+          "en": "Show Huvax OS release info"
+        },
+        {
+          "cmd": "ujust verify-lab",
+          "fa": "بررسی سریع سلامت همهٔ ۴۰+ ابزار نصب‌شده روی سیستم",
+          "en": "Verify all 40+ CS, security & agentic tools"
+        }
+      ]
+    },
+    {
+      "id": "quickstart",
+      "icon": "🚀",
+      "title_fa": "شروع سریع پس از نصب",
+      "title_en": "Quick Start",
+      "badge_fa": "گام اول",
+      "badge_en": "Start",
+      "intro_fa": "پس از اولین ورود به دسکتاپ، این چهار کار کوتاه شما را آمادهٔ کار و پژوهش می‌کند:",
+      "intro_en": "Four quick steps to get productive right after first boot:",
+      "cards": [
+        {
+          "title_fa": "۱. سینی سیستم (آیکن HUVI-BOT کنار ساعت)",
+          "title_en": "1. HUVI-BOT System Tray",
+          "body_fa": "کلیک روی آیکن HUVI-BOT دسترسی فوری می‌دهد به: همین راهنما، هاب ترمینال (huvax-hub)، فروشگاه (Huvax Store)، آرکید (Huvax Arcade)، شاهنامه آفلاین، عیب‌یابی هوشمند، هوش مصنوعی محلی و آزمایشگاه کالی.",
+          "body_en": "Click the HUVI-BOT icon near the clock for instant access to this Guide, Huvax Hub, Store, Arcade, Shahnameh, AI diagnostics, Ollama, and Kali Lab."
+        },
+        {
+          "title_fa": "۲. منظره‌های زندهٔ ایرانی و شعر شاهنامه",
+          "title_en": "2. Iranian Live Wallpapers & Quotes",
+          "body_fa": "روی دسکتاپ راست‌کلیک → Configure Desktop and Wallpaper را بزنید. می‌توانید بین «رصدخانه هووخشتره»، «تخت جمشید» و «سی‌وسه‌پل» جابه‌جا شوید، اندازه و جای بیت شاهنامه را عوض کنید یا با ماوس بکشیدش. کلیک روی آسمان شهاب‌سنگ می‌سازد!",
+          "body_en": "Right-click desktop → Configure Desktop and Wallpaper to switch between Observatory, Persepolis, and Si-o-Se-Pol, resize/reposition the Shahnameh card, or drag it freely. Click the open sky for shooting stars!"
+        },
+        {
+          "title_fa": "۳. منوی اپلیکیشن‌های دسته‌بندی‌شده",
+          "title_en": "3. Curated Application Menu",
+          "body_fa": "در منوی شروع KDE دسته‌های اختصاصی هووخشتره قرار دارند: AI & Arcade، Dev، Network، Security، Crypto و Research تا ابزارها سریع پیدا شوند.",
+          "body_en": "The application menu includes 6 Huvax categories: AI & Arcade, Dev, Network, Security, Crypto, and Research."
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "hub",
+          "fa": "باز کردن داشبورد ترمینال Rust (huvax-hub)",
+          "en": "Open the Rust TUI command center (huvax-hub)"
+        },
+        {
+          "cmd": "huvax-store",
+          "fa": "باز کردن فروشگاه هووخشتره (نصب تک‌کلیکهٔ نرم‌افزارها)",
+          "en": "Launch Huvax Store (one-click app installer)"
+        },
+        {
+          "cmd": "os-status",
+          "fa": "مشاهدهٔ وضعیت ایمیج و آپدیت‌های اتمیک",
+          "en": "Inspect deployed atomic OS image"
+        }
+      ]
+    },
+    {
+      "id": "agentic",
+      "icon": "🤖",
+      "title_fa": "لایهٔ ایجنتیک و هوش مصنوعی",
+      "title_en": "Agentic Layer & AI",
+      "badge_fa": "AI",
+      "badge_en": "AI",
+      "intro_fa": "هووخشتره به‌طور بومی با ابزارهای کدنویسی ایجنتیک، مهارت‌های آماده (Skills) و پشتیبانی از مدل محلی (Ollama) مجهز شده تا حتی آفلاین هم دستیار هوشمند کنار دستتان باشد.",
+      "intro_en": "Huvax OS ships with native agentic coding CLIs, built-in OS skills, and isolated local LLM support via Ollama in Podman.",
+      "cards": [
+        {
+          "title_fa": "مهارت‌های آمادهٔ سیستم (Built-in Skills)",
+          "title_en": "Built-in System Skills",
+          "body_fa": "چهار مهارت در /usr/share/huvax/skills/ قرار دارند و برای OpenCode و ایجنت‌های سازگار به‌طور خودکار لینک شده‌اند: huvax-os، huvax-diagnose، huvax-lab و huvax-theme.",
+          "body_en": "Four system skills live in /usr/share/huvax/skills/ and are auto-linked into user config: huvax-os, huvax-diagnose, huvax-lab, and huvax-theme."
+        },
+        {
+          "title_fa": "عیب‌یابی هوشمند با HUVI-BOT",
+          "title_en": "AI-Assisted Diagnostics",
+          "body_fa": "وقتی خطایی دیدید، دستور ujust diagnose-ai گزارش خطاهای بوت، سرویس‌ها و شبکه را جمع‌آوری کرده و برای تحلیل ریشه‌ای تحویل OpenCode می‌دهد.",
+          "body_en": "Run ujust diagnose-ai to gather boot errors, failed services, and network state and hand them straight to OpenCode for root-cause analysis."
+        },
+        {
+          "title_fa": "هوش مصنوعی کاملاً آفلاین و محلی (Ollama)",
+          "title_en": "Local Offline AI (Ollama)",
+          "body_fa": "Ollama داخل یک کانتینر ایزولهٔ Podman روی پورت محلی 127.0.0.1:11434 اجرا می‌شود و فایل‌های هستهٔ سیستم‌عامل را دستکاری نمی‌کند.",
+          "body_en": "Ollama runs in an isolated Podman container bound to 127.0.0.1:11434, keeping the host OS clean and immutable."
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "opencode",
+          "fa": "اجرای دستیار کدنویسی OpenCode CLI در ترمینال",
+          "en": "Start OpenCode CLI agent"
+        },
+        {
+          "cmd": "ujust diagnose",
+          "fa": "گزارش سریع وضعیت و خطاهای سیستم",
+          "en": "Run system diagnostics report"
+        },
+        {
+          "cmd": "ujust diagnose-ai",
+          "fa": "ارسال گزارش عیب‌یابی به هوش مصنوعی برای تحلیل",
+          "en": "Analyze system errors with OpenCode AI"
+        },
+        {
+          "cmd": "ujust agents",
+          "fa": "فهرست ایجنت‌های نصب‌شده و قابل نصب (Claude / Codex / Gemini)",
+          "en": "List available AI coding agents"
+        },
+        {
+          "cmd": "ujust setup-local-ai",
+          "fa": "راه‌اندازی سرویس Ollama محلی با Podman",
+          "en": "Start isolated local Ollama container"
+        }
+      ]
+    },
+    {
+      "id": "hub",
+      "icon": "🖥️",
+      "title_fa": "هاب ترمینال (huvax-hub) و زبان فارسی",
+      "title_en": "Huvax Hub (Rust TUI) & RTL",
+      "badge_fa": "TUI",
+      "badge_en": "TUI",
+      "intro_fa": "huvax-hub یک داشبورد ترمینال سریع و سبک با Rust (ratatui + crossterm) است که درون Konsole اجرا می‌شود تا هم سرعت و زیبایی ترمینال‌های مدرن را داشته باشید و هم نمایش فارسی RTL بدون شکستگی بماند.",
+      "intro_en": "huvax-hub is a lightweight Rust TUI built with ratatui & crossterm running inside Konsole—combining Omarchy-style speed with native HarfBuzz/BiDi Persian rendering.",
+      "cards": [
+        {
+          "title_fa": "کلیدهای ناوبری huvax-hub",
+          "title_en": "huvax-hub Keybindings",
+          "body_fa": "کلیدهای 1 تا 6 یا Tab / ← → برای جابه‌جایی بین تب‌های Home، Launch، Tools، Beyt، Doctor و Guide · کلیدهای j / k یا ↑ ↓ برای حرکت · Enter برای اجرا · b برای بیت جدید · / برای جستجو · f برای کل شاهنامه · r برای تازه‌سازی · q برای خروج.",
+          "body_en": "1-6 or Tab / Left / Right to switch tabs (Home, Launch, Tools, Beyt, Doctor, Guide) · j/k or Up/Down to move · Enter to run · b for new couplet · / to search · f for full corpus · r to refresh · q to quit."
+        },
+        {
+          "title_fa": "چرا Konsole به‌جای Alacritty / Rio؟",
+          "title_en": "Why Konsole Over Alacritty / Rio?",
+          "body_fa": "ترمینال‌های GPU‌محور Rust مثل Alacritty و Rio هنوز از Persian RTL/BiDi و اتصال حروف فارسی پشتیبانی بومی ندارند و متن فارسی در آن‌ها برعکس و جداجدا دیده می‌شود. Konsole از HarfBuzz/BiDi واقعی بهره می‌برد و در ماشین مجازی (GNOME Boxes) هم بی‌دردسر اجرا می‌شود.",
+          "body_en": "Pure GPU Rust terminals like Alacritty and Rio still lack full native Persian RTL/BiDi shaping. Konsole delivers crisp native shaping and runs reliably inside VMs like GNOME Boxes."
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "huvax-hub",
+          "fa": "اجرای داشبورد ترمینال هووخشتره (معادل کوتاه: hub)",
+          "en": "Launch Huvax Hub Rust TUI (alias: hub)"
+        },
+        {
+          "cmd": "ujust hub",
+          "fa": "اجرای huvax-hub از طریق ujust",
+          "en": "Launch Huvax Hub via ujust"
+        },
+        {
+          "cmd": "tmux",
+          "fa": "باز کردن فضای چندپنجره‌ای ترمینال",
+          "en": "Start tmux terminal multiplexer"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "icon": "🛠️",
+      "title_fa": "ابزارهای دانشگاهی، امنیت و آزمایشگاه",
+      "title_en": "CS, Security & Lab Tools",
+      "badge_fa": "40+",
+      "badge_en": "40+",
+      "intro_fa": "مجموعهٔ کامل کامپایلرها، زبان‌های مدرن، ابزارهای تحلیل شبکه/تست نفوذ و نگارش علمی بدون نیاز به نصب دستی از لحظهٔ اول آماده است.",
+      "intro_en": "Compilers, modern runtimes, network/security analyzers, and scientific publishing tools are pre-installed and ready from minute one.",
+      "cards": [
+        {
+          "title_fa": "توسعه و برنامه‌نویسی",
+          "title_en": "Development Runtimes",
+          "body_fa": "gcc, g++, clang, gdb, lldb, valgrind, cmake, ninja, python3, java, go, rustc, cargo, nodejs, npm, TypeScript (tsc/tsx), Bun, neovim, tmux, zsh, podman, distrobox, sqlite, postgresql.",
+          "body_en": "gcc, g++, clang, gdb, lldb, valgrind, cmake, ninja, python3, java, go, rustc, cargo, nodejs, npm, TypeScript (tsc/tsx), Bun, neovim, tmux, zsh, podman, distrobox, sqlite, postgresql."
+        },
+        {
+          "title_fa": "امنیت، شبکه و رمزنگاری",
+          "title_en": "Security, Network & Crypto",
+          "body_fa": "wireshark, tcpdump, nmap, iperf3, mtr, socat, wireguard-tools, openvpn, radare2, binwalk, sqlmap, john, hashcat, hydra, aircrack-ng, steghide, lynis, openssl, gnupg2, age.",
+          "body_en": "wireshark, tcpdump, nmap, iperf3, mtr, socat, wireguard-tools, openvpn, radare2, binwalk, sqlmap, john, hashcat, hydra, aircrack-ng, steghide, lynis, openssl, gnupg2, age."
+        },
+        {
+          "title_fa": "پژوهش و مدیریت آزمایشگاه دانشگاه",
+          "title_en": "Research & University Lab Reset",
+          "body_fa": "XeLaTeX با xepersian و bidi، Octave، R، Graphviz و Pandoc برای مقاله و پایان‌نامهٔ فارسی. همچنین با setup-student-lab و reset-student می‌توانید سیستم را برای کلاس‌های دانشگاهی آماده کنید تا حساب دانشجو پس از ری‌استارت پاک شود.",
+          "body_en": "XeLaTeX (xepersian + bidi), Octave, R, Graphviz, and Pandoc for Persian academic theses. Use setup-student-lab / reset-student for auto-resetting university lab workstations."
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "ujust kali-lab",
+          "fa": "ساخت یا ورود به آزمایشگاه ایزولهٔ Kali Linux (Distrobox)",
+          "en": "Enter isolated Kali Linux Distrobox lab"
+        },
+        {
+          "cmd": "ujust setup-student-lab",
+          "fa": "پیکربندی حساب کاربری دانشجویی برای کلاس/آزمایشگاه",
+          "en": "Configure auto-resetting student lab user"
+        },
+        {
+          "cmd": "ujust reset-student",
+          "fa": "بازنشانی فوری پوشهٔ خانهٔ دانشجو از /etc/skel",
+          "en": "Reset student home directory immediately"
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "icon": "🎮",
+      "title_fa": "فروشگاه، آرکید سگا و شاهنامه آفلاین",
+      "title_en": "Store, Arcade & Shahnameh",
+      "badge_fa": "Apps",
+      "badge_en": "Apps",
+      "intro_fa": "اپلیکیشن‌های اختصاصی هووخشتره با طراحی HuvaxDark همگی هم از منوی شروع، هم از سینی HUVI-BOT و هم از ترمینال در دسترس هستند.",
+      "intro_en": "Signature Huvax desktop apps follow the HuvaxDark gold-and-cyan aesthetic and launch from Kickoff, HUVI-BOT tray, or terminal.",
+      "cards": [
+        {
+          "title_fa": "Huvax Store (فروشگاه نرم‌افزار)",
+          "title_en": "Huvax Store",
+          "body_fa": "کاتالوگ ۲۴ برنامهٔ منتخب (مرورگر، آفیس، ادیتور، ابزارهای شبکه و هوش مصنوعی) با همگام‌سازی زنده از huvax.ir، پشتیبانی دو زبانه (FA/EN)، نصب/حذف/آپدیت و ساخت سریع کانتینرهای Ubuntu/Arch.",
+          "body_en": "Curated 24-app catalog synced live from huvax.ir with offline fallback, EN/FA toggle, Flatpak/ujust actions, and quick Ubuntu/Arch distrobox setup."
+        },
+        {
+          "title_fa": "Huvax Arcade (آرکید نوستالژی سگا)",
+          "title_en": "Huvax Arcade",
+          "body_fa": "دسترسی به مجموعهٔ بیش از ۱٬۶۹۹ بازی سگا جنسیس با دانلود خودکار و تأیید SHA256 از سرور ایرانی huvax.ir/sega، لیست علاقه‌مندی‌ها و توضیحات کامل هر بازی. نسخهٔ وب آن نیز در https://huvax.ir/arcade-pro.html فعال است.",
+          "body_en": "Browse 1,699 Sega Genesis classics with SHA256-verified downloads from huvax.ir/sega, favorites, and game stories. Web edition: https://huvax.ir/arcade-pro.html"
+        },
+        {
+          "title_fa": "شاهنامهٔ فردوسی (آفلاین و کامل)",
+          "title_en": "Offline Ferdowsi Shahnameh",
+          "body_fa": "تمام ۴۹٬۶۰۸ بیت شاهنامه کاملاً آفلاین داخل سیستم‌عامل! با طراحی ادبی مدرن، دو تم شبانه و کاغذ کهن، تغییر اندازهٔ فونت (A-/A+)، فیلتر موضوعی (دانش، ایران، خرد، ایستادگی، عشق، سیمرغ) و حالت تمرکز (Zen Mode).",
+          "body_en": "All 49,608 couplets stored offline with a modern card-based literary reader, Midnight/Parchment themes, font scaling, topic chips, and Zen Mode."
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "huvax-shahnameh",
+          "fa": "باز کردن کتابخانهٔ آفلاین شاهنامهٔ فردوسی",
+          "en": "Open offline Shahnameh reader"
+        },
+        {
+          "cmd": "huvax-beyt --all",
+          "fa": "چاپ یک بیت تصادفی از کل ۴۹٬۶۰۸ بیت شاهنامه",
+          "en": "Print a random couplet from the full Shahnameh"
+        },
+        {
+          "cmd": "huvax-arcade",
+          "fa": "باز کردن مرکز بازی‌های نوستالژی هووخشتره",
+          "en": "Open Huvax Arcade launcher"
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "icon": "🛡️",
+      "title_fa": "به‌روزرسانی، فضای دیسک و رفع اشکال",
+      "title_en": "Updates, Disk & Troubleshooting",
+      "badge_fa": "Ops",
+      "badge_en": "Ops",
+      "intro_fa": "چون هووخشتره اتمیک است، آپدیت‌ها یکپارچه و امن نصب می‌شوند و اگر خطایی رخ داد، همیشه راه برگشت (Rollback) باز است.",
+      "intro_en": "Atomic updates keep the OS reliable and rollback-friendly. Here are the essential maintenance commands.",
+      "cards": [
+        {
+          "title_fa": "بازگشت به نسخهٔ قبلی (Rollback)",
+          "title_en": "Atomic Rollback",
+          "body_fa": "اگر پس از یک آپدیت مشکلی پیش آمد، سیستم را ری‌استارت کرده و در منوی GRUB گزینهٔ قبلی (ostree:1) را انتخاب کنید، یا از دستور sudo rpm-ostree rollback استفاده کنید.",
+          "body_en": "Select the previous entry (ostree:1) in GRUB at boot, or run sudo rpm-ostree rollback from the terminal."
+        },
+        {
+          "title_fa": "رفع مشکل DNS یا علامت سؤال روی اینترنت در VM",
+          "title_en": "Fixing DNS / VM Network Icon",
+          "body_fa": "اگر در GNOME Boxes یا شبکهٔ خانگی خطای lookup ghcr.io گرفتید، DNS دستی روی 1.1.1.1 و 8.8.8.8 تنظیم کرده و اتصال شبکه را ری‌استارت کنید.",
+          "body_en": "If ghcr.io fails to resolve inside a VM, pin DNS to 1.1.1.1 / 8.8.8.8 via nmcli and bounce the connection."
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "os-update",
+          "fa": "به‌روزرسانی اتمیک سیستم‌عامل به آخرین نسخه",
+          "en": "Upgrade Huvax OS atomically"
+        },
+        {
+          "cmd": "sudo bootc switch ghcr.io/52096/huvax:latest",
+          "fa": "مهاجرت یا اتصال مستقیم به ایمیج رسمی هووخشتره",
+          "en": "Switch directly to official Huvax OCI image"
+        },
+        {
+          "cmd": "sudo rpm-ostree cleanup -b -p -r && df -h /var",
+          "fa": "پاک‌سازی لایه‌های اضافه و بررسی فضای آزاد دیسک",
+          "en": "Prune unused layers and check /var free space"
+        },
+        {
+          "cmd": "sudo rpm-ostree rollback",
+          "fa": "بازگرداندن سیستم به نسخهٔ قبلی",
+          "en": "Roll back to the previous OS deployment"
+        }
+      ]
+    },
+    {
+      "id": "cheatsheet",
+      "icon": "⌨️",
+      "title_fa": "مرجع سریع دستورها و میانبرها",
+      "title_en": "Command Cheatsheet",
+      "badge_fa": "Ref",
+      "badge_en": "Ref",
+      "intro_fa": "همهٔ دستورها و میانبرهای پرکاربرد هووخشتره یکجا! روی دکمهٔ کپی یا اجرا بزنید.",
+      "intro_en": "All essential Huvax OS commands and aliases in one place. Click Copy or Run.",
+      "cards": [
+        {
+          "title_fa": "میانبرهای کوتاه شل (Aliases)",
+          "title_en": "Built-in Shell Aliases",
+          "body_fa": "hub → huvax-hub  |  beyt → huvax-beyt  |  kali-lab → huvax-kali  |  os-status → rpm-ostree status  |  os-update → sudo rpm-ostree upgrade  |  ll → ls -alF --color=auto",
+          "body_en": "hub → huvax-hub  |  beyt → huvax-beyt  |  kali-lab → huvax-kali  |  os-status → rpm-ostree status  |  os-update → sudo rpm-ostree upgrade  |  ll → ls -alF --color=auto"
+        }
+      ],
+      "commands": [
+        {
+          "cmd": "ujust --list",
+          "fa": "نمایش فهرست کامل دستورهای خودکار ujust",
+          "en": "List all available ujust recipes"
+        },
+        {
+          "cmd": "huvax-guide",
+          "fa": "باز کردن همین راهنمای گرافیکی",
+          "en": "Open this desktop Guide app"
+        },
+        {
+          "cmd": "huvax-guide --cli",
+          "fa": "نمایش خلاصهٔ راهنما مستقیماً در ترمینال",
+          "en": "Print concise handbook right in the terminal"
+        },
+        {
+          "cmd": "plasma-apply-colorscheme HuvaxDark",
+          "fa": "اعمال دوبارهٔ تم تاریک رسمی هووخشتره",
+          "en": "Re-apply the official HuvaxDark color scheme"
+        }
+      ]
+    }
+  ]
+}

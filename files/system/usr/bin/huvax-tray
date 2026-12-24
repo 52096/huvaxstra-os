@@ -74,6 +74,10 @@ def main():
     a_hub.triggered.connect(open_hub)
     menu.addAction(a_hub)
 
+    a_guide = QAction("📖 راهنمای سیستم (Huvax Guide)", menu)
+    a_guide.triggered.connect(lambda: subprocess.Popen(["/usr/bin/huvax-guide"]))
+    menu.addAction(a_guide)
+
     a_store = QAction("Huvax Store", menu)
     a_store.triggered.connect(lambda: subprocess.Popen(["/usr/bin/huvax-store"]))
     menu.addAction(a_store)

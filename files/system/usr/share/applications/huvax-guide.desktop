@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Huvax OS Guide
+Name[fa]=راهنمای جامع هووخشتره
+Comment=Interactive handbook, commands cheatsheet, and quick launcher for Huvax OS
+Exec=/usr/bin/huvax-guide
+Icon=help-contents
+Terminal=false
+Categories=System;Documentation;X-Huvax-AI;X-Huvax-Research;

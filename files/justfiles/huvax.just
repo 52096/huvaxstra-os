@@ -19,7 +19,7 @@ verify-lab:
     #!/usr/bin/env bash
     set -euo pipefail
     echo "=== Huvax OS Tooling Check ==="
-    for cmd in gcc g++ clang gdb python3 go rustc cargo node npm tsc tsx bun opencode huvax-hub huvax-doctor huvax-agent huvax-store huvax-arcade huvax-arcade-index huvax-tray huvax-shahnameh huvax-beyt javac nvim tmux zsh podman wireshark nmap tcpdump radare2 binwalk sqlmap john hashcat hydra aircrack-ng xelatex octave R pandoc distrobox; do
+    for cmd in gcc g++ clang gdb python3 go rustc cargo node npm tsc tsx bun opencode huvax-hub huvax-guide huvax-doctor huvax-agent huvax-store huvax-arcade huvax-arcade-index huvax-tray huvax-shahnameh huvax-beyt javac nvim tmux zsh podman wireshark nmap tcpdump radare2 binwalk sqlmap john hashcat hydra aircrack-ng xelatex octave R pandoc distrobox; do
         if command -v "$cmd" &>/dev/null; then
             printf "  [OK]   %s (%s)\n" "$cmd" "$(command -v "$cmd")"
         else
@@ -43,6 +43,11 @@ shahnameh:
 [group('Huvax Agentic')]
 hub:
     /usr/bin/huvax-hub
+
+# Open the sleek desktop Huvax OS Handbook (pass --cli for terminal output)
+[group('Huvax Agentic')]
+guide mode="":
+    /usr/bin/huvax-guide {{ "{{" }}mode{{ "}}" }}
 
 # Print Huvax OS system & error diagnostics
 [group('Huvax Agentic')]

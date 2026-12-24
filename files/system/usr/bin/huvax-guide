@@ -1,0 +1,538 @@
+#!/usr/bin/env python3
+"""Huvax Guide — sleek bilingual desktop & CLI handbook for Huvax OS."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+GUIDE_PATH = Path("/usr/share/huvax/guide/guide.json")
+ICON_PATH = "/usr/share/icons/hicolor/scalable/apps/huvax-tray.svg"
+LOGO_FALLBACK = "/usr/share/icons/hicolor/512x512/apps/huvax-logo.png"
+
+STYLE = """
+QMainWindow, QWidget#root {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+        stop:0 #060a16, stop:0.5 #0d1529, stop:1 #060913);
+    color: #f3efe6;
+    font-family: 'Vazirmatn', 'Noto Sans', sans-serif;
+    font-size: 13px;
+}
+QWidget {
+    color: #f3efe6;
+    font-family: 'Vazirmatn', 'Noto Sans', sans-serif;
+    background: transparent;
+}
+QFrame#heroBar {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #1a182d, stop:0.55 #101b35, stop:1 #162139);
+    border: 1px solid #35476e;
+    border-top: 3px solid #ecc77e;
+    border-radius: 16px;
+}
+QFrame#sidebar {
+    background-color: #091022;
+    border: 1px solid #243658;
+    border-radius: 14px;
+}
+QFrame#introCard {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #1b223d, stop:1 #1d1a2c);
+    border: 1px solid #bfa35e;
+    border-right: 4px solid #ecc77e;
+    border-radius: 14px;
+}
+QFrame#infoCard {
+    background-color: #0f1930;
+    border: 1px solid #263a61;
+    border-right: 3px solid #6fd6e8;
+    border-radius: 13px;
+}
+QFrame#cmdCard {
+    background-color: #080e1f;
+    border: 1px solid #2b446c;
+    border-radius: 12px;
+}
+QFrame#cmdCard:hover {
+    border-color: #ecc77e;
+}
+QLabel#badgePill {
+    background-color: #162747;
+    border: 1px solid #3a5c8d;
+    border-radius: 11px;
+    padding: 3px 10px;
+    color: #9be8ff;
+    font-size: 11px;
+    font-weight: 700;
+}
+QLabel#goldPill {
+    background-color: #2f2512;
+    border: 1px solid #ecc77e;
+    border-radius: 11px;
+    padding: 3px 10px;
+    color: #fae3aa;
+    font-size: 11px;
+    font-weight: 700;
+}
+QLabel#codeText {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #78e8b8;
+    background-color: #040812;
+    border: 1px solid #1d3354;
+    border-radius: 8px;
+    padding: 7px 12px;
+}
+QLineEdit {
+    background-color: #070d1c;
+    border: 1px solid #304973;
+    border-radius: 10px;
+    padding: 8px 14px;
+    color: #eef8ff;
+}
+QLineEdit:focus {
+    border-color: #ecc77e;
+}
+QPushButton#navBtn {
+    text-align: right;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #c8d8ed;
+    font-weight: 600;
+    font-size: 13px;
+}
+QPushButton#navBtn:hover {
+    background-color: #14223f;
+    border-color: #2d4772;
+    color: #ffffff;
+}
+QPushButton#navBtn:checked {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #262039, stop:1 #162a48);
+    border: 1px solid #ecc77e;
+    color: #fae4af;
+    font-weight: 800;
+}
+QPushButton#goldBtn {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #3e3117, stop:1 #241c0d);
+    border: 1px solid #ecc77e;
+    border-radius: 9px;
+    padding: 6px 13px;
+    color: #fae4af;
+    font-weight: 700;
+    font-size: 12px;
+}
+QPushButton#goldBtn:hover {
+    background: #ecc77e;
+    color: #1b1406;
+}
+QPushButton#cyanBtn {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #173454, stop:1 #0d1f36);
+    border: 1px solid #6fd6e8;
+    border-radius: 9px;
+    padding: 6px 13px;
+    color: #d9f6ff;
+    font-weight: 700;
+    font-size: 12px;
+}
+QPushButton#cyanBtn:hover {
+    background: #6fd6e8;
+    color: #051320;
+}
+QPushButton#ghostBtn {
+    background-color: #12203b;
+    border: 1px solid #2e4873;
+    border-radius: 9px;
+    padding: 6px 12px;
+    color: #d4e4f7;
+    font-weight: 700;
+    font-size: 12px;
+}
+QPushButton#ghostBtn:hover {
+    border-color: #ecc77e;
+    color: #fae4af;
+}
+QScrollArea {
+    border: none;
+    background: transparent;
+}
+QScrollBar:vertical {
+    background: #070d1c;
+    width: 8px;
+    border-radius: 4px;
+    margin: 2px;
+}
+QScrollBar::handle:vertical {
+    background: #364c73;
+    border-radius: 4px;
+    min-height: 28px;
+}
+QScrollBar::handle:vertical:hover {
+    background: #ecc77e;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+"""
+
+
+def load_guide():
+    try:
+        return json.loads(GUIDE_PATH.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return {
+            "version": "1.4",
+            "title_fa": "راهنمای سیستم‌عامل هووخشتره",
+            "title_en": "Huvax OS Handbook",
+            "subtitle_fa": f"خطا در خواندن فایل راهنما: {exc}",
+            "subtitle_en": f"Error loading guide: {exc}",
+            "sections": [],
+        }
+
+
+def run_cli(data: dict, lang: str = "fa"):
+    sec_key = f"title_{lang}"
+    intro_key = f"intro_{lang}"
+    print(f"\033[38;5;221m❖ {data.get(sec_key, 'Huvax OS Guide')} (v{data.get('version', '1.4')})\033[0m")
+    print(f"\033[2m  {data.get(f'subtitle_{lang}', '')}\033[0m\n")
+    for idx, sec in enumerate(data.get("sections", []), 1):
+        print(f"\033[38;5;117m[{idx}] {sec.get('icon', '•')} {sec.get(sec_key, '')}\033[0m")
+        print(f"    {sec.get(intro_key, '')}")
+        for cmd in sec.get("commands", []):
+            print(f"      \033[38;5;121m$ {cmd['cmd']}\033[0m  — {cmd.get(lang, '')}")
+        print()
+    print("\033[2mTip: run `huvax-guide` for the desktop app or `hub` → [6] Guide for the Rust TUI.\033[0m")
+
+
+def open_in_terminal(cmd: str):
+    if shutil.which("konsole"):
+        subprocess.Popen([
+            "konsole",
+            "-e",
+            "bash",
+            "-c",
+            f"{cmd}; echo; read -p 'Press Enter to close...'",
+        ])
+    else:
+        subprocess.Popen(["bash", "-c", cmd])
+
+
+def main():
+    data = load_guide()
+    if "--cli" in sys.argv or "--text" in sys.argv:
+        run_cli(data, "en" if "--en" in sys.argv else "fa")
+        return
+
+    try:
+        from PyQt6.QtCore import Qt, QTimer
+        from PyQt6.QtGui import QIcon, QPixmap
+        from PyQt6.QtWidgets import (
+            QApplication,
+            QFrame,
+            QHBoxLayout,
+            QLabel,
+            QLineEdit,
+            QMainWindow,
+            QPushButton,
+            QScrollArea,
+            QSizePolicy,
+            QVBoxLayout,
+            QWidget,
+        )
+    except ImportError:
+        run_cli(data, "fa")
+        return
+
+    app = QApplication(sys.argv)
+    app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    app.setStyleSheet(STYLE)
+    icon_file = ICON_PATH if os.path.exists(ICON_PATH) else LOGO_FALLBACK
+    if os.path.exists(icon_file):
+        app.setWindowIcon(QIcon(icon_file))
+
+    win = QMainWindow()
+    win.resize(1060, 740)
+
+    root = QWidget()
+    root.setObjectName("root")
+    outer = QVBoxLayout(root)
+    outer.setContentsMargins(20, 16, 20, 16)
+    outer.setSpacing(12)
+
+    sections = data.get("sections", [])
+    state = {"lang": "fa", "sec_idx": 0}
+
+    # --- Hero Header ---
+    hero = QFrame()
+    hero.setObjectName("heroBar")
+    h_lay = QHBoxLayout(hero)
+    h_lay.setContentsMargins(18, 12, 18, 12)
+    h_lay.setSpacing(12)
+
+    if os.path.exists(icon_file):
+        logo = QLabel()
+        logo.setPixmap(
+            QPixmap(icon_file).scaled(
+                52, 52,
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+        )
+        h_lay.addWidget(logo)
+
+    t_col = QVBoxLayout()
+    t_col.setSpacing(3)
+    title_lbl = QLabel("")
+    title_lbl.setStyleSheet("font-size: 20px; font-weight: 800; color: #ecc77e;")
+    sub_lbl = QLabel("")
+    sub_lbl.setStyleSheet("color: #bcd0ea; font-size: 12px;")
+    t_col.addWidget(title_lbl)
+    t_col.addWidget(sub_lbl)
+
+    badges_row = QHBoxLayout()
+    badges_row.setSpacing(6)
+    for txt, obj in (
+        (f"v{data.get('version', '1.4')}", "goldPill"),
+        ("40+ Tools", "badgePill"),
+        ("49,608 Couplets", "badgePill"),
+        ("3 Live Scenes", "badgePill"),
+    ):
+        b = QLabel(txt)
+        b.setObjectName(obj)
+        badges_row.addWidget(b)
+    badges_row.addStretch()
+    t_col.addLayout(badges_row)
+    h_lay.addLayout(t_col, 1)
+
+    hub_btn = QPushButton("⌘ Huvax Hub")
+    hub_btn.setObjectName("cyanBtn")
+    hub_btn.clicked.connect(lambda: subprocess.Popen(["konsole", "-e", "/usr/bin/huvax-hub"]) if shutil.which("konsole") else None)
+    lang_btn = QPushButton("EN / فارسی")
+    lang_btn.setObjectName("goldBtn")
+    h_lay.addWidget(hub_btn)
+    h_lay.addWidget(lang_btn)
+    outer.addWidget(hero)
+
+    # --- Search Bar ---
+    search = QLineEdit()
+    outer.addWidget(search)
+
+    # --- Body: Sidebar + Scrollable Content ---
+    body = QHBoxLayout()
+    body.setSpacing(14)
+
+    sidebar = QFrame()
+    sidebar.setObjectName("sidebar")
+    sidebar.setFixedWidth(256)
+    s_lay = QVBoxLayout(sidebar)
+    s_lay.setContentsMargins(10, 12, 10, 12)
+    s_lay.setSpacing(6)
+    nav_buttons = []
+    for i, sec in enumerate(sections):
+        btn = QPushButton("")
+        btn.setObjectName("navBtn")
+        btn.setCheckable(True)
+        btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn.clicked.connect(lambda _chk, idx=i: select_section(idx))
+        nav_buttons.append(btn)
+        s_lay.addWidget(btn)
+    s_lay.addStretch()
+
+    sb_tip = QLabel("HUVI-BOT Ready ✦")
+    sb_tip.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    sb_tip.setStyleSheet("color: #6fd6e8; font-size: 11px; font-weight: 700; padding-top: 6px;")
+    s_lay.addWidget(sb_tip)
+    body.addWidget(sidebar)
+
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    content_host = QWidget()
+    c_lay = QVBoxLayout(content_host)
+    c_lay.setContentsMargins(4, 2, 10, 12)
+    c_lay.setSpacing(12)
+    scroll.setWidget(content_host)
+    body.addWidget(scroll, 1)
+    outer.addLayout(body, 1)
+
+    def clear_content():
+        while c_lay.count():
+            item = c_lay.takeAt(0)
+            w = item.widget()
+            if w is not None:
+                w.deleteLater()
+
+    def make_cmd_card(cmd_obj: dict, lang: str) -> QFrame:
+        card = QFrame()
+        card.setObjectName("cmdCard")
+        card.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        lay = QVBoxLayout(card)
+        lay.setContentsMargins(14, 10, 14, 10)
+        lay.setSpacing(7)
+
+        desc = QLabel(cmd_obj.get(lang, ""))
+        desc.setWordWrap(True)
+        desc.setStyleSheet("color: #e6effa; font-size: 13px; font-weight: 600;")
+        lay.addWidget(desc)
+
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        code = QLabel(cmd_obj["cmd"])
+        code.setObjectName("codeText")
+        code.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        code.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        code.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+
+        copy_txt = "کپی" if lang == "fa" else "Copy"
+        done_txt = "✓ کپی شد" if lang == "fa" else "✓ Copied"
+        run_txt = "▶ اجرا" if lang == "fa" else "▶ Run"
+
+        copy_btn = QPushButton(copy_txt)
+        copy_btn.setObjectName("ghostBtn")
+        copy_btn.setFixedWidth(92)
+        cmd_str = cmd_obj["cmd"]
+        copy_btn.clicked.connect(
+            lambda _c, s=cmd_str, b=copy_btn, dt=done_txt, ct=copy_txt: (
+                QApplication.clipboard().setText(s),
+                b.setText(dt),
+                QTimer.singleShot(1500, lambda: b.setText(ct)),
+            )
+        )
+
+        run_btn = QPushButton(run_txt)
+        run_btn.setObjectName("cyanBtn")
+        run_btn.setFixedWidth(92)
+        run_btn.clicked.connect(lambda _c, s=cmd_str: open_in_terminal(s))
+
+        if lang == "fa":
+            row.addWidget(run_btn)
+            row.addWidget(copy_btn)
+            row.addWidget(code, 1)
+        else:
+            row.addWidget(code, 1)
+            row.addWidget(copy_btn)
+            row.addWidget(run_btn)
+        lay.addLayout(row)
+        return card
+
+    def render_section(sec: dict, q: str = ""):
+        lang = state["lang"]
+        # Intro banner
+        intro = QFrame()
+        intro.setObjectName("introCard")
+        il = QVBoxLayout(intro)
+        il.setContentsMargins(18, 14, 18, 14)
+        il.setSpacing(6)
+        it_title = QLabel(f"{sec.get('icon', '✦')}  {sec.get(f'title_{lang}', '')}")
+        it_title.setStyleSheet("font-size: 18px; font-weight: 800; color: #ecc77e;")
+        it_body = QLabel(sec.get(f"intro_{lang}", ""))
+        it_body.setWordWrap(True)
+        it_body.setStyleSheet("color: #f3efe6; font-size: 13.5px; line-height: 1.6;")
+        il.addWidget(it_title)
+        il.addWidget(it_body)
+        c_lay.addWidget(intro)
+
+        # Info cards
+        ql = q.lower()
+        for card_obj in sec.get("cards", []):
+            ct = card_obj.get(f"title_{lang}", "")
+            cb = card_obj.get(f"body_{lang}", "")
+            if ql and ql not in ct.lower() and ql not in cb.lower() and ql not in card_obj.get("title_en", "").lower():
+                continue
+            cf = QFrame()
+            cf.setObjectName("infoCard")
+            fl = QVBoxLayout(cf)
+            fl.setContentsMargins(16, 12, 16, 12)
+            fl.setSpacing(5)
+            lt = QLabel(ct)
+            lt.setWordWrap(True)
+            lt.setStyleSheet("font-size: 14.5px; font-weight: 800; color: #9be8ff;")
+            lb = QLabel(cb)
+            lb.setWordWrap(True)
+            lb.setStyleSheet("color: #dbe7f5; font-size: 13px;")
+            fl.addWidget(lt)
+            fl.addWidget(lb)
+            c_lay.addWidget(cf)
+
+        # Commands block
+        cmds = [
+            cm for cm in sec.get("commands", [])
+            if not ql
+            or ql in cm["cmd"].lower()
+            or ql in cm.get("fa", "").lower()
+            or ql in cm.get("en", "").lower()
+        ]
+        if cmds:
+            hdr_lbl = QLabel("⌨️  دستورهای کاربردی" if lang == "fa" else "⌨️  Key Commands")
+            hdr_lbl.setStyleSheet("font-size: 14px; font-weight: 800; color: #ecc77e; padding-top: 6px;")
+            c_lay.addWidget(hdr_lbl)
+            for cm in cmds:
+                c_lay.addWidget(make_cmd_card(cm, lang))
+
+    def render_view():
+        lang = state["lang"]
+        q = search.text().strip()
+        clear_content()
+        if q:
+            ql = q.lower()
+            found = 0
+            for sec in sections:
+                hay = json.dumps(sec, ensure_ascii=False).lower()
+                if ql in hay:
+                    render_section(sec, q)
+                    found += 1
+            if found == 0:
+                empty = QLabel("موردی یافت نشد. عبارت دیگری را جستجو کنید." if lang == "fa" else "No matching topics or commands found.")
+                empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                empty.setStyleSheet("color: #9bb1cc; padding: 40px; font-size: 14px;")
+                c_lay.addWidget(empty)
+        elif sections:
+            render_section(sections[state["sec_idx"]], "")
+        c_lay.addStretch()
+        scroll.verticalScrollBar().setValue(0)
+
+    def select_section(idx: int):
+        state["sec_idx"] = idx
+        search.clear()
+        for i, b in enumerate(nav_buttons):
+            b.setChecked(i == idx)
+        render_view()
+
+    def apply_lang():
+        lang = state["lang"]
+        rtl = lang == "fa"
+        app.setLayoutDirection(Qt.LayoutDirection.RightToLeft if rtl else Qt.LayoutDirection.LeftToRight)
+        win.setWindowTitle(data.get(f"title_{lang}", "Huvax OS Guide"))
+        title_lbl.setText("❖  " + data.get(f"title_{lang}", ""))
+        sub_lbl.setText(data.get(f"subtitle_{lang}", ""))
+        search.setPlaceholderText(
+            "جستجو در کل راهنما و دستورها (مثلاً: ollama, kali, rollback, شاهنامه, dns)..."
+            if rtl
+            else "Search all topics & commands (e.g. ollama, kali, rollback, shahnameh, dns)..."
+        )
+        lang_btn.setText("English" if rtl else "فارسی")
+        align_css = "right" if rtl else "left"
+        for i, (b, sec) in enumerate(zip(nav_buttons, sections)):
+            b.setText(f"{sec.get('icon', '•')}  {sec.get(f'title_{lang}', '')}")
+            b.setStyleSheet(f"text-align: {align_css};")
+            b.setChecked(i == state["sec_idx"])
+        render_view()
+
+    lang_btn.clicked.connect(lambda: (state.update({"lang": "en" if state["lang"] == "fa" else "fa"}), apply_lang()))
+    search.textChanged.connect(lambda _: render_view())
+
+    apply_lang()
+    win.setCentralWidget(root)
+    win.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

@@ -16,7 +16,7 @@ use ratatui::widgets::{
 };
 use ratatui::{DefaultTerminal, Frame};
 
-use data::{Couplet, LaunchItem, ToolStatus};
+use data::{Couplet, GuideSection, LaunchItem, ToolStatus};
 use sysinfo::{CpuSample, HealthReport, SystemSnapshot};
 
 // HuvaxDark TrueColor Palette
@@ -36,6 +36,7 @@ const TAB_TITLES: &[&str] = &[
     " [3] Tools ",
     " [4] Beyt ",
     " [5] Doctor ",
+    " [6] Guide ",
 ];
 
 struct App {
@@ -57,6 +58,8 @@ struct App {
     search_query: String,
     use_full_corpus: bool,
     health: HealthReport,
+    guide: Vec<GuideSection>,
+    guide_state: ListState,
     status_msg: String,
     rng_seed: u64,
 }
@@ -89,6 +92,11 @@ impl App {
 
         let corpus_count = data::count_corpus_lines();
         let health = sysinfo::collect_health();
+        let guide = data::load_guide_sections();
+        let mut guide_state = ListState::default();
+        if !guide.is_empty() {
+            guide_state.select(Some(0));
+        }
 
         Self {
             should_quit: false,
@@ -109,7 +117,9 @@ impl App {
             search_query: String::new(),
             use_full_corpus: false,
             health,
-            status_msg: "Ready — Press Tab/1-5 to navigate, Enter to launch, q to quit".to_string(),
+            guide,
+            guide_state,
+            status_msg: "Ready — Press Tab/1-6 to navigate, g for GUI Guide, Enter to launch, q to quit".to_string(),
             rng_seed: seed,
         }
     }
@@ -290,6 +300,18 @@ fn run_loop(terminal: &mut DefaultTerminal, app: &mut App) -> io::Result<()> {
                     KeyCode::Char('3') => app.active_tab = 2,
                     KeyCode::Char('4') => app.active_tab = 3,
                     KeyCode::Char('5') => app.active_tab = 4,
+                    KeyCode::Char('6') => app.active_tab = 5,
+                    KeyCode::Char('g') => {
+                        match Command::new("huvax-guide")
+                            .stdin(Stdio::null())
+                            .stdout(Stdio::null())
+                            .stderr(Stdio::null())
+                            .spawn()
+                        {
+                            Ok(_) => app.status_msg = "Launched Huvax Guide (desktop app)".to_string(),
+                            Err(e) => app.status_msg = format!("Failed to launch huvax-guide: {e}"),
+                        }
+                    }
                     KeyCode::Tab | KeyCode::Right | KeyCode::Char('l') => {
                         app.active_tab = (app.active_tab + 1) % TAB_TITLES.len();
                     }
@@ -315,12 +337,14 @@ fn run_loop(terminal: &mut DefaultTerminal, app: &mut App) -> io::Result<()> {
                         1 => App::step_list(&mut app.launch_state, app.launcher.len(), 1),
                         2 => App::step_list(&mut app.tools_state, app.tools.len(), 1),
                         3 => App::step_list(&mut app.beyt_list_state, app.beyt_results.len(), 1),
+                        5 => App::step_list(&mut app.guide_state, app.guide.len(), 1),
                         _ => {}
                     },
                     KeyCode::Up | KeyCode::Char('k') => match app.active_tab {
                         1 => App::step_list(&mut app.launch_state, app.launcher.len(), -1),
                         2 => App::step_list(&mut app.tools_state, app.tools.len(), -1),
                         3 => App::step_list(&mut app.beyt_list_state, app.beyt_results.len(), -1),
+                        5 => App::step_list(&mut app.guide_state, app.guide.len(), -1),
                         _ => {}
                     },
                     KeyCode::Enter => match app.active_tab {
@@ -333,6 +357,14 @@ fn run_loop(terminal: &mut DefaultTerminal, app: &mut App) -> io::Result<()> {
                             run_interactive_command(terminal, "huvax-doctor", &["--agent"]);
                             app.health = sysinfo::collect_health();
                             app.status_msg = "Finished HUVI-BOT AI diagnostics".to_string();
+                        }
+                        5 => {
+                            let _ = Command::new("huvax-guide")
+                                .stdin(Stdio::null())
+                                .stdout(Stdio::null())
+                                .stderr(Stdio::null())
+                                .spawn();
+                            app.status_msg = "Opened Huvax Guide (desktop app)".to_string();
                         }
                         _ => {}
                     },
@@ -427,7 +459,8 @@ fn ui(frame: &mut Frame, app: &mut App) {
         1 => render_launch(frame, root[1], app),
         2 => render_tools(frame, root[1], app),
         3 => render_beyt(frame, root[1], app),
-        _ => render_doctor(frame, root[1], app),
+        4 => render_doctor(frame, root[1], app),
+        _ => render_guide(frame, root[1], app),
     }
 
     // Bottom Status + Hotkey Bar
@@ -444,18 +477,18 @@ fn ui(frame: &mut Frame, app: &mut App) {
     frame.render_widget(status, footer[0]);
 
     let keys = Line::from(vec![
-        Span::styled(" [1-5/Tab] ", Style::default().fg(GOLD).add_modifier(Modifier::BOLD)),
+        Span::styled(" [1-6/Tab] ", Style::default().fg(GOLD).add_modifier(Modifier::BOLD)),
         Span::styled("Pages  ", Style::default().fg(MUTED)),
         Span::styled("[j/k] ", Style::default().fg(CYAN).add_modifier(Modifier::BOLD)),
         Span::styled("Move  ", Style::default().fg(MUTED)),
         Span::styled("[Enter] ", Style::default().fg(MINT).add_modifier(Modifier::BOLD)),
         Span::styled("Run  ", Style::default().fg(MUTED)),
+        Span::styled("[g] ", Style::default().fg(GOLD).add_modifier(Modifier::BOLD)),
+        Span::styled("GUI Guide  ", Style::default().fg(MUTED)),
         Span::styled("[b] ", Style::default().fg(GOLD).add_modifier(Modifier::BOLD)),
-        Span::styled("New Beyt  ", Style::default().fg(MUTED)),
+        Span::styled("Beyt  ", Style::default().fg(MUTED)),
         Span::styled("[/] ", Style::default().fg(CYAN).add_modifier(Modifier::BOLD)),
         Span::styled("Search  ", Style::default().fg(MUTED)),
-        Span::styled("[r] ", Style::default().fg(MINT).add_modifier(Modifier::BOLD)),
-        Span::styled("Refresh  ", Style::default().fg(MUTED)),
         Span::styled("[q] ", Style::default().fg(ROSE).add_modifier(Modifier::BOLD)),
         Span::styled("Quit", Style::default().fg(MUTED)),
     ]);
@@ -991,6 +1024,100 @@ fn render_doctor(frame: &mut Frame, area: Rect, app: &App) {
         Paragraph::new(err_lines)
             .wrap(Wrap { trim: true })
             .block(card_block("Recent Boot Errors (journalctl)", ROSE)),
+        cols[1],
+    );
+}
+
+fn render_guide(frame: &mut Frame, area: Rect, app: &mut App) {
+    let cols = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([Constraint::Percentage(34), Constraint::Percentage(66)])
+        .split(area);
+
+    let items: Vec<ListItem> = app
+        .guide
+        .iter()
+        .map(|s| {
+            ListItem::new(Line::from(vec![
+                Span::styled(
+                    format!(" [{:<5}] ", s.badge),
+                    Style::default().fg(GOLD).add_modifier(Modifier::BOLD),
+                ),
+                Span::styled(s.title_en.as_str(), Style::default().fg(IVORY)),
+            ]))
+        })
+        .collect();
+
+    let list = List::new(items)
+        .block(card_block("Handbook Chapters (j/k)", GOLD))
+        .highlight_style(
+            Style::default()
+                .bg(Color::Rgb(28, 38, 66))
+                .fg(GOLD)
+                .add_modifier(Modifier::BOLD),
+        )
+        .highlight_symbol("▸ ");
+    frame.render_stateful_widget(list, cols[0], &mut app.guide_state);
+
+    let mut lines: Vec<Line> = Vec::new();
+    if let Some(sec) = app.guide_state.selected().and_then(|i| app.guide.get(i)) {
+        lines.push(Line::from(vec![
+            Span::styled(
+                sec.title_en.as_str(),
+                Style::default().fg(GOLD).add_modifier(Modifier::BOLD),
+            ),
+            Span::styled("  ·  ", Style::default().fg(MUTED)),
+            Span::styled(sec.title_fa.as_str(), Style::default().fg(CYAN)),
+        ]));
+        lines.push(Line::from(""));
+        lines.push(Line::from(Span::styled(
+            sec.intro.as_str(),
+            Style::default().fg(IVORY),
+        )));
+        lines.push(Line::from(""));
+
+        for (ct, cb) in &sec.cards {
+            lines.push(Line::from(Span::styled(
+                format!("▸ {ct}"),
+                Style::default().fg(CYAN).add_modifier(Modifier::BOLD),
+            )));
+            lines.push(Line::from(Span::styled(
+                format!("  {cb}"),
+                Style::default().fg(MUTED),
+            )));
+            lines.push(Line::from(""));
+        }
+
+        if !sec.commands.is_empty() {
+            lines.push(Line::from(Span::styled(
+                "Commands:",
+                Style::default().fg(GOLD).add_modifier(Modifier::BOLD),
+            )));
+            for (cmd, desc) in &sec.commands {
+                lines.push(Line::from(vec![
+                    Span::styled("  $ ", Style::default().fg(GOLD)),
+                    Span::styled(
+                        cmd.as_str(),
+                        Style::default().fg(MINT).add_modifier(Modifier::BOLD),
+                    ),
+                    Span::styled(format!("  — {desc}"), Style::default().fg(IVORY)),
+                ]));
+            }
+        }
+
+        lines.push(Line::from(""));
+        lines.push(Line::from(Span::styled(
+            "Press [Enter] or [g] to open the full graphical Huvax Guide app",
+            Style::default().fg(GOLD),
+        )));
+    } else {
+        lines.push(Line::from("No handbook sections loaded."));
+    }
+
+    frame.render_widget(
+        Paragraph::new(lines)
+            .wrap(Wrap { trim: true })
+            .block(card_block("Chapter Details", CYAN)),
         cols[1],
     );
 }
