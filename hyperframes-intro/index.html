@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <title>Huvax OS — HyperFrames Ferdowsi Intro</title>
+  <style>
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('../docs/vendor/arcade-pro/fonts/Vazirmatn.woff2') format('woff2');
+      font-weight: 100 900;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1920px; height: 1080px; overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(191, 163, 94, 0.16), transparent 46%),
+        radial-gradient(circle at 50% 60%, rgba(111, 214, 232, 0.12), transparent 58%),
+        linear-gradient(180deg, #040712 0%, #091124 55%, #03060f 100%);
+      color: #f7f2e7;
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .comp { position: relative; width: 1920px; height: 1080px; display: flex; align-items: center; justify-content: center; }
+    .scene {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+      text-align: center; opacity: 0;
+      animation: sceneFade 4.2s ease both;
+    }
+    .scene.s1 { animation-delay: 0.4s; }
+    .scene.s2 { animation-delay: 4.6s; }
+    .scene.s3 { animation-delay: 8.8s; animation-duration: 4.3s; }
+    .scene.s4 { animation-delay: 13.1s; animation-duration: 2.0s; }
+    .line { font-size: 68px; font-weight: 800; line-height: 1.5; text-shadow: 0 0 36px rgba(236, 199, 126, 0.25); }
+    .gold {
+      background: linear-gradient(180deg, #fff6dc 0%, #ecc77e 65%, #bfa35e 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .rule { width: 460px; height: 3px; background: linear-gradient(90deg, transparent, #6fd6e8, #ecc77e, transparent); }
+    .en { font-family: ui-monospace, monospace; font-size: 24px; color: rgba(174, 234, 245, 0.8); direction: ltr; }
+    .cite { font-size: 28px; color: #ecc77e; }
+    .logo { width: 160px; height: 160px; filter: drop-shadow(0 0 36px rgba(111, 214, 232, 0.5)); }
+    .brand { font-family: ui-monospace, monospace; font-size: 64px; font-weight: 800; letter-spacing: 0.14em; direction: ltr; }
+    .brand span { color: #6fd6e8; }
+    @keyframes sceneFade {
+      0% { opacity: 0; transform: translateY(24px); filter: blur(6px); }
+      18% { opacity: 1; transform: translateY(0); filter: blur(0); }
+      82% { opacity: 1; transform: translateY(0); filter: blur(0); }
+      100% { opacity: 0; transform: translateY(-18px); filter: blur(5px); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Render to MP4 with: npx hyperframes render --output huvax-intro.mp4 -->
+  <div class="comp" data-composition-id="huvax-ferdowsi-intro" data-width="1920" data-height="1080" data-fps="60" data-duration="15.0">
+    <div class="scene s1" data-start="0.4" data-duration="4.2">
+      <div class="line gold">توانا بود هر که دانا بود</div>
+      <div class="rule"></div>
+      <div class="line">ز دانش دل پیر برنا بود</div>
+      <div class="en">Capable is he who possesses wisdom — through knowledge, the old heart grows young</div>
+    </div>
+    <div class="scene s2" data-start="4.6" data-duration="4.2">
+      <div class="line">بناهای آباد گردد خراب</div>
+      <div class="rule"></div>
+      <div class="line">ز باران و از تابش آفتاب</div>
+      <div class="en">Built towers fall to ruin — worn by rain and the glare of the sun</div>
+    </div>
+    <div class="scene s3" data-start="8.8" data-duration="4.3">
+      <div class="line gold">پی افکندم از نظم کاخی بلند</div>
+      <div class="rule"></div>
+      <div class="line gold">که از باد و باران نیابد گزند</div>
+      <div class="en">I raised a lofty fortress of order — untouched by wind or storm</div>
+      <div class="cite">— حکیم ابوالقاسم فردوسی · شاهنامه</div>
+    </div>
+    <div class="scene s4" data-start="13.1" data-duration="2.0">
+      <img class="logo" src="../docs/assets/logo.png" alt="Huvax OS" />
+      <div class="brand">HUVAX <span>OS</span></div>
+      <div class="cite">فرمانرواییِ نیک · Immutable &amp; Agent-Ready</div>
+    </div>
+  </div>
+</body>
+</html>
