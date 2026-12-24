@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Huvax Hub
+Name[fa]=هاب ترمینال هووخشتره
+Comment=Agentic Rust TUI command center for Huvax OS (telemetry, tools, launcher & Shahnameh)
+Exec=/usr/bin/huvax-hub
+Icon=utilities-terminal
+Terminal=true
+Categories=System;TerminalEmulator;Development;X-Huvax-AI;X-Huvax-Dev;

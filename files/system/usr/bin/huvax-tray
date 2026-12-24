@@ -64,6 +64,16 @@ def main():
     menu.addAction(header)
     menu.addSeparator()
 
+    def open_hub():
+        if shutil.which("konsole"):
+            subprocess.Popen(["konsole", "-e", "/usr/bin/huvax-hub"])
+        else:
+            subprocess.Popen(["/usr/bin/huvax-hub"])
+
+    a_hub = QAction("❖ Huvax Hub (Rust TUI)", menu)
+    a_hub.triggered.connect(open_hub)
+    menu.addAction(a_hub)
+
     a_store = QAction("Huvax Store", menu)
     a_store.triggered.connect(lambda: subprocess.Popen(["/usr/bin/huvax-store"]))
     menu.addAction(a_store)
