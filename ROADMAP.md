@@ -45,6 +45,12 @@ Planned features and polish items to implement after validating the first booted
   - Added `HuvaxDark.colors` (deep navy `#0b1020`, cyan `#6fd6e8`, antique gold `#ecc77e`) as the native KDE color scheme so the Tray menu, Kickoff, and desktop apps match seamlessly.
   - Upgraded `Huvax Store` and `Huvax Arcade` into shiny dark-navy/gold/cyan Qt6 launchers with per-game download, search, favorites, and `huvax-arcade-index`.
 
+## v1.3 — Cultural Heritage, Shahnameh & Slim Edition
+
+- [ ] **Shahnameh Integration (شاهنامهٔ فردوسی)**
+  - Add curated Ferdowsi couplets and an offline **Shahnameh** experience inside **Huvax OS** (exact format TBD: e.g., daily couplet on terminal/login greeting, searchable offline reader app in PyQt6 matching `HuvaxDark`, and/or `ujust beyt` helper).
+  - Keep it clean, lightweight, and paired with native `Vazirmatn` Persian typography.
+
 - [ ] **Slim Edition (`recipes/recipe-slim.yml`)**
   - Optional ~4.5–5.5 GB ISO for fast downloads and quick VM installs (<10 min).
   - Move heavy packages (`texlive-scheme-medium`, `R`, `octave`, selected compilers) into on-demand `ujust` / Distrobox setup commands (`ujust setup-research`, `ujust setup-dev`).
