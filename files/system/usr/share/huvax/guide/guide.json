@@ -99,10 +99,10 @@
       "intro_en": "Huvax OS ships with native agentic coding CLIs, built-in OS skills, and isolated local LLM support via Ollama in Podman.",
       "cards": [
         {
-          "title_fa": "مهارت‌های آمادهٔ سیستم (Built-in Skills — ۹ مهارت)",
-          "title_en": "Built-in System Skills (9 Audited Skills)",
-          "body_fa": "نه مهارت متنی و بازبینی‌شده در /usr/share/huvax/skills/ قرار دارند و برای OpenCode و ایجنت‌های سازگار خودکار لینک شده‌اند: huvax-os، huvax-diagnose، huvax-lab، huvax-theme، huvax-security، huvax-rust، huvax-ethical-methodology، huvax-pentestgpt و huvax-shannon.",
-          "body_en": "Nine audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, and huvax-shannon."
+          "title_fa": "مهارت‌های آمادهٔ سیستم (Built-in Skills — ۱۰ مهارت)",
+          "title_en": "Built-in System Skills (10 Audited Skills)",
+          "body_fa": "ده مهارت متنی و بازبینی‌شده در /usr/share/huvax/skills/ قرار دارند و برای OpenCode و ایجنت‌های سازگار خودکار لینک شده‌اند: huvax-os، huvax-diagnose، huvax-lab، huvax-theme، huvax-security، huvax-rust، huvax-ethical-methodology، huvax-pentestgpt، huvax-shannon و huvax-sysadmin.",
+          "body_en": "Ten audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, huvax-shannon, and huvax-sysadmin."
         },
         {
           "title_fa": "عیب‌یابی هوشمند با HUVI-BOT",

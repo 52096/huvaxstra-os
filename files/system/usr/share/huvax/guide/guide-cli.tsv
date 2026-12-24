@@ -11,7 +11,7 @@ X	quickstart	hub	Open the Rust TUI command center (huvax-hub)
 X	quickstart	huvax-store	Launch Huvax Store (one-click app installer)
 X	quickstart	os-status	Inspect deployed atomic OS image
 S	agentic	Agentic Layer & AI	لایهٔ ایجنتیک و هوش مصنوعی	AI	Huvax OS ships with native agentic coding CLIs, built-in OS skills, and isolated local LLM support via Ollama in Podman.
-C	agentic	Built-in System Skills (9 Audited Skills)	Nine audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, and huvax-shannon.
+C	agentic	Built-in System Skills (10 Audited Skills)	Ten audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, huvax-shannon, and huvax-sysadmin.
 C	agentic	AI-Assisted Diagnostics	Run ujust diagnose-ai to gather boot errors, failed services, and network state and hand them straight to OpenCode for root-cause analysis.
 C	agentic	Local Offline AI (Ollama)	Ollama runs in an isolated Podman container bound to 127.0.0.1:11434, keeping the host OS clean and immutable.
 X	agentic	opencode	Start OpenCode CLI agent
