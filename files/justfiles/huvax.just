@@ -64,6 +64,56 @@ diagnose-ai:
 agents:
     /usr/bin/huvax-agent list
 
+# Prepare isolated PentestGPT workspace in ~/huvax-labs/PentestGPT (authorized labs/CTFs only)
+[group('Huvax Security Labs')]
+setup-pentestgpt:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    LAB_DIR="${HOME}/huvax-labs/PentestGPT"
+    mkdir -p "${HOME}/huvax-labs"
+    if [ -d "$LAB_DIR/.git" ]; then
+        echo "PentestGPT already cloned at: ${LAB_DIR}"
+    else
+        git clone --recurse-submodules https://github.com/GreyDGL/PentestGPT.git "$LAB_DIR"
+    fi
+    echo ""
+    echo "=== PentestGPT Ready (Authorized & Isolated Labs Only) ==="
+    echo "Path: ${LAB_DIR}"
+    echo "Next steps (container mode recommended):"
+    echo "  cd ${LAB_DIR}"
+    echo "  make docker-build && make docker-login"
+    echo "  make docker-run TARGET=http://127.0.0.1:8000 BACKEND=claude MODE=ctf"
+    echo ""
+    echo "Safety: Never mount ~/.ssh or private keys; run only against authorized lab/CTF targets."
+    echo "Skill reference: /usr/share/huvax/skills/huvax-pentestgpt/SKILL.md"
+
+# Prepare isolated Shannon white-box web audit workspace (staging/local apps only)
+[group('Huvax Security Labs')]
+setup-shannon:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p "${HOME}/huvax-labs/shannon"
+    echo "=== Shannon White-Box Audit Setup Check ==="
+    if command -v node &>/dev/null; then
+        echo "  [OK]   node ($(node -v)) — Shannon requires Node.js 22+"
+    else
+        echo "  [MISS] node"
+    fi
+    if command -v docker &>/dev/null; then
+        echo "  [OK]   docker ($(command -v docker))"
+    elif command -v podman &>/dev/null; then
+        echo "  [INFO] podman detected ($(command -v podman)) — enable socket if Docker API is required"
+    else
+        echo "  [MISS] docker / podman"
+    fi
+    echo ""
+    echo "Next steps (authorized STAGING or local apps only):"
+    echo "  1) Configure provider:  npx @keygraph/shannon@latest setup"
+    echo "  2) Run white-box audit: npx @keygraph/shannon@latest start -u http://127.0.0.1:8080 -r ~/huvax-labs/my-staging-app"
+    echo ""
+    echo "Safety: Never target production or unapproved external hosts. Always back up staging DB first."
+    echo "Skill reference: /usr/share/huvax/skills/huvax-shannon/SKILL.md"
+
 # Start an isolated local Ollama container on 127.0.0.1:11434 via Podman
 [group('Huvax Agentic')]
 setup-local-ai:

@@ -99,10 +99,10 @@
       "intro_en": "Huvax OS ships with native agentic coding CLIs, built-in OS skills, and isolated local LLM support via Ollama in Podman.",
       "cards": [
         {
-          "title_fa": "مهارت‌های آمادهٔ سیستم (Built-in Skills)",
-          "title_en": "Built-in System Skills",
-          "body_fa": "شش مهارت بازبینی‌شده در /usr/share/huvax/skills/ قرار دارند و برای OpenCode و ایجنت‌های سازگار به‌طور خودکار لینک شده‌اند: huvax-os، huvax-diagnose، huvax-lab، huvax-theme، huvax-security و huvax-rust.",
-          "body_en": "Six audited system skills live in /usr/share/huvax/skills/ and are auto-linked into user config: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, and huvax-rust."
+          "title_fa": "مهارت‌های آمادهٔ سیستم (Built-in Skills — ۹ مهارت)",
+          "title_en": "Built-in System Skills (9 Audited Skills)",
+          "body_fa": "نه مهارت متنی و بازبینی‌شده در /usr/share/huvax/skills/ قرار دارند و برای OpenCode و ایجنت‌های سازگار خودکار لینک شده‌اند: huvax-os، huvax-diagnose، huvax-lab، huvax-theme، huvax-security، huvax-rust، huvax-ethical-methodology، huvax-pentestgpt و huvax-shannon.",
+          "body_en": "Nine audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, and huvax-shannon."
         },
         {
           "title_fa": "عیب‌یابی هوشمند با HUVI-BOT",
@@ -209,6 +209,18 @@
           "body_en": "wireshark, tcpdump, nmap, iperf3, mtr, socat, wireguard-tools, openvpn, radare2, binwalk, sqlmap, john, hashcat, hydra, aircrack-ng, steghide, lynis, openssl, gnupg2, age."
         },
         {
+          "title_fa": "آزمایشگاه‌های ایجنتیک امنیت (PentestGPT و Shannon)",
+          "title_en": "Isolated Agentic Security Labs (PentestGPT & Shannon)",
+          "body_fa": "دو فریمورک آزمایشگاه امنیت به‌صورت اختیاری و خارج از هستهٔ OS با دستورهای ujust آماده شده‌اند: PentestGPT (تست ساختاریافته و CTF) و Shannon (بررسی جعبهٔ سفید وب‌اپ و API روی محیط staging). هر دو دارای گیت تأیید اجباری (مجوز کتبی، هدف دقیق و ایزوله‌سازی در کانتینر) هستند.",
+          "body_en": "Two optional user-space security lab wrappers are provided via ujust: PentestGPT (structured lab/CTF testing) and Shannon (white-box staging web/API audits). Both enforce a mandatory authorization gate and container isolation."
+        },
+        {
+          "title_fa": "متدولوژی تست نفوذ اخلاقی و گیت تأیید اجباری",
+          "title_en": "Ethical Hacking Methodology & Confirmation Gate",
+          "body_fa": "مهارت huvax-ethical-methodology پنج مرحلهٔ استاندارد (شناسایی، اسکن و شمارش، تحلیل آسیب‌پذیری، راستی‌آزمایی کنترل‌شده، گزارش و رفع اشکال) را پوشش می‌دهد. هیچ دستوری بدون تأیید کتبی مالک سیستم، مشخص بودن دامنه و تأیید صریح کاربر اجرا نمی‌شود.",
+          "body_en": "The huvax-ethical-methodology skill documents the 5-phase lifecycle (Recon, Scanning, Analysis, Controlled Validation, Reporting & Remediation) with a mandatory written-authorization and confirmation gate."
+        },
+        {
           "title_fa": "پژوهش و مدیریت آزمایشگاه دانشگاه",
           "title_en": "Research & University Lab Reset",
           "body_fa": "XeLaTeX با xepersian و bidi، Octave، R، Graphviz و Pandoc برای مقاله و پایان‌نامهٔ فارسی. همچنین با setup-student-lab و reset-student می‌توانید سیستم را برای کلاس‌های دانشگاهی آماده کنید تا حساب دانشجو پس از ری‌استارت پاک شود.",
@@ -220,6 +232,16 @@
           "cmd": "ujust kali-lab",
           "fa": "ساخت یا ورود به آزمایشگاه ایزولهٔ Kali Linux (Distrobox)",
           "en": "Enter isolated Kali Linux Distrobox lab"
+        },
+        {
+          "cmd": "ujust setup-pentestgpt",
+          "fa": "آماده‌سازی فضای ایزولهٔ PentestGPT برای آزمایشگاه مجاز و CTF",
+          "en": "Prepare isolated PentestGPT workspace (authorized labs/CTFs only)"
+        },
+        {
+          "cmd": "ujust setup-shannon",
+          "fa": "بررسی و راهنمای راه‌اندازی Shannon برای ممیزی وب‌اپ staging",
+          "en": "Check prerequisites and setup Shannon for staging web audits"
         },
         {
           "cmd": "ujust setup-student-lab",

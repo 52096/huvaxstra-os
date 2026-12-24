@@ -11,7 +11,7 @@ X	quickstart	hub	Open the Rust TUI command center (huvax-hub)
 X	quickstart	huvax-store	Launch Huvax Store (one-click app installer)
 X	quickstart	os-status	Inspect deployed atomic OS image
 S	agentic	Agentic Layer & AI	لایهٔ ایجنتیک و هوش مصنوعی	AI	Huvax OS ships with native agentic coding CLIs, built-in OS skills, and isolated local LLM support via Ollama in Podman.
-C	agentic	Built-in System Skills	Six audited system skills live in /usr/share/huvax/skills/ and are auto-linked into user config: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, and huvax-rust.
+C	agentic	Built-in System Skills (9 Audited Skills)	Nine audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, and huvax-shannon.
 C	agentic	AI-Assisted Diagnostics	Run ujust diagnose-ai to gather boot errors, failed services, and network state and hand them straight to OpenCode for root-cause analysis.
 C	agentic	Local Offline AI (Ollama)	Ollama runs in an isolated Podman container bound to 127.0.0.1:11434, keeping the host OS clean and immutable.
 X	agentic	opencode	Start OpenCode CLI agent
@@ -28,8 +28,12 @@ X	hub	tmux	Start tmux terminal multiplexer
 S	tools	CS, Security & Lab Tools	ابزارهای دانشگاهی، امنیت و آزمایشگاه	40+	Compilers, modern runtimes, network/security analyzers, and scientific publishing tools are pre-installed and ready from minute one.
 C	tools	Development Runtimes	gcc, g++, clang, gdb, lldb, valgrind, cmake, ninja, python3, java, go, rustc, cargo, nodejs, npm, TypeScript (tsc/tsx), Bun, neovim, tmux, zsh, podman, distrobox, sqlite, postgresql.
 C	tools	Security, Network & Crypto	wireshark, tcpdump, nmap, iperf3, mtr, socat, wireguard-tools, openvpn, radare2, binwalk, sqlmap, john, hashcat, hydra, aircrack-ng, steghide, lynis, openssl, gnupg2, age.
+C	tools	Isolated Agentic Security Labs (PentestGPT & Shannon)	Two optional user-space security lab wrappers are provided via ujust: PentestGPT (structured lab/CTF testing) and Shannon (white-box staging web/API audits). Both enforce a mandatory authorization gate and container isolation.
+C	tools	Ethical Hacking Methodology & Confirmation Gate	The huvax-ethical-methodology skill documents the 5-phase lifecycle (Recon, Scanning, Analysis, Controlled Validation, Reporting & Remediation) with a mandatory written-authorization and confirmation gate.
 C	tools	Research & University Lab Reset	XeLaTeX (xepersian + bidi), Octave, R, Graphviz, and Pandoc for Persian academic theses. Use setup-student-lab / reset-student for auto-resetting university lab workstations.
 X	tools	ujust kali-lab	Enter isolated Kali Linux Distrobox lab
+X	tools	ujust setup-pentestgpt	Prepare isolated PentestGPT workspace (authorized labs/CTFs only)
+X	tools	ujust setup-shannon	Check prerequisites and setup Shannon for staging web audits
 X	tools	ujust setup-student-lab	Configure auto-resetting student lab user
 X	tools	ujust reset-student	Reset student home directory immediately
 S	apps	Store, Arcade & Shahnameh	فروشگاه، آرکید سگا و شاهنامه آفلاین	Apps	Signature Huvax desktop apps follow the HuvaxDark gold-and-cyan aesthetic and launch from Kickoff, HUVI-BOT tray, or terminal.
