@@ -1044,8 +1044,9 @@
         <a href="#terminal" data-fa="ترمینال" data-en="TERMINAL">ترمینال</a>
         <a href="#agentic" data-fa="ایجنتیک" data-en="AGENTIC">ایجنتیک</a>
         <a href="#inventory" data-fa="ابزارها" data-en="TOOLS">ابزارها</a>
+        <a href="#v14" data-fa="ویژگی‌های ۱.۴" data-en="V1.4 NEW">ویژگی‌های ۱.۴</a>
         <a href="arcade-pro.html" style="color:var(--pink)" data-fa="🎮 بازی‌سنتر" data-en="🎮 ARCADE">🎮 بازی‌سنتر</a>
-        <a href="#download" data-fa="دانلود" data-en="GET ISO">دانلود</a>
+        <a href="#download" style="color:var(--gold-bright)" data-fa="⏳ به‌زودی" data-en="⏳ SOON">⏳ به‌زودی</a>
       </nav>
       <div class="toggles">
         <button class="btn btn-sm" id="replayIntroBtn" type="button" title="Replay Ferdowsi Intro">🎬</button>
@@ -1076,11 +1077,11 @@
 
         <div class="hero-actions">
           <a href="#download" class="btn">
-            <span class="blink">▶</span>
-            <span data-fa="شروع بازی / دانلود ISO" data-en="PRESS START / GET ISO">شروع بازی / دانلود ISO</span>
+            <span class="blink">⏳</span>
+            <span data-fa="دانلود نسخهٔ کامل — به‌زودی" data-en="FULL RELEASE — COMING SOON">دانلود نسخهٔ کامل — به‌زودی</span>
           </a>
-          <a href="https://github.com/52096/huvaxstra-os" target="_blank" rel="noopener" class="btn btn-ghost">
-            <span data-fa="مشاهده در GitHub" data-en="VIEW ON GITHUB">مشاهده در GitHub</span>
+          <a href="arcade-pro.html" class="btn btn-pink">
+            <span data-fa="🎮 بازی‌سنتر آنلاین" data-en="🎮 PLAY ARCADE">🎮 بازی‌سنتر آنلاین</span>
           </a>
         </div>
 
@@ -1090,15 +1091,15 @@
             <div class="hud-bar"><div class="hud-fill hp"></div></div>
           </div>
           <div class="hud-stat">
-            <div class="hud-label"><span>MP</span><span>4 SKILLS</span></div>
+            <div class="hud-label"><span>HUB</span><span>6 TABS</span></div>
             <div class="hud-bar"><div class="hud-fill mp"></div></div>
           </div>
           <div class="hud-stat">
-            <div class="hud-label"><span>XP</span><span>80+ PKG</span></div>
+            <div class="hud-label"><span>SCENES</span><span>3 LIVE</span></div>
             <div class="hud-bar"><div class="hud-fill xp"></div></div>
           </div>
           <div class="hud-stat">
-            <div class="hud-label"><span>VIBE</span><span>100%</span></div>
+            <div class="hud-label"><span>POETRY</span><span>49.6K</span></div>
             <div class="hud-bar"><div class="hud-fill cute"></div></div>
           </div>
         </div>
@@ -1148,7 +1149,7 @@
           <rect x="5" y="15" width="2" height="1" fill="#bfa35e"/>
           <rect x="9" y="15" width="2" height="1" fill="#bfa35e"/>
         </svg>
-        <div class="mascot-name">HUVI-BOT v1.0</div>
+        <div class="mascot-name">HUVI-BOT v1.4</div>
         <div class="mascot-hint" data-fa="همراه ایجنتیک سیستم‌عامل هووخشتره" data-en="Your friendly OS companion sprite">همراه ایجنتیک سیستم‌عامل هووخشتره</div>
       </aside>
     </section>
@@ -1209,11 +1210,12 @@
           <span style="font-size:11px;color:var(--mint)" class="px2-font">ONLINE</span>
         </div>
         <div class="term-chips">
+          <button class="chip" type="button" data-cmd="hub">hub</button>
+          <button class="chip" type="button" data-cmd="ujust guide --cli">ujust guide --cli</button>
+          <button class="chip" type="button" data-cmd="huvax-beyt">huvax-beyt</button>
           <button class="chip" type="button" data-cmd="ujust verify-lab">ujust verify-lab</button>
-          <button class="chip" type="button" data-cmd="ujust agents">ujust agents</button>
           <button class="chip" type="button" data-cmd="ujust diagnose-ai">ujust diagnose-ai</button>
           <button class="chip" type="button" data-cmd="ujust kali-lab">ujust kali-lab</button>
-          <button class="chip" type="button" data-cmd="ujust setup-local-ai">ujust setup-local-ai</button>
           <button class="chip" type="button" data-cmd="help">help</button>
         </div>
         <div class="term-body" id="termOut"></div>
@@ -1273,22 +1275,55 @@
       </div>
     </section>
 
-    <!-- DOWNLOAD QUEST -->
+    <!-- V1.4 HIGHLIGHTS -->
+    <section id="v14">
+      <div class="sec-head">
+        <span class="sec-tag" style="background:var(--cyan);">STAGE 05 · v1.4</span>
+        <h2 class="sec-title" data-fa="تازه‌های نسخهٔ ۱.۴ هووخشتره" data-en="What's New in Huvax OS v1.4">تازه‌های نسخهٔ ۱.۴ هووخشتره</h2>
+      </div>
+      <div class="cards-4">
+        <div class="px-box buff-card">
+          <div class="buff-icon">🏛️</div>
+          <div class="buff-name">3 Live Scenes</div>
+          <p class="buff-desc" data-fa="رصدخانه هووخشتره، تخت جمشید و سی‌وسه‌پل با خورشید و ماه واقعی، شهاب‌سنگ، موج آب و بیت قابل جابه‌جایی." data-en="Observatory, Persepolis &amp; Si-o-Se-Pol with live sun/moon, shooting stars, ripples &amp; draggable quote.">رصدخانه هووخشتره، تخت جمشید و سی‌وسه‌پل با خورشید و ماه واقعی، شهاب‌سنگ، موج آب و بیت قابل جابه‌جایی.</p>
+        </div>
+        <div class="px-box buff-card">
+          <div class="buff-icon">🦀</div>
+          <div class="buff-name">huvax-hub (Rust)</div>
+          <p class="buff-desc" data-fa="داشبورد ترمینال سریع ۶ تبی (Home، Launch، Tools، Beyt، Doctor، Guide) با پایش زندهٔ CPU/RAM." data-en="Fast 6-tab Rust TUI command center with live CPU/RAM gauges, launcher, tool matrix &amp; Shahnameh.">داشبورد ترمینال سریع ۶ تبی (Home، Launch، Tools، Beyt، Doctor، Guide) با پایش زندهٔ CPU/RAM.</p>
+        </div>
+        <div class="px-box buff-card">
+          <div class="buff-icon">📖</div>
+          <div class="buff-name">Huvax Guide</div>
+          <p class="buff-desc" data-fa="راهنمای دسکتاپی و CLI دوزبانه با جستجوی زنده و دکمه‌های کپی و اجرای مستقیم دستورها." data-en="Bilingual desktop &amp; CLI handbook with live search, one-click Copy, and Run-in-Terminal buttons.">راهنمای دسکتاپی و CLI دوزبانه با جستجوی زنده و دکمه‌های کپی و اجرای مستقیم دستورها.</p>
+        </div>
+        <div class="px-box buff-card">
+          <div class="buff-icon">📜</div>
+          <div class="buff-name">Shahnameh Offline</div>
+          <p class="buff-desc" data-fa="بازطراحی ادبی ۴۹٬۶۰۸ بیت آفلاین فردوسی با دو تم شبانه/کاغذ کهن، فیلتر موضوعی و حالت تمرکز." data-en="Modern literary offline reader for 49,608 couplets with Midnight/Parchment themes &amp; Zen mode.">بازطراحی ادبی ۴۹٬۶۰۸ بیت آفلاین فردوسی با دو تم شبانه/کاغذ کهن، فیلتر موضوعی و حالت تمرکز.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMING SOON -->
     <section id="download">
       <div class="sec-head">
-        <span class="sec-tag">FINAL BOSS</span>
-        <h2 class="sec-title" data-fa="دانلود نسخهٔ کامل ISO" data-en="Download Full ISO">دانلود نسخهٔ کامل ISO</h2>
+        <span class="sec-tag" style="background:var(--gold-bright);">LAUNCHING SOON</span>
+        <h2 class="sec-title" data-fa="انتشار عمومی — به‌زودی" data-en="Public Release — Coming Soon">انتشار عمومی — به‌زودی</h2>
       </div>
-      <div class="px-box quest-box">
-        <p style="margin-bottom:16px;font-size:15px;color:#dff8ee;" data-fa="نسخهٔ کامل و قابل بوت Huvax OS را مستقیم از بخش GitHub Releases دریافت کن و روی VM یا فلش بوتش کن." data-en="Grab the complete bootable Huvax OS ISO directly from GitHub Releases and boot it on a VM or USB drive.">
-          نسخهٔ کامل و قابل بوت Huvax OS را مستقیم از بخش GitHub Releases دریافت کن و روی VM یا فلش بوتش کن.
+      <div class="px-box quest-box" style="border-color:var(--gold);">
+        <p style="margin-bottom:14px;font-size:16px;color:#fae7bd;font-weight:700;" data-fa="⏳ نسخهٔ کامل و آمادهٔ نصب Huvax OS در مرحلهٔ تست نهایی و آماده‌سازی برای انتشار عمومی است." data-en="⏳ The complete bootable Huvax OS release is currently undergoing final testing and polish.">
+          ⏳ نسخهٔ کامل و آمادهٔ نصب Huvax OS در مرحلهٔ تست نهایی و آماده‌سازی برای انتشار عمومی است.
         </p>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;">
-          <a class="btn btn-pink" href="https://github.com/52096/huvaxstra-os/releases" target="_blank" rel="noopener">
-            <span data-fa="⬇ دانلود Huvax OS" data-en="⬇ Download Huvax OS">⬇ دانلود Huvax OS</span>
-          </a>
-          <a class="btn btn-ghost" href="https://github.com/52096/huvaxstra-os/actions" target="_blank" rel="noopener">
-            <span data-fa="⚙ ساخت بیلد تازه" data-en="⚙ Workflow Actions">⚙ ساخت بیلد تازه</span>
+        <p style="margin-bottom:18px;font-size:14.5px;color:#cfe4fa;" data-fa="به‌زودی لینک دانلود مستقیم نسخهٔ ۱.۴ همین‌جا فعال می‌شود. فعلاً می‌توانی ترمینال تعاملی بالا را امتحان کنی یا سری به بازی‌سنتر نوستالژیک هووخشتره بزنی! ✨" data-en="Direct download links for v1.4 will appear right here soon. Meanwhile, explore the interactive terminal above or jump into Huvax Arcade! ✨">
+          به‌زودی لینک دانلود مستقیم نسخهٔ ۱.۴ همین‌جا فعال می‌شود. فعلاً می‌توانی ترمینال تعاملی بالا را امتحان کنی یا سری به بازی‌سنتر نوستالژیک هووخشتره بزنی! ✨
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+          <span class="btn btn-ghost" style="cursor:default;opacity:0.9;">
+            <span data-fa="⏳ دانلود ISO — به‌زودی" data-en="⏳ ISO Download — Coming Soon">⏳ دانلود ISO — به‌زودی</span>
+          </span>
+          <a class="btn btn-pink" href="arcade-pro.html">
+            <span data-fa="🎮 ورود به بازی‌سنتر" data-en="🎮 Launch Huvax Arcade">🎮 ورود به بازی‌سنتر</span>
           </a>
         </div>
       </div>
@@ -1491,6 +1526,9 @@
     const replies = {
       'help': [
         'Available demo commands:',
+        '  hub                    -> launch huvax-hub (6-tab Rust TUI)',
+        '  ujust guide --cli      -> print Huvax OS handbook in terminal',
+        '  huvax-beyt             -> print a random Ferdowsi couplet',
         '  ujust verify-lab       -> check installed CS & agentic tools',
         '  ujust agents           -> list pre-installed & lazy-loaded agents',
         '  ujust diagnose-ai      -> run doctor and hand report to opencode',
@@ -1498,11 +1536,34 @@
         '  ujust setup-local-ai   -> start local Ollama on 127.0.0.1:11434',
         '  clear                  -> clear terminal'
       ].join('\n'),
+      'hub': [
+        '❖ HUVAX HUB · هووخشتره (Rust TUI — ratatui + crossterm)',
+        '  Tabs: [1] Home  [2] Launch  [3] Tools  [4] Beyt  [5] Doctor  [6] Guide',
+        '  CPU: 4.2%  |  RAM: 1.8 / 8.0 GiB  |  Toolchain: 40/40 ready',
+        '  Live companion: HUVI-BOT ready  ✨'
+      ].join('\n'),
+      'ujust guide --cli': [
+        '❖ Huvax OS Complete Handbook (v1.4)',
+        '  [1] Welcome & Heritage (Huvaxštra)',
+        '  [2] Quick Start & Live Wallpapers (Observatory / Persepolis / Si-o-Se-Pol)',
+        '  [3] Agentic Layer (OpenCode, doctor, Ollama)',
+        '  [4] Huvax Hub Rust TUI & RTL Konsole profile',
+        '  [5] CS, Security, Kali Lab & Research tools',
+        '  [6] Store, Arcade Pro & Offline Shahnameh (49,608 couplets)',
+        '  [7] Atomic Updates, Rollback & Troubleshooting',
+        '  [8] Command Cheatsheet — run `huvax-guide` for desktop app!'
+      ].join('\n'),
+      'huvax-beyt': [
+        '  ❖  پی افکندم از نظم کاخی بلند',
+        '     که از باد و باران نیابد گزند',
+        '     — حکیم ابوالقاسم فردوسی · شاهنامه'
+      ].join('\n'),
       'ujust verify-lab': [
         '=== Huvax OS Tooling Check ===',
         '  [OK]   gcc, g++, clang, gdb, python3, go, rustc, cargo',
         '  [OK]   node, npm, tsc, tsx, bun, opencode',
-        '  [OK]   huvax-doctor, huvax-agent, podman, distrobox',
+        '  [OK]   huvax-hub, huvax-guide, huvax-doctor, huvax-agent',
+        '  [OK]   huvax-store, huvax-arcade, huvax-shahnameh, huvax-beyt',
         '  [OK]   wireshark, nmap, tcpdump, radare2, binwalk, sqlmap',
         '  [OK]   xelatex (XePersian), octave, R, pandoc',
         'Plymouth theme: huvax',
