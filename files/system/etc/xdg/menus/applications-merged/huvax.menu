@@ -11,6 +11,7 @@
       <Filename>huvax-tray.desktop</Filename>
       <Filename>huvax-store.desktop</Filename>
       <Filename>huvax-arcade.desktop</Filename>
+      <Filename>huvax-shahnameh.desktop</Filename>
     </Include>
   </Menu>
 

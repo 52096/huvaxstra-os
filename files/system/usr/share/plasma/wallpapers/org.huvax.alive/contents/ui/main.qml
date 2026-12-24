@@ -8,6 +8,7 @@ WallpaperItem {
     readonly property bool showBot: root.configuration.showBot
     readonly property bool showStars: root.configuration.showStars
     readonly property bool showRipples: root.configuration.showRipples
+    readonly property bool showBeyt: root.configuration.showBeyt
     readonly property bool ecoMode: root.configuration.ecoMode
     readonly property real latDeg: root.configuration.latitude
 
@@ -456,6 +457,70 @@ WallpaperItem {
                 popAnim.restart();
                 huviBot.pickNext();
             }
+        }
+    }
+
+    // Minimal daily Ferdowsi couplet floating softly in the upper sky
+    Item {
+        id: beytCard
+        visible: root.showBeyt
+        anchors.top: parent.top
+        anchors.topMargin: Math.max(40, root.height * 0.08)
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(root.width * 0.82, beytCol.implicitWidth + 40)
+        height: beytCol.implicitHeight + 24
+
+        readonly property var curated: [
+            ["توانا بود هر که دانا بود", "ز دانش دل پیر برنا بود"],
+            ["پی افکندم از نظم کاخی بلند", "که از باد و باران نیابد گزند"],
+            ["بناهای آباد گردد خراب", "ز باران و از تابش آفتاب"],
+            ["به نام خداوند جان و خرد", "کزین برتر اندیشه برنگذرد"],
+            ["جهان یادگار است و ما رفتنی", "به گیتی نماند به جز مردمی"],
+            ["بیا تا جهان را به بد نسپریم", "به کوشش همه دست نیکی بریم"],
+            ["نماند همی نیک و بد پایدار", "همان به که نیکی بود یادگار"],
+            ["خرد رهنمای و خرد دلگشای", "خرد دست گیرد به هر دو سرای"]
+        ]
+        property int dayIdx: Math.floor(Date.now() / 86400000) % curated.length
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 12
+            color: root.dayFactor > 0.5 ? Qt.rgba(6 / 255, 11 / 255, 22 / 255, 0.34) : Qt.rgba(6 / 255, 11 / 255, 22 / 255, 0.24)
+            border.color: Qt.rgba(236 / 255, 199 / 255, 126 / 255, 0.28)
+            border.width: 1
+        }
+
+        Column {
+            id: beytCol
+            anchors.centerIn: parent
+            spacing: 4
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: beytCard.curated[beytCard.dayIdx][0]
+                color: "#f8e8be"
+                font.family: "Vazirmatn"
+                font.pixelSize: 16
+                font.weight: Font.Bold
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: beytCard.curated[beytCard.dayIdx][1]
+                color: "#d9f0fa"
+                font.family: "Vazirmatn"
+                font.pixelSize: 15
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "— حکیم ابوالقاسم فردوسی · شاهنامه"
+                color: "#c8b37b"
+                font.family: "Vazirmatn"
+                font.pixelSize: 11
+                opacity: 0.85
+            }
+        }
+
+        TapHandler {
+            onTapped: beytCard.dayIdx = (beytCard.dayIdx + 1) % beytCard.curated.length
         }
     }
 }

@@ -9,6 +9,7 @@ Kirigami.FormLayout {
     property alias cfg_showBot: showBotCheck.checked
     property alias cfg_showStars: showStarsCheck.checked
     property alias cfg_showRipples: showRipplesCheck.checked
+    property alias cfg_showBeyt: showBeytCheck.checked
     property alias cfg_ecoMode: ecoModeCheck.checked
     property alias cfg_latitude: latSpin.value
 
@@ -43,6 +44,12 @@ Kirigami.FormLayout {
         id: showRipplesCheck
         Kirigami.FormData.label: "Lake Water:"
         text: "Interactive shimmer ripples under pointer"
+    }
+
+    QQC2.CheckBox {
+        id: showBeytCheck
+        Kirigami.FormData.label: "Shahnameh Quote:"
+        text: "Show subtle daily Ferdowsi couplet on the desktop"
     }
 
     QQC2.CheckBox {

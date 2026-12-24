@@ -72,6 +72,21 @@ def main():
     a_arcade.triggered.connect(lambda: subprocess.Popen(["/usr/bin/huvax-arcade"]))
     menu.addAction(a_arcade)
 
+    a_shahnameh = QAction("شاهنامهٔ فردوسی (Shahnameh)", menu)
+    a_shahnameh.triggered.connect(lambda: subprocess.Popen(["/usr/bin/huvax-shahnameh"]))
+    menu.addAction(a_shahnameh)
+
+    def show_beyt_toast():
+        try:
+            txt = subprocess.check_output(["/usr/bin/huvax-beyt", "--plain"], text=True, timeout=3).strip()
+        except Exception:
+            txt = "توانا بود هر که دانا بود\nز دانش دل پیر برنا بود"
+        tray.showMessage("حکیم فردوسی · شاهنامه", txt, icon, 7500)
+
+    a_beyt = QAction("✦ بیت امروز (Daily Couplet)", menu)
+    a_beyt.triggered.connect(show_beyt_toast)
+    menu.addAction(a_beyt)
+
     menu.addSeparator()
 
     a_diag = QAction("System Diagnostics (doctor)", menu)

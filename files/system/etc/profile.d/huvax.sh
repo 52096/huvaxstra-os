@@ -3,3 +3,9 @@ alias ll='ls -alF --color=auto'
 alias kali-lab='huvax-kali'
 alias os-status='rpm-ostree status'
 alias os-update='sudo rpm-ostree upgrade'
+alias beyt='huvax-beyt'
+
+# Daily Ferdowsi Shahnameh greeting for interactive shells
+if [ -t 1 ] && [ -x /usr/bin/huvax-beyt ] && [ -z "${HUVAX_NO_BEYT:-}" ]; then
+    /usr/bin/huvax-beyt --daily 2>/dev/null || true
+fi

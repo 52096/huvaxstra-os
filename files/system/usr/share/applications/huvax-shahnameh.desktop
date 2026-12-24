@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Huvax Shahnameh
+Name[fa]=شاهنامهٔ فردوسی
+Comment=Offline searchable Shahnameh reader and daily Ferdowsi couplets
+Exec=/usr/bin/huvax-shahnameh
+Icon=applications-education
+Terminal=false
+Categories=Education;Literature;X-Huvax-Research;X-Huvax-AI;

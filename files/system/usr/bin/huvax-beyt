@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""huvax-beyt — print a Ferdowsi Shahnameh couplet (Persian fortune for Huvax OS)."""
+
+import datetime
+import json
+import random
+import sys
+from pathlib import Path
+
+BASE = Path("/usr/share/huvax/shahnameh")
+FEATURED = BASE / "featured.json"
+CORPUS = BASE / "shahnameh.txt"
+
+FALLBACK = [
+    ("توانا بود هر که دانا بود", "ز دانش دل پیر برنا بود"),
+    ("پی افکندم از نظم کاخی بلند", "که از باد و باران نیابد گزند"),
+    ("بناهای آباد گردد خراب", "ز باران و از تابش آفتاب"),
+]
+
+
+def load_featured():
+    try:
+        data = json.loads(FEATURED.read_text(encoding="utf-8"))
+        return [tuple(c) for c in data.get("couplets", []) if len(c) == 2] or FALLBACK
+    except Exception:
+        return FALLBACK
+
+
+def load_random_full():
+    try:
+        lines = [ln for ln in CORPUS.read_text(encoding="utf-8").splitlines() if "\t" in ln]
+        if lines:
+            m1, m2 = random.choice(lines).split("\t", 1)
+            return (m1.strip(), m2.strip())
+    except Exception:
+        pass
+    return random.choice(load_featured())
+
+
+def main():
+    args = set(sys.argv[1:])
+    if "--daily" in args:
+        items = load_featured()
+        idx = datetime.date.today().toordinal() % len(items)
+        m1, m2 = items[idx]
+    elif "--all" in args or "--full" in args:
+        m1, m2 = load_random_full()
+    elif "--plain" in args:
+        m1, m2 = random.choice(load_featured())
+        print(f"{m1}\n{m2}")
+        return
+    else:
+        m1, m2 = random.choice(load_featured())
+
+    if "--plain" in args:
+        print(f"{m1}\n{m2}")
+        return
+
+    print(f"\033[38;5;221m  ❖  {m1}\033[0m")
+    print(f"\033[38;5;117m     {m2}\033[0m")
+    print("\033[2m     — حکیم ابوالقاسم فردوسی · شاهنامه\033[0m")
+
+
+if __name__ == "__main__":
+    main()

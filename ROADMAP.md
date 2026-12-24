@@ -47,9 +47,9 @@ Planned features and polish items to implement after validating the first booted
 
 ## v1.3 — Cultural Heritage, Shahnameh & Slim Edition
 
-- [ ] **Shahnameh Integration (شاهنامهٔ فردوسی)**
-  - Add curated Ferdowsi couplets and an offline **Shahnameh** experience inside **Huvax OS** (exact format TBD: e.g., daily couplet on terminal/login greeting, searchable offline reader app in PyQt6 matching `HuvaxDark`, and/or `ujust beyt` helper).
-  - Keep it clean, lightweight, and paired with native `Vazirmatn` Persian typography.
+- [x] **Shahnameh Integration (شاهنامهٔ فردوسی)**
+  - Added full offline **Shahnameh** corpus (`49,608` normalized couplets + `18` curated wisdom/resilience couplets).
+  - Built **`huvax-shahnameh`** (searchable RTL PyQt6 reader in `HuvaxDark` with favorites & copy), **`huvax-beyt`** / `ujust beyt` (daily terminal greeting), `HUVI-BOT` tray notification & launcher, and subtle daily couplet overlay on the **`org.huvax.alive`** live wallpaper.
 
 - [ ] **Slim Edition (`recipes/recipe-slim.yml`)**
   - Optional ~4.5–5.5 GB ISO for fast downloads and quick VM installs (<10 min).

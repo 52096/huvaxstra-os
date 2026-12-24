@@ -17,6 +17,9 @@
     <entry name="showRipples" type="Bool">
       <default>true</default>
     </entry>
+    <entry name="showBeyt" type="Bool">
+      <default>true</default>
+    </entry>
     <entry name="ecoMode" type="Bool">
       <default>false</default>
     </entry>

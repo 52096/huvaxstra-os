@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""Huvax Shahnameh — offline searchable Ferdowsi Shahnameh reader in HuvaxDark style."""
+
+import json
+import os
+import random
+import sys
+from pathlib import Path
+
+BASE = Path("/usr/share/huvax/shahnameh")
+FEATURED_PATH = BASE / "featured.json"
+CORPUS_PATH = BASE / "shahnameh.txt"
+DATA_DIR = Path.home() / ".local" / "share" / "huvax-shahnameh"
+FAVS_FILE = DATA_DIR / "favorites.json"
+ICON_PATH = "/usr/share/icons/hicolor/scalable/apps/huvax-tray.svg"
+LOGO_FALLBACK = "/usr/share/icons/hicolor/512x512/apps/huvax-logo.png"
+
+STYLE = """
+QMainWindow, QWidget#root {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+        stop:0 #080d1a, stop:0.55 #10162b, stop:1 #060913);
+    color: #f3efe6;
+    font-family: 'Vazirmatn', 'Noto Sans', sans-serif;
+    font-size: 14px;
+}
+QWidget {
+    color: #f3efe6;
+    font-family: 'Vazirmatn', 'Noto Sans', sans-serif;
+    background: transparent;
+}
+QFrame#heroBar {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #1d1a2e, stop:0.55 #121c34, stop:1 #1e1928);
+    border: 1px solid #494163;
+    border-bottom: 2px solid #ecc77e;
+    border-radius: 12px;
+}
+QFrame#spotlight {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+        stop:0 #161d34, stop:1 #191829);
+    border: 1px solid #bfa35e;
+    border-radius: 12px;
+}
+QLineEdit, QComboBox {
+    background-color: #090f20;
+    border: 1px solid #324c75;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #eef8ff;
+}
+QLineEdit:focus, QComboBox:focus {
+    border-color: #ecc77e;
+}
+QComboBox QAbstractItemView {
+    background-color: #0e182e;
+    color: #f3efe6;
+    border: 1px solid #4f4668;
+}
+QListWidget {
+    background-color: #090f20;
+    border: 1px solid #2b3f66;
+    border-radius: 10px;
+    padding: 8px;
+    outline: none;
+}
+QListWidget::item {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin: 3px 0;
+    border-bottom: 1px solid #162442;
+}
+QListWidget::item:selected {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #2a243d, stop:1 #152b48);
+    color: #fae2a5;
+    border: 1px solid #ecc77e;
+}
+QPushButton {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #3a301a, stop:1 #241d10);
+    border: 1px solid #ecc77e;
+    border-radius: 8px;
+    padding: 7px 14px;
+    color: #fae3ad;
+    font-weight: 700;
+}
+QPushButton:hover {
+    background: #ecc77e;
+    color: #1c1506;
+}
+QPushButton#cyanBtn {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #1a3556, stop:1 #102139);
+    border-color: #6fd6e8;
+    color: #d9f7ff;
+}
+QPushButton#cyanBtn:hover {
+    background: #6fd6e8;
+    color: #04101c;
+}
+QScrollBar:vertical {
+    background: #0a1020; width: 8px; border-radius: 4px;
+}
+QScrollBar::handle:vertical {
+    background: #464266; border-radius: 4px; min-height: 24px;
+}
+QScrollBar::handle:vertical:hover { background: #ecc77e; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
+"""
+
+
+def load_featured():
+    try:
+        data = json.loads(FEATURED_PATH.read_text(encoding="utf-8"))
+        return [(c[0], c[1]) for c in data.get("couplets", []) if len(c) == 2]
+    except Exception:
+        return [("توانا بود هر که دانا بود", "ز دانش دل پیر برنا بود")]
+
+
+def load_corpus():
+    if not CORPUS_PATH.exists():
+        return load_featured()
+    out = []
+    for ln in CORPUS_PATH.read_text(encoding="utf-8").splitlines():
+        if "\t" in ln:
+            m1, m2 = ln.split("\t", 1)
+            out.append((m1.strip(), m2.strip()))
+    return out or load_featured()
+
+
+def load_favs():
+    try:
+        return set(json.loads(FAVS_FILE.read_text(encoding="utf-8")))
+    except Exception:
+        return set()
+
+
+def save_favs(favs):
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    FAVS_FILE.write_text(json.dumps(sorted(favs), ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def key_of(pair):
+    return f"{pair[0]}\t{pair[1]}"
+
+
+def main():
+    try:
+        from PyQt6.QtCore import Qt
+        from PyQt6.QtGui import QIcon, QPixmap
+        from PyQt6.QtWidgets import (
+            QApplication,
+            QComboBox,
+            QFrame,
+            QHBoxLayout,
+            QLabel,
+            QLineEdit,
+            QListWidget,
+            QListWidgetItem,
+            QMainWindow,
+            QPushButton,
+            QVBoxLayout,
+            QWidget,
+        )
+    except ImportError:
+        print("ERROR: python3-pyqt6-base is required for Huvax Shahnameh.", file=sys.stderr)
+        sys.exit(1)
+
+    featured = load_featured()
+    corpus = load_corpus()
+    favs = load_favs()
+
+    app = QApplication(sys.argv)
+    app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    app.setStyleSheet(STYLE)
+    icon_file = ICON_PATH if os.path.exists(ICON_PATH) else LOGO_FALLBACK
+    if os.path.exists(icon_file):
+        app.setWindowIcon(QIcon(icon_file))
+
+    win = QMainWindow()
+    win.setWindowTitle("شاهنامهٔ فردوسی — Huvax Shahnameh")
+    win.resize(900, 660)
+
+    root = QWidget()
+    root.setObjectName("root")
+    layout = QVBoxLayout(root)
+    layout.setContentsMargins(20, 18, 20, 18)
+    layout.setSpacing(12)
+
+    # Header
+    hero = QFrame()
+    hero.setObjectName("heroBar")
+    hdr = QHBoxLayout(hero)
+    hdr.setContentsMargins(18, 12, 18, 12)
+    if os.path.exists(icon_file):
+        logo = QLabel()
+        logo.setPixmap(QPixmap(icon_file).scaled(44, 44, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        hdr.addWidget(logo)
+        hdr.addSpacing(8)
+    tcol = QVBoxLayout()
+    t = QLabel("شاهنامهٔ حکیم ابوالقاسم فردوسی")
+    t.setStyleSheet("font-size: 19px; font-weight: 800; color: #ecc77e;")
+    sub = QLabel(f"کتابخانهٔ آفلاین Huvax OS · {len(corpus):,} بیت جستجوپذیر")
+    sub.setStyleSheet("color: #b4c3d9; font-size: 12px;")
+    tcol.addWidget(t)
+    tcol.addWidget(sub)
+    hdr.addLayout(tcol)
+    hdr.addStretch()
+    rand_btn = QPushButton("✦ بیت تصادفی")
+    hdr.addWidget(rand_btn)
+    layout.addWidget(hero)
+
+    # Spotlight card
+    spot = QFrame()
+    spot.setObjectName("spotlight")
+    slay = QVBoxLayout(spot)
+    slay.setContentsMargins(20, 18, 20, 16)
+    slay.setSpacing(8)
+    s_m1 = QLabel("")
+    s_m1.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    s_m1.setStyleSheet("font-size: 21px; font-weight: 800; color: #fae6b4;")
+    s_m1.setWordWrap(True)
+    s_m2 = QLabel("")
+    s_m2.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    s_m2.setStyleSheet("font-size: 20px; font-weight: 700; color: #d8f4ff;")
+    s_m2.setWordWrap(True)
+    s_btns = QHBoxLayout()
+    s_btns.addStretch()
+    copy_btn = QPushButton("کپی بیت")
+    copy_btn.setObjectName("cyanBtn")
+    fav_btn = QPushButton("☆ نشان‌گذاری")
+    s_btns.addWidget(copy_btn)
+    s_btns.addWidget(fav_btn)
+    s_btns.addStretch()
+    slay.addWidget(s_m1)
+    slay.addWidget(s_m2)
+    slay.addLayout(s_btns)
+    layout.addWidget(spot)
+
+    # Search & filter bar
+    filt = QHBoxLayout()
+    search = QLineEdit()
+    search.setPlaceholderText("جستجو در ابیات شاهنامه (مثلاً: دانش، ایران، خرد، رستم، سیمرغ)...")
+    mode_box = QComboBox()
+    mode_box.addItems(["گزیدهٔ حکمت و ایستادگی", "همهٔ ابیات (جستجو)", "نشان‌شده‌ها ★"])
+    count_lbl = QLabel("")
+    count_lbl.setStyleSheet("color: #ecc77e; font-size: 12px; font-weight: 700; padding: 0 6px;")
+    filt.addWidget(search, 3)
+    filt.addWidget(mode_box, 1)
+    filt.addWidget(count_lbl)
+    layout.addLayout(filt)
+
+    lst = QListWidget()
+    layout.addWidget(lst, 1)
+
+    state = {"current": featured[0] if featured else corpus[0]}
+
+    def show_couplet(pair):
+        state["current"] = pair
+        s_m1.setText(pair[0])
+        s_m2.setText(pair[1])
+        fav_btn.setText("★ حذف نشان" if key_of(pair) in favs else "☆ نشان‌گذاری")
+
+    def render():
+        lst.clear()
+        q = search.text().strip()
+        mode = mode_box.currentIndex()
+        if mode == 0:
+            src = featured
+        elif mode == 2:
+            src = [tuple(k.split("\t", 1)) for k in sorted(favs) if "\t" in k]
+        else:
+            src = corpus
+
+        if q:
+            hits = [p for p in src if q in p[0] or q in p[1]]
+            if mode == 0 and not hits:
+                hits = [p for p in corpus if q in p[0] or q in p[1]]
+        else:
+            hits = src
+
+        shown = hits[:200]
+        for p in shown:
+            star = "★ " if key_of(p) in favs else ""
+            item = QListWidgetItem(f"{star}{p[0]}  /  {p[1]}")
+            item.setData(Qt.ItemDataRole.UserRole, p)
+            lst.addItem(item)
+        extra = f" (نمایش ۲۰۰ مورد اول)" if len(hits) > 200 else ""
+        count_lbl.setText(f"{len(hits):,} بیت{extra}")
+
+    def on_copy():
+        p = state["current"]
+        QApplication.clipboard().setText(f"{p[0]}\n{p[1]}\n— حکیم ابوالقاسم فردوسی · شاهنامه")
+        copy_btn.setText("✓ کپی شد")
+
+    def on_fav():
+        k = key_of(state["current"])
+        if k in favs:
+            favs.remove(k)
+        else:
+            favs.add(k)
+        save_favs(favs)
+        show_couplet(state["current"])
+        render()
+
+    def on_rand():
+        pool = corpus if mode_box.currentIndex() == 1 else featured
+        show_couplet(random.choice(pool))
+        copy_btn.setText("کپی بیت")
+
+    rand_btn.clicked.connect(on_rand)
+    copy_btn.clicked.connect(on_copy)
+    fav_btn.clicked.connect(on_fav)
+    lst.currentItemChanged.connect(lambda cur, _prev: (show_couplet(cur.data(Qt.ItemDataRole.UserRole)), copy_btn.setText("کپی بیت")) if cur else None)
+    search.textChanged.connect(lambda _: render())
+    mode_box.currentIndexChanged.connect(lambda _: render())
+
+    show_couplet(state["current"])
+    render()
+    win.setCentralWidget(root)
+    win.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()
