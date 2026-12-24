@@ -5,23 +5,57 @@ import org.kde.kirigami as Kirigami
 
 Kirigami.FormLayout {
     id: root
+    property string cfg_scene: "observatory"
     property alias cfg_liveSky: liveSkyCheck.checked
     property alias cfg_showBot: showBotCheck.checked
     property alias cfg_showStars: showStarsCheck.checked
     property alias cfg_showRipples: showRipplesCheck.checked
     property alias cfg_showBeyt: showBeytCheck.checked
+    property string cfg_beytPosition: "top-center"
+    property real cfg_beytX: 0.5
+    property real cfg_beytY: 0.13
+    property alias cfg_beytScale: beytScaleSlider.value
     property alias cfg_ecoMode: ecoModeCheck.checked
     property alias cfg_latitude: latSpin.value
 
+    readonly property var sceneItems: [
+        { id: "observatory", label: "رصدخانه هووخشتره (Observatory)" },
+        { id: "persepolis",  label: "تخت جمشید (Persepolis)" },
+        { id: "siosepol",    label: "سی‌وسه‌پل (Si-o-Se-Pol)" }
+    ]
+
+    readonly property var posItems: [
+        { id: "top-center",    label: "بالا — وسط" },
+        { id: "top-right",     label: "بالا — راست" },
+        { id: "top-left",      label: "بالا — چپ" },
+        { id: "center",        label: "مرکز صفحه" },
+        { id: "bottom-right",  label: "پایین — راست" },
+        { id: "bottom-left",   label: "پایین — چپ" },
+        { id: "custom",        label: "دلخواه (کشیدن با ماوس)" }
+    ]
+
+    QQC2.ComboBox {
+        id: sceneCombo
+        Kirigami.FormData.label: "منظره (Scene):"
+        textRole: "label"
+        model: root.sceneItems
+        Component.onCompleted: {
+            for (var i = 0; i < root.sceneItems.length; i++) {
+                if (root.sceneItems[i].id === root.cfg_scene) { currentIndex = i; break; }
+            }
+        }
+        onActivated: root.cfg_scene = root.sceneItems[currentIndex].id
+    }
+
     QQC2.CheckBox {
         id: liveSkyCheck
-        Kirigami.FormData.label: "Live Day/Night Sky:"
-        text: "Real sun arc, sky colors, and lunar phase based on local time"
+        Kirigami.FormData.label: "آسمان زنده (Live Sky):"
+        text: "حرکت واقعی خورشید، رنگ آسمان و فاز دقیق ماه بر اساس ساعت محلی"
     }
 
     QQC2.SpinBox {
         id: latSpin
-        Kirigami.FormData.label: "Latitude (°N):"
+        Kirigami.FormData.label: "عرض جغرافیایی (°N):"
         from: -60
         to: 60
         stepSize: 1
@@ -30,31 +64,82 @@ Kirigami.FormLayout {
 
     QQC2.CheckBox {
         id: showBotCheck
-        Kirigami.FormData.label: "HUVI-BOT Companion:"
-        text: "Let HUVI-BOT roam across the sky"
+        Kirigami.FormData.label: "همراه HUVI-BOT:"
+        text: "پرواز و گشت‌زنی ربات HUVI-BOT در آسمان"
     }
 
     QQC2.CheckBox {
         id: showStarsCheck
-        Kirigami.FormData.label: "Night Sky:"
-        text: "Twinkling stars and observatory lamp glow at dusk/night"
+        Kirigami.FormData.label: "آسمان شب:"
+        text: "ستارگان چشمک‌زن، شهاب‌سنگ با کلیک و روشن شدن چراغ‌ها در شب"
     }
 
     QQC2.CheckBox {
         id: showRipplesCheck
-        Kirigami.FormData.label: "Lake Water:"
-        text: "Interactive shimmer ripples under pointer"
+        Kirigami.FormData.label: "موج آب:"
+        text: "بازتاب نور و موج تعاملی روی آب با حرکت ماوس"
+    }
+
+    Kirigami.Separator {
+        Kirigami.FormData.isSection: true
+        Kirigami.FormData.label: "بیت شاهنامه روی دسکتاپ"
     }
 
     QQC2.CheckBox {
         id: showBeytCheck
-        Kirigami.FormData.label: "Shahnameh Quote:"
-        text: "Show subtle daily Ferdowsi couplet on the desktop"
+        Kirigami.FormData.label: "نمایش بیت:"
+        text: "نمایش بیت فردوسی (قابل جابه‌جایی با کشیدن ماوس و کلیک برای تغییر بیت)"
+    }
+
+    QQC2.ComboBox {
+        id: posCombo
+        enabled: showBeytCheck.checked
+        Kirigami.FormData.label: "جایگاه بیت:"
+        textRole: "label"
+        model: root.posItems
+        Component.onCompleted: {
+            for (var i = 0; i < root.posItems.length; i++) {
+                if (root.posItems[i].id === root.cfg_beytPosition) { currentIndex = i; break; }
+            }
+        }
+        onActivated: root.cfg_beytPosition = root.posItems[currentIndex].id
+    }
+
+    RowLayout {
+        Kirigami.FormData.label: "اندازهٔ کارت بیت:"
+        enabled: showBeytCheck.checked
+        QQC2.Slider {
+            id: beytScaleSlider
+            from: 0.75
+            to: 1.55
+            stepSize: 0.05
+            Layout.preferredWidth: 180
+        }
+        QQC2.Label {
+            text: Math.round(beytScaleSlider.value * 100) + "%"
+        }
+    }
+
+    QQC2.Button {
+        Kirigami.FormData.label: "بازنشانی:"
+        enabled: showBeytCheck.checked
+        text: "برگرداندن بیت به بالا-وسط"
+        onClicked: {
+            root.cfg_beytPosition = "top-center";
+            root.cfg_beytX = 0.5;
+            root.cfg_beytY = 0.13;
+            posCombo.currentIndex = 0;
+        }
+    }
+
+    Kirigami.Separator {
+        Kirigami.FormData.isSection: true
+        Kirigami.FormData.label: "کارایی"
     }
 
     QQC2.CheckBox {
         id: ecoModeCheck
-        Kirigami.FormData.label: "Performance:"
-        text: "Eco mode (slower animations to save battery/CPU)"
+        Kirigami.FormData.label: "حالت کم‌مصرف:"
+        text: "Eco mode (انیمیشن آرام‌تر برای کاهش مصرف باتری)"
     }
 }

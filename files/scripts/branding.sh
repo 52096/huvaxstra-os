@@ -26,3 +26,24 @@ cat << 'EOF' > /etc/issue
 Huvax OS (University CS & Security Edition) \r on \m (\l)
 
 EOF
+
+# Apply Huvax nostalgic background to SDDM themes (if SDDM is installed)
+if [ -d /usr/share/sddm/themes ]; then
+    for theme_dir in /usr/share/sddm/themes/*; do
+        [ -d "$theme_dir" ] || continue
+        cat << 'EOF' > "${theme_dir}/theme.conf.user"
+[General]
+type=image
+color=#080d1a
+background=/usr/share/wallpapers/Huvax/contents/images/1920x1080.jpg
+font=Vazirmatn
+EOF
+    done
+fi
+
+# Mirror wallpaper into /var/lib/plasmalogin/wallpapers for early boot readability
+if [ -f /usr/share/wallpapers/Huvax/contents/images/1920x1080.jpg ]; then
+    mkdir -p /usr/share/backgrounds/huvax
+    cp -f /usr/share/wallpapers/Huvax/contents/images/1920x1080.jpg /usr/share/backgrounds/huvax/huvax-login.jpg
+    chmod 644 /usr/share/backgrounds/huvax/huvax-login.jpg
+fi

@@ -5,6 +5,9 @@
       http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
   <kcfgfile name=""/>
   <group name="General">
+    <entry name="scene" type="String">
+      <default>observatory</default>
+    </entry>
     <entry name="liveSky" type="Bool">
       <default>true</default>
     </entry>
@@ -19,6 +22,18 @@
     </entry>
     <entry name="showBeyt" type="Bool">
       <default>true</default>
+    </entry>
+    <entry name="beytPosition" type="String">
+      <default>top-center</default>
+    </entry>
+    <entry name="beytX" type="Double">
+      <default>0.5</default>
+    </entry>
+    <entry name="beytY" type="Double">
+      <default>0.13</default>
+    </entry>
+    <entry name="beytScale" type="Double">
+      <default>1.0</default>
     </entry>
     <entry name="ecoMode" type="Bool">
       <default>false</default>
