@@ -101,8 +101,8 @@
         {
           "title_fa": "مهارت‌های آمادهٔ سیستم (Built-in Skills)",
           "title_en": "Built-in System Skills",
-          "body_fa": "چهار مهارت در /usr/share/huvax/skills/ قرار دارند و برای OpenCode و ایجنت‌های سازگار به‌طور خودکار لینک شده‌اند: huvax-os، huvax-diagnose، huvax-lab و huvax-theme.",
-          "body_en": "Four system skills live in /usr/share/huvax/skills/ and are auto-linked into user config: huvax-os, huvax-diagnose, huvax-lab, and huvax-theme."
+          "body_fa": "شش مهارت بازبینی‌شده در /usr/share/huvax/skills/ قرار دارند و برای OpenCode و ایجنت‌های سازگار به‌طور خودکار لینک شده‌اند: huvax-os، huvax-diagnose، huvax-lab، huvax-theme، huvax-security و huvax-rust.",
+          "body_en": "Six audited system skills live in /usr/share/huvax/skills/ and are auto-linked into user config: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, and huvax-rust."
         },
         {
           "title_fa": "عیب‌یابی هوشمند با HUVI-BOT",
