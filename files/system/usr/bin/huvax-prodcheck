@@ -1,0 +1,234 @@
+#!/usr/bin/env node
+'use strict'
+
+/**
+ * AGNT ProdCheck Offline Engine
+ * 
+ * Standalone, zero-dependency pre-production verification engine.
+ * Reads bundled offline checklist data from knowledge/prodcheck/checklist.json.
+ */
+
+const fs = require('fs')
+const path = require('path')
+
+const DATA_PATH = process.env.PRODCHECK_DATA || '/usr/share/huvax/prodcheck/checklist.json'
+
+let _cache = null
+function loadData () {
+  if (_cache) return _cache
+  if (!fs.existsSync(DATA_PATH)) {
+    throw new Error(`ProdCheck dataset not found at: ${DATA_PATH}`)
+  }
+  _cache = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'))
+  return _cache
+}
+
+function knownDomains () {
+  const data = loadData()
+  return [...new Set(data.items.map(i => i.domain))]
+}
+
+function knownAreas (domain) {
+  const data = loadData()
+  return [...new Set(data.items.filter(i => !domain || i.domain === domain).map(i => i.area))]
+}
+
+function knownStacks () {
+  const data = loadData()
+  return (data.stack_ids || []).filter(s => s !== 'any')
+}
+
+function filterItems (options = {}) {
+  const data = loadData()
+  let items = data.items
+
+  if (options.gate) {
+    items = items.filter(i => i.release_gate)
+  }
+
+  if (options.domains && options.domains.length > 0) {
+    const dSet = new Set(options.domains.map(d => d.toLowerCase()))
+    items = items.filter(i => dSet.has(i.domain.toLowerCase()))
+  }
+
+  if (options.areas && options.areas.length > 0) {
+    const aSet = new Set(options.areas.map(a => a.toLowerCase()))
+    items = items.filter(i => aSet.has(i.area.toLowerCase()))
+  }
+
+  if (options.search) {
+    const q = options.search.toLowerCase()
+    items = items.filter(i => 
+      (i.text && i.text.toLowerCase().includes(q)) ||
+      (i.checklist && i.checklist.toLowerCase().includes(q)) ||
+      (i.section && i.section.toLowerCase().includes(q)) ||
+      (i.id && i.id.toLowerCase().includes(q))
+    )
+  }
+
+  if (!options.allStacks) {
+    const allowed = new Set(['any', ...(options.stacks || []).map(s => s.toLowerCase())])
+    items = items.filter(i => allowed.has(i.stack_id ? i.stack_id.toLowerCase() : 'any'))
+  }
+
+  if (options.limit && options.limit > 0) {
+    items = items.slice(0, options.limit)
+  }
+
+  return items
+}
+
+function formatMarkdown (items, meta = {}) {
+  const lines = []
+  lines.push(`# AGNT ProdCheck — Pre-Production Verification Checklist`)
+  lines.push(``)
+  lines.push(`> **Total Items:** ${items.length}`)
+  if (meta.stacks && meta.stacks.length) lines.push(`> **Stacks:** ${meta.stacks.join(', ')}`)
+  if (meta.gate) lines.push(`> **Filter:** Release Blockers Only (--gate)`)
+  lines.push(``)
+
+  const byDomain = {}
+  for (const item of items) {
+    if (!byDomain[item.domain]) byDomain[item.domain] = {}
+    const areaKey = item.area || 'core'
+    if (!byDomain[item.domain][areaKey]) byDomain[item.domain][areaKey] = []
+    byDomain[item.domain][areaKey].push(item)
+  }
+
+  for (const [domain, areas] of Object.entries(byDomain)) {
+    lines.push(`## Domain: ${domain.toUpperCase()}`)
+    lines.push(``)
+    for (const [area, areaItems] of Object.entries(areas)) {
+      lines.push(`### Area: ${area}`)
+      lines.push(``)
+      for (const item of areaItems) {
+        const stackTag = item.stack_id && item.stack_id !== 'any' ? ` \`[stack:${item.stack_id}]\`` : ''
+        const gateTag = item.release_gate ? ` **[BLOCKER]**` : ''
+        lines.push(`- [ ] \`${item.id}\`${gateTag}${stackTag}: ${item.text}`)
+      }
+      lines.push(``)
+    }
+  }
+
+  return lines.join('\n')
+}
+
+function formatText (items) {
+  return items.map(item => {
+    const gate = item.release_gate ? '[BLOCKER] ' : ''
+    const stack = item.stack_id && item.stack_id !== 'any' ? ` (${item.stack_id})` : ''
+    return `${gate}${item.id}${stack}: ${item.text}`
+  }).join('\n')
+}
+
+function runCli () {
+  const argv = process.argv.slice(2)
+  if (argv.length === 0 || argv.includes('-h') || argv.includes('--help')) {
+    console.log(`
+AGNT ProdCheck Offline Engine — Pre-Production Verification
+Usage:
+  node scripts/prodcheck.js [domain] [options]
+  node scripts/prodcheck.js list
+  node scripts/prodcheck.js stacks
+  node scripts/prodcheck.js info
+
+Domains:
+  ${knownDomains().join(', ')}
+
+Options:
+  -a, --area <name,...>    Narrow to area (core, ai, ai-generated-code)
+  -s, --stack <name,...>   Include stack supplements (${knownStacks().slice(0, 10).join(', ')}...)
+  -q, --search <query>     Search items by text or keyword
+      --gate               Release-blocking items only
+      --all-stacks         Include all stack supplements
+  -o, --out <file>         Write output to file
+  -f, --format <format>    markdown (default) | json | text | count
+  -n, --limit <n>          Limit maximum items
+`)
+    return
+  }
+
+  if (argv[0] === 'list') {
+    const data = loadData()
+    console.log('\n--- ProdCheck Domains & Counts ---')
+    for (const [d, count] of Object.entries(data.counts.by_domain || {})) {
+      console.log(`  ${d.padEnd(16)}: ${count} items (Areas: ${knownAreas(d).join(', ')})`)
+    }
+    console.log(`\nTotal items: ${data.counts.total} | Release Blockers: ${data.counts.release_gate}\n`)
+    return
+  }
+
+  if (argv[0] === 'stacks') {
+    console.log('\n--- Supported Stacks (26) ---')
+    console.log(knownStacks().join(', '))
+    console.log('')
+    return
+  }
+
+  if (argv[0] === 'info') {
+    const data = loadData()
+    console.log('\n--- ProdCheck System Info ---')
+    console.log(`Source: Bundled Offline AGNT Dataset`)
+    console.log(`Total: ${data.counts.total}`)
+    console.log(`Release Gates: ${data.counts.release_gate}`)
+    console.log(`Stack Agnostic: ${data.counts.stack_agnostic}`)
+    console.log(`Stacks: ${knownStacks().length}\n`)
+    return
+  }
+
+  const opts = { domains: [], areas: [], stacks: [], format: 'markdown' }
+  const list = v => String(v).split(',').map(x => x.trim()).filter(Boolean)
+
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]
+    const next = () => argv[++i]
+    switch (a) {
+      case '-a': case '--area': opts.areas.push(...list(next())); break
+      case '-s': case '--stack': opts.stacks.push(...list(next())); break
+      case '-q': case '--search': opts.search = next(); break
+      case '-o': case '--out': opts.out = next(); break
+      case '-f': case '--format': opts.format = next(); break
+      case '-n': case '--limit': opts.limit = parseInt(next(), 10); break
+      case '-d': case '--domain': opts.domains.push(...list(next())); break
+      case '--gate': opts.gate = true; break
+      case '--all-stacks': opts.allStacks = true; break
+      default:
+        if (!a.startsWith('-')) opts.domains.push(a)
+    }
+  }
+
+  const items = filterItems(opts)
+
+  let output = ''
+  if (opts.format === 'json') {
+    output = JSON.stringify(items, null, 2)
+  } else if (opts.format === 'count') {
+    output = String(items.length)
+  } else if (opts.format === 'text') {
+    output = formatText(items)
+  } else {
+    output = formatMarkdown(items, opts)
+  }
+
+  if (opts.out) {
+    const outPath = path.resolve(process.cwd(), opts.out)
+    fs.writeFileSync(outPath, output, 'utf8')
+    console.log(`ProdCheck: Wrote ${items.length} items to ${outPath}`)
+  } else {
+    console.log(output)
+  }
+}
+
+if (require.main === module) {
+  runCli()
+}
+
+module.exports = {
+  loadData,
+  knownDomains,
+  knownAreas,
+  knownStacks,
+  filterItems,
+  formatMarkdown,
+  formatText
+}

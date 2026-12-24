@@ -19,7 +19,7 @@ verify-lab:
     #!/usr/bin/env bash
     set -euo pipefail
     echo "=== Huvax OS Tooling Check ==="
-    for cmd in gcc g++ clang gdb python3 go rustc cargo node npm tsc tsx bun opencode huvax-hub huvax-guide huvax-doctor huvax-agent huvax-store huvax-arcade huvax-arcade-index huvax-tray huvax-shahnameh huvax-beyt javac nvim tmux zsh podman wireshark nmap tcpdump radare2 binwalk sqlmap john hashcat hydra aircrack-ng xelatex octave R pandoc distrobox; do
+    for cmd in gcc g++ clang gdb python3 go rustc cargo node npm tsc tsx bun opencode huvax-hub huvax-guide huvax-prodcheck huvax-doctor huvax-agent huvax-store huvax-arcade huvax-arcade-index huvax-tray huvax-shahnameh huvax-beyt javac nvim tmux zsh podman wireshark nmap tcpdump radare2 binwalk sqlmap john hashcat hydra aircrack-ng xelatex octave R pandoc distrobox; do
         if command -v "$cmd" &>/dev/null; then
             printf "  [OK]   %s (%s)\n" "$cmd" "$(command -v "$cmd")"
         else
@@ -63,6 +63,11 @@ diagnose-ai:
 [group('Huvax Agentic')]
 agents:
     /usr/bin/huvax-agent list
+
+# Run offline ProdCheck pre-production checklist (4,337 checks, 373 release blockers)
+[group('Huvax Security Labs')]
+prodcheck args="--gate --limit 25 -f markdown":
+    /usr/bin/huvax-prodcheck {{ "{{" }}args{{ "}}" }}
 
 # Prepare isolated PentestGPT workspace in ~/huvax-labs/PentestGPT (authorized labs/CTFs only)
 [group('Huvax Security Labs')]
