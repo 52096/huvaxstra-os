@@ -173,6 +173,24 @@
       "type": "flatpak"
     },
     {
+      "id": "setup-linuxscp",
+      "name": "LinuxSCP (WinSCP for Linux)",
+      "name_fa": "کلاینت SFTP دوپنجره‌ای LinuxSCP",
+      "category": "Network",
+      "description": "Fast dual-pane Rust SFTP client with ~/.ssh/config and resumable transfers.",
+      "description_fa": "جایگزین سریع و Rust برای WinSCP با پشتیبانی از ~/.ssh/config و ادامهٔ انتقال قطع‌شده.",
+      "type": "ujust"
+    },
+    {
+      "id": "setup-kelvin",
+      "name": "Kelvin PCB (Rust + MCP)",
+      "name_fa": "طراحی مدار چاپی Kelvin (Rust + MCP)",
+      "category": "Research",
+      "description": "Fast open-source Rust PCB designer compatible with KiCad 10 and AI MCP server.",
+      "description_fa": "نرم‌افزار سریع و متن‌باز طراحی PCB با Rust، سازگار با KiCad 10 و سرور MCP هوش مصنوعی.",
+      "type": "ujust"
+    },
+    {
       "id": "kali-lab",
       "name": "Kali Linux Lab (Distrobox)",
       "name_fa": "آزمایشگاه ایزوله کالی لینوکس",

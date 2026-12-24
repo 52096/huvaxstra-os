@@ -69,6 +69,68 @@ agents:
 prodcheck args="--gate --limit 25 -f markdown":
     /usr/bin/huvax-prodcheck {{ "{{" }}args{{ "}}" }}
 
+# Install LinuxSCP (WinSCP-style dual-pane Rust SFTP client) in user space
+[group('Huvax Store Extras')]
+setup-linuxscp:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    APP_ID="io.github.theflyingjay.LinuxSCP"
+    if flatpak info "$APP_ID" &>/dev/null; then
+        echo "LinuxSCP is already installed (${APP_ID}). Launch with: flatpak run ${APP_ID}"
+        exit 0
+    fi
+    TMP_DIR="$(mktemp -d)"
+    trap 'rm -rf "$TMP_DIR"' EXIT
+    echo "Fetching latest LinuxSCP x86_64 Flatpak release..."
+    URL="$(curl -fsSL https://api.github.com/repos/theflyingjay/linuxscp/releases/latest | python3 -c "
+    import json, sys
+    assets = json.load(sys.stdin).get('assets', [])
+    hits = [a['browser_download_url'] for a in assets if a['name'].endswith('.flatpak') and ('x86_64' in a['name'] or 'amd64' in a['name'])]
+    print(hits[0] if hits else '')
+    ")"
+    if [ -z "$URL" ]; then
+        echo "Could not auto-detect .flatpak asset. Visit: https://github.com/theflyingjay/linuxscp/releases"
+        exit 1
+    fi
+    curl -fsSL "$URL" -o "${TMP_DIR}/linuxscp.flatpak"
+    flatpak install --user -y "${TMP_DIR}/linuxscp.flatpak"
+    echo "Installed! Launch with: flatpak run ${APP_ID}"
+    echo "Skill reference: /usr/share/huvax/skills/huvax-linuxscp/SKILL.md"
+
+# Install Kelvin (fast Rust KiCad 10 PCB designer with built-in MCP server) in user space
+[group('Huvax Store Extras')]
+setup-kelvin:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    DEST="${HOME}/.local/share/kelvin"
+    BIN_LINK="${HOME}/.local/bin/kelvin"
+    mkdir -p "$DEST" "${HOME}/.local/bin"
+    TMP_DIR="$(mktemp -d)"
+    trap 'rm -rf "$TMP_DIR"' EXIT
+    echo "Fetching latest Kelvin Linux x86_64 release..."
+    URL="$(curl -fsSL https://api.github.com/repos/hridaya423/kelvin/releases/latest | python3 -c "
+    import json, sys
+    assets = json.load(sys.stdin).get('assets', [])
+    hits = [a['browser_download_url'] for a in assets if ('linux' in a['name'].lower()) and (a['name'].endswith('.tar.gz') or a['name'].endswith('.tar.xz') or a['name'].endswith('.tgz')) and ('x86_64' in a['name'].lower() or 'amd64' in a['name'].lower())]
+    print(hits[0] if hits else '')
+    ")"
+    if [ -z "$URL" ]; then
+        echo "Could not auto-detect Linux tarball asset. Visit: https://trykelvin.app/ or https://github.com/hridaya423/kelvin/releases"
+        exit 1
+    fi
+    ARCHIVE="${TMP_DIR}/kelvin.tar"
+    curl -fsSL "$URL" -o "$ARCHIVE"
+    rm -rf "${DEST:?}/"*
+    tar -xf "$ARCHIVE" -C "$DEST"
+    FOUND_BIN="$(find "$DEST" -type f -executable -name '*kelvin*' | head -n 1)"
+    if [ -n "$FOUND_BIN" ]; then
+        ln -sf "$FOUND_BIN" "$BIN_LINK"
+        echo "Installed! Run: kelvin"
+    else
+        echo "Extracted to ${DEST} — check contents to locate the executable."
+    fi
+    echo "Skill reference: /usr/share/huvax/skills/huvax-kelvin/SKILL.md"
+
 # Prepare isolated PentestGPT workspace in ~/huvax-labs/PentestGPT (authorized labs/CTFs only)
 [group('Huvax Security Labs')]
 setup-pentestgpt:
