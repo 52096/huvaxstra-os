@@ -10,3 +10,4 @@ __pycache__/
 *.pyc
 sega/
 *.local.html
+agnt/
