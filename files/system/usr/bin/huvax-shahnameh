@@ -1,295 +1,274 @@
 #!/usr/bin/env python3
-"""Huvax Shahnameh — modern literary offline Ferdowsi Shahnameh reader."""
+"""Huvax Shahnameh — full structured offline Persian library (61 books, 777 stories, 49,610 verses)."""
 
+import html
 import json
 import os
 import random
+import sqlite3
 import sys
 from pathlib import Path
 
 BASE = Path("/usr/share/huvax/shahnameh")
-FEATURED_PATH = BASE / "featured.json"
-CORPUS_PATH = BASE / "shahnameh.txt"
+DB_PATH = BASE / "shahnameh.db"
 DATA_DIR = Path.home() / ".local" / "share" / "huvax-shahnameh"
-FAVS_FILE = DATA_DIR / "favorites.json"
 PREFS_FILE = DATA_DIR / "prefs.json"
 ICON_PATH = "/usr/share/icons/hicolor/scalable/apps/huvax-tray.svg"
 LOGO_FALLBACK = "/usr/share/icons/hicolor/512x512/apps/huvax-logo.png"
 
+ERAS = [
+    ("all", "همه"),
+    ("prologue", "آغاز"),
+    ("myth", "اساطیری"),
+    ("heroic", "پهلوانی"),
+    ("hist", "تاریخی"),
+    ("fav", "نشان‌شده ★"),
+]
+
+ERA_LABELS = {
+    "prologue": "آغاز کتاب",
+    "myth": "عصر اساطیری",
+    "heroic": "عصر پهلوانی",
+    "hist": "عصر تاریخی",
+}
+
+QUICK_STORIES = [
+    ("آغاز کتاب", "آغاز کتاب"),
+    ("ضحاک", "ضحاک و کاوه"),
+    ("سهراب", "رستم و سهراب"),
+    ("سیاوش", "داستان سیاوش"),
+    ("بیژن", "بیژن و منیژه"),
+    ("مازندران", "هفت‌خوان رستم"),
+    ("اکوان", "اکوان دیو"),
+    ("دوازده رخ", "دوازده رخ"),
+    ("هفتخوان اسفندیار", "هفت‌خوان اسفندیار"),
+    ("رستم و اسفندیار", "رستم و اسفندیار"),
+    ("اسکندر", "اسکندر"),
+    ("بهرام گور", "بهرام گور"),
+    ("نوشین روان", "انوشیروان"),
+]
+
 THEMES = {
     "midnight": {
-        "name": "سرمه‌ای شبانه",
-        "bg1": "#070b17",
-        "bg2": "#0e162b",
-        "bg3": "#060912",
-        "card": "#101a32",
-        "card_alt": "#15213e",
-        "spot1": "#171d36",
-        "spot2": "#1c182c",
-        "border": "#2a3e66",
-        "accent": "#ecc77e",
-        "accent2": "#6fd6e8",
-        "text1": "#fae7b9",
-        "text2": "#d9f3fd",
-        "muted": "#9fb1ca",
-        "chip_bg": "#111c36",
-        "chip_fg": "#cfe4f8",
-        "btn_bg1": "#3b2f16",
-        "btn_bg2": "#241c0d",
-        "btn_fg": "#fbe4af",
-        "scroll_track": "#080e1d",
-        "scroll_thumb": "#3c4b70",
+        "bg1": "#070b16",
+        "bg2": "#0d1528",
+        "panel": "#0b1224",
+        "card": "#111b33",
+        "card_sel": "#1d2a4d",
+        "border": "#263a61",
+        "gold": "#ecc77e",
+        "cyan": "#6fd6e8",
+        "text": "#f4efe4",
+        "m1": "#fae7b9",
+        "m2": "#d8f2fc",
+        "muted": "#8fa6c4",
+        "reader_bg": "#090f1f",
+        "verse_alt": "#0e172c",
+        "btn_bg": "#182745",
+        "btn_gold_bg": "#362b15",
     },
     "parchment": {
-        "name": "کاغذ کهن تاریک",
-        "bg1": "#14100d",
-        "bg2": "#1d1712",
-        "bg3": "#100c09",
-        "card": "#211a14",
-        "card_alt": "#2a2119",
-        "spot1": "#2d2218",
-        "spot2": "#231a15",
-        "border": "#574331",
-        "accent": "#e8b96a",
-        "accent2": "#d6a08b",
-        "text1": "#f9e9cc",
-        "text2": "#ecd9c2",
-        "muted": "#bca792",
-        "chip_bg": "#261d16",
-        "chip_fg": "#ead6be",
-        "btn_bg1": "#4c361a",
-        "btn_bg2": "#2f2110",
-        "btn_fg": "#fde8bf",
-        "scroll_track": "#16110d",
-        "scroll_thumb": "#634c37",
+        "bg1": "#15100c",
+        "bg2": "#1f1812",
+        "panel": "#1a140f",
+        "card": "#231b14",
+        "card_sel": "#36281c",
+        "border": "#57412e",
+        "gold": "#e8b96a",
+        "cyan": "#d9a282",
+        "text": "#f7ebd5",
+        "m1": "#fae6be",
+        "m2": "#eed8bd",
+        "muted": "#bfa78f",
+        "reader_bg": "#16110d",
+        "verse_alt": "#1f1711",
+        "btn_bg": "#2b2017",
+        "btn_gold_bg": "#473317",
     },
 }
 
-TOPICS = [
-    ("همه", ""),
-    ("دانش", "دانش"),
-    ("ایران", "ایران"),
-    ("خرد", "خرد"),
-    ("ایستادگی", "مرد"),
-    ("عشق", "عشق"),
-    ("سیمرغ", "سیمرغ"),
-]
+FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 
 
-def build_stylesheet(t: dict, font_delta: int) -> str:
-    base_fs = max(12, min(20, 14 + font_delta))
-    return f"""
-QMainWindow, QWidget#root {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-        stop:0 {t['bg1']}, stop:0.55 {t['bg2']}, stop:1 {t['bg3']});
-    color: {t['text1']};
-    font-family: 'Vazirmatn', 'Noto Naskh Arabic', 'Noto Sans', sans-serif;
-    font-size: {base_fs}px;
-}}
-QWidget {{
-    color: {t['text1']};
-    font-family: 'Vazirmatn', 'Noto Naskh Arabic', 'Noto Sans', sans-serif;
-    background: transparent;
-}}
-QFrame#heroBar {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 {t['spot1']}, stop:0.55 {t['card']}, stop:1 {t['spot2']});
-    border: 1px solid {t['border']};
-    border-top: 3px solid {t['accent']};
-    border-radius: 16px;
-}}
-QFrame#spotlight {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-        stop:0 {t['spot1']}, stop:1 {t['spot2']});
-    border: 1px solid {t['accent']};
-    border-radius: 18px;
-}}
-QFrame#ornamentLine {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 transparent, stop:0.2 {t['accent']}, stop:0.5 {t['accent2']}, stop:0.8 {t['accent']}, stop:1 transparent);
-    min-height: 2px;
-    max-height: 2px;
-    border: none;
-}}
-QFrame#coupletCard {{
-    background-color: {t['card']};
-    border: 1px solid {t['border']};
-    border-right: 3px solid {t['border']};
-    border-radius: 14px;
-}}
-QFrame#coupletCard:hover {{
-    background-color: {t['card_alt']};
-    border-color: {t['accent2']};
-    border-right: 3px solid {t['accent']};
-}}
-QFrame#coupletCard[active="true"] {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 {t['spot1']}, stop:1 {t['card_alt']});
-    border: 1px solid {t['accent']};
-    border-right: 4px solid {t['accent']};
-}}
-QLineEdit, QComboBox {{
-    background-color: {t['bg1']};
-    border: 1px solid {t['border']};
-    border-radius: 10px;
-    padding: 9px 14px;
-    color: {t['text1']};
-    selection-background-color: {t['accent']};
-    selection-color: #141008;
-}}
-QLineEdit:focus, QComboBox:focus {{
-    border-color: {t['accent']};
-}}
-QComboBox QAbstractItemView {{
-    background-color: {t['card']};
-    color: {t['text1']};
-    border: 1px solid {t['accent']};
-    border-radius: 8px;
-    padding: 4px;
-}}
-QPushButton {{
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 {t['btn_bg1']}, stop:1 {t['btn_bg2']});
-    border: 1px solid {t['accent']};
-    border-radius: 10px;
-    padding: 7px 14px;
-    color: {t['btn_fg']};
-    font-weight: 700;
-}}
-QPushButton:hover {{
-    background: {t['accent']};
-    color: #1a1306;
-}}
-QPushButton#ghostBtn {{
-    background: {t['chip_bg']};
-    border: 1px solid {t['border']};
-    color: {t['chip_fg']};
-    padding: 6px 12px;
-    font-weight: 600;
-}}
-QPushButton#ghostBtn:hover {{
-    border-color: {t['accent2']};
-    color: {t['text1']};
-}}
-QPushButton#chipBtn {{
-    background: {t['chip_bg']};
-    border: 1px solid {t['border']};
-    border-radius: 15px;
-    padding: 5px 14px;
-    color: {t['chip_fg']};
-    font-weight: 600;
-    font-size: {max(11, base_fs - 1)}px;
-}}
-QPushButton#chipBtn:hover {{
-    border-color: {t['accent']};
-    color: {t['text1']};
-}}
-QPushButton#chipBtn:checked {{
-    background: {t['accent']};
-    border-color: {t['accent']};
-    color: #1a1306;
-    font-weight: 800;
-}}
-QPushButton#cyanBtn {{
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 #1a3556, stop:1 #102139);
-    border: 1px solid {t['accent2']};
-    color: #e4f8ff;
-}}
-QPushButton#cyanBtn:hover {{
-    background: {t['accent2']};
-    color: #06121e;
-}}
-QScrollArea {{
-    border: none;
-    background: transparent;
-}}
-QScrollBar:vertical {{
-    background: {t['scroll_track']};
-    width: 8px;
-    border-radius: 4px;
-    margin: 2px;
-}}
-QScrollBar::handle:vertical {{
-    background: {t['scroll_thumb']};
-    border-radius: 4px;
-    min-height: 28px;
-}}
-QScrollBar::handle:vertical:hover {{
-    background: {t['accent']};
-}}
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
-    height: 0px;
-}}
-"""
+def fa_num(n: int) -> str:
+    return f"{n:,}".replace(",", "٬").translate(FA_DIGITS)
 
 
-def load_featured():
-    try:
-        data = json.loads(FEATURED_PATH.read_text(encoding="utf-8"))
-        return [(c[0], c[1]) for c in data.get("couplets", []) if len(c) == 2]
-    except Exception:
-        return [("توانا بود هر که دانا بود", "ز دانش دل پیر برنا بود")]
-
-
-def load_corpus():
-    if not CORPUS_PATH.exists():
-        return load_featured()
-    out = []
-    for ln in CORPUS_PATH.read_text(encoding="utf-8").splitlines():
-        if "\t" in ln:
-            m1, m2 = ln.split("\t", 1)
-            out.append((m1.strip(), m2.strip()))
-    return out or load_featured()
-
-
-def load_favs():
-    try:
-        return set(json.loads(FAVS_FILE.read_text(encoding="utf-8")))
-    except Exception:
-        return set()
-
-
-def save_favs(favs):
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    FAVS_FILE.write_text(json.dumps(sorted(favs), ensure_ascii=False, indent=2), encoding="utf-8")
-
-
-def load_prefs():
+def load_prefs() -> dict:
     try:
         d = json.loads(PREFS_FILE.read_text(encoding="utf-8"))
         return {
             "theme": d.get("theme", "midnight") if d.get("theme") in THEMES else "midnight",
-            "font_delta": int(d.get("font_delta", 0)),
+            "font_size": max(13, min(28, int(d.get("font_size", 18)))),
+            "fav_stories": [int(x) for x in d.get("fav_stories", [])],
+            "last_story_id": d.get("last_story_id"),
         }
     except Exception:
-        return {"theme": "midnight", "font_delta": 0}
+        return {"theme": "midnight", "font_size": 18, "fav_stories": [], "last_story_id": None}
 
 
-def save_prefs(prefs):
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    PREFS_FILE.write_text(json.dumps(prefs, ensure_ascii=False, indent=2), encoding="utf-8")
+def save_prefs(prefs: dict):
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        PREFS_FILE.write_text(json.dumps(prefs, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
 
 
-def key_of(pair):
-    return f"{pair[0]}\t{pair[1]}"
+def build_qss(t: dict) -> str:
+    return f"""
+QMainWindow, QWidget#root {{
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {t['bg1']}, stop:1 {t['bg2']});
+    color: {t['text']};
+    font-family: 'Vazirmatn', 'Noto Naskh Arabic', 'Noto Sans', sans-serif;
+    font-size: 13px;
+}}
+QWidget {{
+    color: {t['text']};
+    font-family: 'Vazirmatn', 'Noto Naskh Arabic', 'Noto Sans', sans-serif;
+    background: transparent;
+}}
+QFrame#heroBar {{
+    background-color: {t['panel']};
+    border: 1px solid {t['border']};
+    border-top: 3px solid {t['gold']};
+    border-radius: 14px;
+}}
+QFrame#paneBox {{
+    background-color: {t['panel']};
+    border: 1px solid {t['border']};
+    border-radius: 12px;
+}}
+QLineEdit {{
+    background-color: {t['reader_bg']};
+    border: 1px solid {t['border']};
+    border-radius: 9px;
+    padding: 7px 12px;
+    color: {t['text']};
+}}
+QLineEdit:focus {{ border-color: {t['gold']}; }}
+QListWidget {{
+    background-color: transparent;
+    border: none;
+    outline: none;
+    padding: 2px;
+}}
+QListWidget::item {{
+    padding: 9px 11px;
+    border-radius: 9px;
+    margin: 2px 0;
+    color: {t['text']};
+    border: 1px solid transparent;
+}}
+QListWidget::item:hover {{
+    background-color: {t['card']};
+    border-color: {t['border']};
+}}
+QListWidget::item:selected {{
+    background-color: {t['card_sel']};
+    border: 1px solid {t['gold']};
+    color: {t['gold']};
+    font-weight: 700;
+}}
+QTextBrowser#reader {{
+    background-color: {t['reader_bg']};
+    border: 1px solid {t['border']};
+    border-radius: 12px;
+    padding: 12px;
+    selection-background-color: {t['gold']};
+    selection-color: #140f06;
+}}
+QPushButton {{
+    background-color: {t['btn_bg']};
+    border: 1px solid {t['border']};
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: {t['text']};
+    font-weight: 600;
+    font-size: 12px;
+}}
+QPushButton:hover {{
+    border-color: {t['gold']};
+    color: {t['gold']};
+}}
+QPushButton#goldBtn {{
+    background-color: {t['btn_gold_bg']};
+    border: 1px solid {t['gold']};
+    color: {t['m1']};
+    font-weight: 700;
+}}
+QPushButton#goldBtn:hover {{
+    background-color: {t['gold']};
+    color: #171106;
+}}
+QPushButton#chipBtn {{
+    background-color: {t['card']};
+    border: 1px solid {t['border']};
+    border-radius: 14px;
+    padding: 4px 11px;
+    font-size: 12px;
+    color: {t['m2']};
+}}
+QPushButton#chipBtn:hover {{
+    border-color: {t['gold']};
+    color: {t['gold']};
+}}
+QPushButton#chipBtn:checked {{
+    background-color: {t['gold']};
+    border-color: {t['gold']};
+    color: #161006;
+    font-weight: 800;
+}}
+QPushButton#storyPill {{
+    background-color: {t['btn_gold_bg']};
+    border: 1px solid {t['border']};
+    border-radius: 13px;
+    padding: 4px 11px;
+    font-size: 11.5px;
+    color: {t['m1']};
+}}
+QPushButton#storyPill:hover {{
+    background-color: {t['gold']};
+    border-color: {t['gold']};
+    color: #161006;
+}}
+QSplitter::handle {{
+    background-color: {t['border']};
+    width: 2px;
+    margin: 6px 2px;
+}}
+QScrollBar:vertical {{
+    background: {t['bg1']}; width: 7px; border-radius: 4px;
+}}
+QScrollBar::handle:vertical {{
+    background: {t['border']}; border-radius: 4px; min-height: 24px;
+}}
+QScrollBar::handle:vertical:hover {{ background: {t['gold']}; }}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}
+"""
 
 
 def main():
+    if not DB_PATH.exists():
+        print(f"ERROR: Shahnameh database not found at {DB_PATH}", file=sys.stderr)
+        sys.exit(1)
+
     try:
         from PyQt6.QtCore import Qt, QTimer
         from PyQt6.QtGui import QIcon, QPixmap
         from PyQt6.QtWidgets import (
             QApplication,
-            QComboBox,
             QFrame,
             QHBoxLayout,
             QLabel,
             QLineEdit,
+            QListWidget,
+            QListWidgetItem,
             QMainWindow,
             QPushButton,
             QScrollArea,
-            QSizePolicy,
+            QSplitter,
+            QTextBrowser,
             QVBoxLayout,
             QWidget,
         )
@@ -297,10 +276,13 @@ def main():
         print("ERROR: python3-pyqt6-base is required for Huvax Shahnameh.", file=sys.stderr)
         sys.exit(1)
 
-    featured = load_featured()
-    corpus = load_corpus()
-    favs = load_favs()
+    con = sqlite3.connect(str(DB_PATH))
+    total_books = con.execute("SELECT count(*) FROM books").fetchone()[0]
+    total_stories = con.execute("SELECT count(*) FROM stories").fetchone()[0]
+    total_verses = con.execute("SELECT count(*) FROM verses").fetchone()[0]
+
     prefs = load_prefs()
+    fav_stories = set(prefs["fav_stories"])
 
     app = QApplication(sys.argv)
     app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
@@ -309,402 +291,511 @@ def main():
         app.setWindowIcon(QIcon(icon_file))
 
     win = QMainWindow()
-    win.setWindowTitle("شاهنامهٔ فردوسی — Huvax Shahnameh")
-    win.resize(980, 740)
+    win.setWindowTitle("شاهنامهٔ حکیم ابوالقاسم فردوسی — کتابخانهٔ آفلاین هووخشتره")
+    win.resize(1240, 800)
 
     root = QWidget()
     root.setObjectName("root")
-    layout = QVBoxLayout(root)
-    layout.setContentsMargins(22, 18, 22, 18)
-    layout.setSpacing(12)
+    outer = QVBoxLayout(root)
+    outer.setContentsMargins(16, 14, 16, 14)
+    outer.setSpacing(10)
 
     state = {
-        "current": featured[0] if featured else corpus[0],
-        "topic": "",
-        "zen": False,
         "theme": prefs["theme"],
-        "font_delta": max(-2, min(6, prefs["font_delta"])),
-        "cards": [],
-        "hits": [],
-        "limit": 48,
+        "font_size": prefs["font_size"],
+        "era": "all",
+        "book_id": None,
+        "story_id": None,
+        "zen": False,
+        "search_hits": [],
     }
 
-    # --- Header bar (illuminated literary banner) ---
+    # --- Hero Header ---
     hero = QFrame()
     hero.setObjectName("heroBar")
-    hdr = QHBoxLayout(hero)
-    hdr.setContentsMargins(18, 12, 18, 12)
-    hdr.setSpacing(10)
+    h_lay = QHBoxLayout(hero)
+    h_lay.setContentsMargins(16, 10, 16, 10)
+    h_lay.setSpacing(10)
 
     if os.path.exists(icon_file):
         logo = QLabel()
         logo.setPixmap(
-            QPixmap(icon_file).scaled(
-                44, 44,
-                Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation,
-            )
+            QPixmap(icon_file).scaled(40, 40, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         )
-        hdr.addWidget(logo)
+        h_lay.addWidget(logo)
 
     tcol = QVBoxLayout()
-    tcol.setSpacing(2)
+    tcol.setSpacing(1)
     title_lbl = QLabel("❖  شاهنامهٔ حکیم ابوالقاسم فردوسی")
-    sub_lbl = QLabel(f"کتابخانهٔ آفلاین هووخشتره · {len(corpus):,} بیت جستجوپذیر")
+    title_lbl.setStyleSheet("font-size: 18px; font-weight: 800; color: #ecc77e;")
+    stats_lbl = QLabel(
+        f"کتابخانهٔ آفلاین هووخشتره · {fa_num(total_books)} پادشاهی و بخش · {fa_num(total_stories)} داستان · {fa_num(total_verses)} بیت"
+    )
+    stats_lbl.setStyleSheet("color: #9ab0ce; font-size: 12px;")
     tcol.addWidget(title_lbl)
-    tcol.addWidget(sub_lbl)
-    hdr.addLayout(tcol)
-    hdr.addStretch()
+    tcol.addWidget(stats_lbl)
+    h_lay.addLayout(tcol)
+    h_lay.addSpacing(12)
 
-    font_dec_btn = QPushButton("A-")
-    font_dec_btn.setObjectName("ghostBtn")
-    font_dec_btn.setToolTip("کوچک‌تر کردن قلم")
-    font_inc_btn = QPushButton("A+")
-    font_inc_btn.setObjectName("ghostBtn")
-    font_inc_btn.setToolTip("بزرگ‌تر کردن قلم")
+    search_edit = QLineEdit()
+    search_edit.setPlaceholderText("جستجو در نام داستان‌ها و همهٔ ۴۹٬۶۱۰ بیت...")
+    search_edit.setMinimumWidth(260)
+    h_lay.addWidget(search_edit, 1)
+
+    font_dec = QPushButton("A-")
+    font_inc = QPushButton("A+")
     theme_btn = QPushButton("◐ تم")
-    theme_btn.setObjectName("ghostBtn")
-    theme_btn.setToolTip("تغییر تم شبانه / کاغذ کهن")
-    zen_btn = QPushButton("◈ حالت تمرکز")
-    zen_btn.setObjectName("ghostBtn")
-    zen_btn.setToolTip("خواندن بی‌مزاحمت (Zen Mode)")
-    rand_btn = QPushButton("✦ بیت تصادفی")
+    zen_btn = QPushButton("◈ تمرکز")
+    rand_btn = QPushButton("✦ تصادفی")
+    rand_btn.setObjectName("goldBtn")
+    for w in (font_dec, font_inc, theme_btn, zen_btn, rand_btn):
+        h_lay.addWidget(w)
+    outer.addWidget(hero)
 
-    for w in (font_dec_btn, font_inc_btn, theme_btn, zen_btn, rand_btn):
-        hdr.addWidget(w)
-    layout.addWidget(hero)
-
-    # --- Illuminated Spotlight Reading Card ---
-    spot = QFrame()
-    spot.setObjectName("spotlight")
-    slay = QVBoxLayout(spot)
-    slay.setContentsMargins(28, 22, 28, 18)
-    slay.setSpacing(10)
-
-    s_top_orn = QLabel("⸻  ✦  ⸻")
-    s_top_orn.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    s_m1 = QLabel("")
-    s_m1.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    s_m1.setWordWrap(True)
-    s_m1.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-
-    s_line = QFrame()
-    s_line.setObjectName("ornamentLine")
-
-    s_m2 = QLabel("")
-    s_m2.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    s_m2.setWordWrap(True)
-    s_m2.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-
-    s_attr = QLabel("— حکیم ابوالقاسم فردوسی · شاهنامه")
-    s_attr.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-    s_btns = QHBoxLayout()
-    s_btns.addStretch()
-    prev_btn = QPushButton("← بیت قبلی")
-    prev_btn.setObjectName("ghostBtn")
-    copy_btn = QPushButton("کپی بیت")
-    copy_btn.setObjectName("cyanBtn")
-    fav_btn = QPushButton("☆ نشان‌گذاری")
-    next_btn = QPushButton("بیت بعدی →")
-    next_btn.setObjectName("ghostBtn")
-    for w in (prev_btn, copy_btn, fav_btn, next_btn):
-        s_btns.addWidget(w)
-    s_btns.addStretch()
-
-    slay.addWidget(s_top_orn)
-    slay.addSpacing(4)
-    slay.addWidget(s_m1)
-    slay.addWidget(s_line)
-    slay.addWidget(s_m2)
-    slay.addWidget(s_attr)
-    slay.addSpacing(4)
-    slay.addLayout(s_btns)
-    layout.addWidget(spot)
-
-    # --- Controls panel (hidden in Zen Reading mode) ---
-    controls_box = QWidget()
-    c_lay = QVBoxLayout(controls_box)
-    c_lay.setContentsMargins(0, 0, 0, 0)
-    c_lay.setSpacing(10)
-
-    # Search row
-    filt = QHBoxLayout()
-    search = QLineEdit()
-    search.setPlaceholderText("جستجو در ۴۹٬۶۰۸ بیت شاهنامه (مثلاً: دانش، ایران، خرد، رستم، سیمرغ)...")
-    mode_box = QComboBox()
-    mode_box.addItems(["گزیدهٔ حکمت و ایستادگی", "همهٔ ابیات (جستجو)", "نشان‌شده‌ها ★"])
-    count_lbl = QLabel("")
-    filt.addWidget(search, 3)
-    filt.addWidget(mode_box, 1)
-    filt.addWidget(count_lbl)
-    c_lay.addLayout(filt)
-
-    # Quick topic filter chips
-    chips_row = QHBoxLayout()
-    chips_row.setSpacing(8)
-    chips_title = QLabel("موضوع:")
-    chips_row.addWidget(chips_title)
-    chip_buttons = []
-    for label, kw in TOPICS:
+    # --- Quick-Access Famous Stories Strip ---
+    quick_scroll = QScrollArea()
+    quick_scroll.setFixedHeight(40)
+    quick_scroll.setWidgetResizable(True)
+    quick_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    quick_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    quick_scroll.setFrameShape(QFrame.Shape.NoFrame)
+    q_host = QWidget()
+    q_lay = QHBoxLayout(q_host)
+    q_lay.setContentsMargins(0, 2, 0, 2)
+    q_lay.setSpacing(6)
+    q_tag = QLabel("داستان‌های ماندگار:")
+    q_tag.setStyleSheet("color: #ecc77e; font-size: 11.5px; font-weight: 700; padding-left: 4px;")
+    q_lay.addWidget(q_tag)
+    quick_btns = []
+    for needle, label in QUICK_STORIES:
         b = QPushButton(label)
-        b.setObjectName("chipBtn")
-        b.setCheckable(True)
-        b.setChecked(kw == "")
-        b.setProperty("kw", kw)
-        chip_buttons.append(b)
-        chips_row.addWidget(b)
-    chips_row.addStretch()
-    c_lay.addLayout(chips_row)
+        b.setObjectName("storyPill")
+        b.setCursor(Qt.CursorShape.PointingHandCursor)
+        b.clicked.connect(lambda _c, nd=needle: jump_to_book_keyword(nd))
+        quick_btns.append(b)
+        q_lay.addWidget(b)
+    q_lay.addStretch()
+    quick_scroll.setWidget(q_host)
+    outer.addWidget(quick_scroll)
 
-    # Card-based scrollable list of couplets
-    scroll = QScrollArea()
-    scroll.setWidgetResizable(True)
-    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-    list_host = QWidget()
-    list_lay = QVBoxLayout(list_host)
-    list_lay.setContentsMargins(2, 4, 8, 8)
-    list_lay.setSpacing(10)
-    scroll.setWidget(list_host)
-    c_lay.addWidget(scroll, 1)
+    # --- Main 3-Pane Splitter (Books | Stories | Reading Page) ---
+    splitter = QSplitter(Qt.Orientation.Horizontal)
 
-    more_btn = QPushButton("نمایش ابیات بیشتر")
-    more_btn.setObjectName("ghostBtn")
-    more_btn.setVisible(False)
-    c_lay.addWidget(more_btn)
+    # Pane 1: Eras + Books
+    books_pane = QFrame()
+    books_pane.setObjectName("paneBox")
+    bp_lay = QVBoxLayout(books_pane)
+    bp_lay.setContentsMargins(10, 10, 10, 10)
+    bp_lay.setSpacing(8)
+    bp_hdr = QLabel("۱. دوره‌ها و کتاب‌ها")
+    bp_hdr.setStyleSheet("color: #ecc77e; font-weight: 800; font-size: 13px;")
+    bp_lay.addWidget(bp_hdr)
 
-    layout.addWidget(controls_box, 1)
+    era_row1 = QHBoxLayout()
+    era_row1.setSpacing(5)
+    era_row2 = QHBoxLayout()
+    era_row2.setSpacing(5)
+    era_buttons = {}
+    for idx, (eid, elabel) in enumerate(ERAS):
+        eb = QPushButton(elabel)
+        eb.setObjectName("chipBtn")
+        eb.setCheckable(True)
+        eb.setChecked(eid == "all")
+        eb.clicked.connect(lambda _c, e=eid: select_era(e))
+        era_buttons[eid] = eb
+        (era_row1 if idx < 3 else era_row2).addWidget(eb)
+    bp_lay.addLayout(era_row1)
+    bp_lay.addLayout(era_row2)
 
-    # Clickable card class
-    class CoupletCard(QFrame):
-        def __init__(self, pair, idx, active=False):
-            super().__init__()
-            self.pair = pair
-            self.idx = idx
-            self.setObjectName("coupletCard")
-            self.setCursor(Qt.CursorShape.PointingHandCursor)
-            self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-            self.setProperty("active", "true" if active else "false")
+    books_list = QListWidget()
+    bp_lay.addWidget(books_list, 1)
 
-            t = THEMES[state["theme"]]
-            d = state["font_delta"]
-            lay = QHBoxLayout(self)
-            lay.setContentsMargins(16, 12, 16, 12)
-            lay.setSpacing(12)
+    # Pane 2: Stories within selected book (or search results)
+    stories_pane = QFrame()
+    stories_pane.setObjectName("paneBox")
+    sp_lay = QVBoxLayout(stories_pane)
+    sp_lay.setContentsMargins(10, 10, 10, 10)
+    sp_lay.setSpacing(8)
+    sp_hdr = QLabel("۲. فهرست داستان‌ها")
+    sp_hdr.setStyleSheet("color: #6fd6e8; font-weight: 800; font-size: 13px;")
+    sp_lay.addWidget(sp_hdr)
+    stories_list = QListWidget()
+    sp_lay.addWidget(stories_list, 1)
 
-            badge = QLabel("★" if key_of(pair) in favs else f"{idx + 1}")
-            badge.setFixedWidth(34)
-            badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            badge.setStyleSheet(
-                f"color: {t['accent']}; font-weight: 800; font-size: {14 + max(0, d // 2)}px;"
-            )
-            lay.addWidget(badge)
+    # Pane 3: Reading Room
+    reader_pane = QFrame()
+    reader_pane.setObjectName("paneBox")
+    rp_lay = QVBoxLayout(reader_pane)
+    rp_lay.setContentsMargins(12, 10, 12, 10)
+    rp_lay.setSpacing(8)
 
-            col = QVBoxLayout()
-            col.setSpacing(4)
-            l1 = QLabel(pair[0])
-            l1.setWordWrap(True)
-            l1.setStyleSheet(
-                f"color: {t['text1']}; font-size: {15 + d}px; font-weight: 700;"
-            )
-            l2 = QLabel(pair[1])
-            l2.setWordWrap(True)
-            l2.setStyleSheet(
-                f"color: {t['text2']}; font-size: {14 + d}px; font-weight: 500;"
-            )
-            col.addWidget(l1)
-            col.addWidget(l2)
-            lay.addLayout(col, 1)
+    r_top = QHBoxLayout()
+    r_crumb = QLabel("کتابخانهٔ شاهنامه")
+    r_crumb.setStyleSheet("color: #ecc77e; font-weight: 800; font-size: 13.5px;")
+    r_top.addWidget(r_crumb, 1)
+    prev_btn = QPushButton("← قبلی")
+    next_btn = QPushButton("بعدی →")
+    fav_btn = QPushButton("☆ نشان")
+    copy_btn = QPushButton("کپی متن")
+    for w in (prev_btn, next_btn, fav_btn, copy_btn):
+        r_top.addWidget(w)
+    rp_lay.addLayout(r_top)
 
-        def mousePressEvent(self, event):
-            if event.button() == Qt.MouseButton.LeftButton:
-                show_couplet(self.pair)
-                copy_btn.setText("کپی بیت")
-                highlight_active()
-            super().mousePressEvent(event)
+    reader = QTextBrowser()
+    reader.setObjectName("reader")
+    reader.setOpenExternalLinks(False)
+    rp_lay.addWidget(reader, 1)
 
-    def apply_visuals():
+    splitter.addWidget(books_pane)
+    splitter.addWidget(stories_pane)
+    splitter.addWidget(reader_pane)
+    splitter.setSizes([255, 290, 660])
+    outer.addWidget(splitter, 1)
+
+    def apply_theme():
         t = THEMES[state["theme"]]
-        d = state["font_delta"]
-        app.setStyleSheet(build_stylesheet(t, d))
-        title_lbl.setStyleSheet(f"font-size: {19 + min(3, d // 2)}px; font-weight: 800; color: {t['accent']};")
-        sub_lbl.setStyleSheet(f"color: {t['muted']}; font-size: 12px;")
-        chips_title.setStyleSheet(f"color: {t['muted']}; font-size: 12px; font-weight: 700;")
-        count_lbl.setStyleSheet(f"color: {t['accent']}; font-size: 12px; font-weight: 700; padding: 0 8px;")
-        s_top_orn.setStyleSheet(f"color: {t['accent']}; font-size: 13px; letter-spacing: 2px;")
-        s_m1.setStyleSheet(
-            f"font-size: {(29 if state['zen'] else 23) + d}px; font-weight: 800; color: {t['text1']}; padding: 4px 0;"
-        )
-        s_m2.setStyleSheet(
-            f"font-size: {(27 if state['zen'] else 21) + d}px; font-weight: 700; color: {t['text2']}; padding: 4px 0;"
-        )
-        s_attr.setStyleSheet(f"color: {t['muted']}; font-size: {12 + max(0, d // 2)}px;")
-        theme_btn.setText("◐ " + ("کاغذ کهن" if state["theme"] == "midnight" else "شبانه"))
+        app.setStyleSheet(build_qss(t))
+        theme_btn.setText("◐ کاغذ کهن" if state["theme"] == "midnight" else "◐ شبانه")
+        if state["story_id"] is not None:
+            render_story(state["story_id"], highlight_q=search_edit.text().strip())
 
-    def highlight_active():
-        cur_k = key_of(state["current"])
-        for card in state["cards"]:
-            is_act = key_of(card.pair) == cur_k
-            card.setProperty("active", "true" if is_act else "false")
-            card.style().unpolish(card)
-            card.style().polish(card)
-
-    def show_couplet(pair):
-        state["current"] = pair
-        s_m1.setText(pair[0])
-        s_m2.setText(pair[1])
-        fav_btn.setText("★ حذف نشان" if key_of(pair) in favs else "☆ نشان‌گذاری")
-
-    def clear_cards():
-        state["cards"] = []
-        while list_lay.count():
-            item = list_lay.takeAt(0)
-            w = item.widget()
-            if w is not None:
-                w.deleteLater()
-
-    def compute_hits():
-        q = search.text().strip()
-        kw = state["topic"]
-        mode = mode_box.currentIndex()
-        if mode == 0:
-            src = featured
-        elif mode == 2:
-            src = [tuple(k.split("\t", 1)) for k in sorted(favs) if "\t" in k]
-        else:
-            src = corpus
-
-        query_terms = [x for x in (q, kw) if x]
-        if query_terms:
-            hits = [p for p in src if all((term in p[0] or term in p[1]) for term in query_terms)]
-            if mode == 0 and not hits:
-                hits = [p for p in corpus if all((term in p[0] or term in p[1]) for term in query_terms)]
-        else:
-            hits = src
-        return hits
-
-    def render_cards(reset_limit=True):
-        if reset_limit:
-            state["limit"] = 48
-        hits = compute_hits()
-        state["hits"] = hits
-        clear_cards()
-        shown = hits[: state["limit"]]
-        if not shown:
-            empty = QLabel("بیتی با این عبارت پیدا نشد. کلیدواژه یا فیلتر دیگری را امتحان کنید.")
-            empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            empty.setStyleSheet(f"color: {THEMES[state['theme']]['muted']}; padding: 36px; font-size: 14px;")
-            list_lay.addWidget(empty)
-        else:
-            cur_k = key_of(state["current"])
-            for i, p in enumerate(shown):
-                c = CoupletCard(p, i, active=(key_of(p) == cur_k))
-                state["cards"].append(c)
-                list_lay.addWidget(c)
-        list_lay.addStretch()
-
-        remaining = len(hits) - len(shown)
-        if remaining > 0:
-            more_btn.setText(f"نمایش ۴۸ بیت دیگر ({remaining:,} باقی‌مانده)")
-            more_btn.setVisible(True)
-        else:
-            more_btn.setVisible(False)
-        count_lbl.setText(f"{len(hits):,} بیت")
-
-    def step_couplet(delta):
-        pool = state["hits"] or featured or corpus
-        if not pool:
+    def render_story(story_id: int, highlight_q: str = ""):
+        row = con.execute(
+            """
+            SELECT s.id, s.title, s.meter, s.verse_count, b.id, b.short_title, b.era
+            FROM stories s JOIN books b ON b.id = s.book_id
+            WHERE s.id = ?
+            """,
+            (story_id,),
+        ).fetchone()
+        if not row:
             return
-        try:
-            idx = pool.index(state["current"])
-            nxt = pool[(idx + delta) % len(pool)]
-        except ValueError:
-            nxt = pool[0]
-        show_couplet(nxt)
-        copy_btn.setText("کپی بیت")
-        highlight_active()
+        sid, stitle, meter, vcount, bid, bshort, era = row
+        state["story_id"] = sid
+        state["book_id"] = bid
+        prefs["last_story_id"] = sid
+        save_prefs(prefs)
 
-    def on_copy():
-        p = state["current"]
-        QApplication.clipboard().setText(f"{p[0]}\n{p[1]}\n— حکیم ابوالقاسم فردوسی · شاهنامه")
-        copy_btn.setText("✓ کپی شد")
-        QTimer.singleShot(1800, lambda: copy_btn.setText("کپی بیت"))
+        fav_btn.setText("★ نشان‌شده" if sid in fav_stories else "☆ نشان")
+        era_fa = ERA_LABELS.get(era, "")
+        r_crumb.setText(f"{era_fa}  /  {bshort}  /  {stitle}")
+
+        verses = con.execute(
+            "SELECT ord, m1, m2 FROM verses WHERE story_id = ? ORDER BY ord",
+            (sid,),
+        ).fetchall()
+
+        t = THEMES[state["theme"]]
+        fs = state["font_size"]
+        hq = highlight_q.strip()
+
+        def hl(txt: str) -> str:
+            esc = html.escape(txt)
+            if hq and hq in txt:
+                esc_q = html.escape(hq)
+                return esc.replace(
+                    esc_q,
+                    f"<span style='background:{t['gold']};color:#161006;font-weight:800;'>{esc_q}</span>",
+                )
+            return esc
+
+        meter_html = f"<div style='color:{t['muted']};font-size:{max(11, fs-6)}px;margin-top:4px;'>وزن: {html.escape(meter)} · {fa_num(vcount)} بیت</div>" if meter else f"<div style='color:{t['muted']};font-size:{max(11, fs-6)}px;margin-top:4px;'>{fa_num(vcount)} بیت</div>"
+
+        rows_html = []
+        for idx, (_ord, m1, m2) in enumerate(verses, 1):
+            bg = t["verse_alt"] if idx % 2 == 0 else "transparent"
+            rows_html.append(
+                f"""
+                <tr style="background-color:{bg};">
+                  <td style="padding:10px 14px; text-align:right; width:46%; color:{t['m1']}; font-size:{fs}px; font-weight:700; line-height:1.9;">{hl(m1)}</td>
+                  <td style="padding:10px 6px; text-align:center; width:8%; color:{t['muted']}; font-size:{max(10, fs-7)}px;">{fa_num(idx)}</td>
+                  <td style="padding:10px 14px; text-align:right; width:46%; color:{t['m2']}; font-size:{fs}px; font-weight:500; line-height:1.9;">{hl(m2)}</td>
+                </tr>
+                """
+            )
+
+        doc = f"""
+        <html dir="rtl">
+        <body style="font-family:'Vazirmatn','Noto Naskh Arabic',sans-serif; color:{t['text']}; margin:10px 18px;">
+          <div style="text-align:center; padding:16px 12px 18px 12px; border-bottom:2px solid {t['gold']}; margin-bottom:14px;">
+            <div style="color:{t['cyan']}; font-size:{max(11, fs-5)}px; font-weight:700;">{html.escape(era_fa)} · {html.escape(bshort)}</div>
+            <div style="color:{t['gold']}; font-size:{fs + 6}px; font-weight:800; margin-top:6px;">❖ {html.escape(stitle)} ❖</div>
+            {meter_html}
+          </div>
+          <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+            {''.join(rows_html)}
+          </table>
+          <div style="text-align:center; color:{t['muted']}; font-size:{max(11, fs-5)}px; padding:22px 0 10px 0; border-top:1px solid {t['border']}; margin-top:16px;">
+            — حکیم ابوالقاسم فردوسی · شاهنامه —
+          </div>
+        </body>
+        </html>
+        """
+        reader.setHtml(doc)
+        reader.verticalScrollBar().setValue(0)
+
+    def populate_books():
+        books_list.blockSignals(True)
+        books_list.clear()
+        era = state["era"]
+        if era == "fav":
+            if fav_stories:
+                placeholders = ",".join("?" for _ in fav_stories)
+                rows = con.execute(
+                    f"""
+                    SELECT DISTINCT b.id, b.short_title, b.story_count, b.verse_count
+                    FROM books b JOIN stories s ON s.book_id = b.id
+                    WHERE s.id IN ({placeholders})
+                    ORDER BY b.sort_order
+                    """,
+                    tuple(fav_stories),
+                ).fetchall()
+            else:
+                rows = []
+        elif era == "all":
+            rows = con.execute(
+                "SELECT id, short_title, story_count, verse_count FROM books ORDER BY sort_order"
+            ).fetchall()
+        else:
+            rows = con.execute(
+                "SELECT id, short_title, story_count, verse_count FROM books WHERE era = ? ORDER BY sort_order",
+                (era,),
+            ).fetchall()
+
+        target_row = 0
+        for idx, (bid, bshort, scount, vcount) in enumerate(rows):
+            it = QListWidgetItem(f"{bshort}\n   {fa_num(scount)} داستان · {fa_num(vcount)} بیت")
+            it.setData(Qt.ItemDataRole.UserRole, bid)
+            books_list.addItem(it)
+            if bid == state["book_id"]:
+                target_row = idx
+
+        books_list.blockSignals(False)
+        if rows:
+            books_list.setCurrentRow(target_row)
+            populate_stories(rows[target_row][0], keep_story=True)
+        else:
+            stories_list.clear()
+            sp_hdr.setText("۲. نشان‌شده‌ها")
+            reader.setHtml(
+                "<html dir='rtl'><body style='text-align:center;padding:50px;color:#9ab0ce;font-family:Vazirmatn;'>"
+                "<h3>هنوز داستانی را نشان‌گذاری نکرده‌اید</h3>"
+                "<p>در حال خواندن هر داستان، دکمهٔ «☆ نشان» را بزنید تا اینجا ذخیره شود.</p></body></html>"
+            )
+
+    def populate_stories(book_id: int, keep_story: bool = False):
+        stories_list.blockSignals(True)
+        stories_list.clear()
+        if state["era"] == "fav" and fav_stories:
+            placeholders = ",".join("?" for _ in fav_stories)
+            rows = con.execute(
+                f"SELECT id, title, verse_count FROM stories WHERE book_id = ? AND id IN ({placeholders}) ORDER BY sort_order",
+                (book_id, *tuple(fav_stories)),
+            ).fetchall()
+        else:
+            rows = con.execute(
+                "SELECT id, title, verse_count FROM stories WHERE book_id = ? ORDER BY sort_order",
+                (book_id,),
+            ).fetchall()
+
+        bshort = con.execute("SELECT short_title FROM books WHERE id = ?", (book_id,)).fetchone()
+        sp_hdr.setText(f"۲. داستان‌های {bshort[0] if bshort else ''} ({fa_num(len(rows))})")
+
+        target_row = 0
+        for idx, (sid, stitle, vc) in enumerate(rows):
+            star = "★ " if sid in fav_stories else ""
+            it = QListWidgetItem(f"{star}{stitle}\n   {fa_num(vc)} بیت")
+            it.setData(Qt.ItemDataRole.UserRole, sid)
+            stories_list.addItem(it)
+            if keep_story and sid == state["story_id"]:
+                target_row = idx
+
+        stories_list.blockSignals(False)
+        if rows:
+            stories_list.setCurrentRow(target_row)
+            render_story(rows[target_row][0])
+
+    def run_search():
+        q = search_edit.text().strip()
+        if not q:
+            if state["book_id"] is not None:
+                populate_stories(state["book_id"], keep_story=True)
+            return
+        like = f"%{q}%"
+        stories_list.blockSignals(True)
+        stories_list.clear()
+        title_hits = con.execute(
+            """
+            SELECT s.id, s.title, b.short_title, s.verse_count
+            FROM stories s JOIN books b ON b.id = s.book_id
+            WHERE s.title LIKE ? OR b.short_title LIKE ? OR b.title LIKE ?
+            ORDER BY b.sort_order, s.sort_order
+            LIMIT 60
+            """,
+            (like, like, like),
+        ).fetchall()
+        seen = set()
+        for sid, stitle, bshort, vc in title_hits:
+            seen.add(sid)
+            it = QListWidgetItem(f"📘 {stitle}\n   {bshort} · {fa_num(vc)} بیت")
+            it.setData(Qt.ItemDataRole.UserRole, sid)
+            stories_list.addItem(it)
+
+        verse_hits = con.execute(
+            """
+            SELECT DISTINCT s.id, s.title, b.short_title, v.m1
+            FROM verses v
+            JOIN stories s ON s.id = v.story_id
+            JOIN books b ON b.id = s.book_id
+            WHERE v.m1 LIKE ? OR v.m2 LIKE ?
+            LIMIT 80
+            """,
+            (like, like),
+        ).fetchall()
+        for sid, stitle, bshort, sample_m1 in verse_hits:
+            if sid in seen:
+                continue
+            seen.add(sid)
+            it = QListWidgetItem(f"❖ {stitle} ({bshort})\n   «{sample_m1}»")
+            it.setData(Qt.ItemDataRole.UserRole, sid)
+            stories_list.addItem(it)
+
+        sp_hdr.setText(f"نتایج جستجو برای «{q}» ({fa_num(stories_list.count())})")
+        stories_list.blockSignals(False)
+        if stories_list.count() > 0:
+            stories_list.setCurrentRow(0)
+            sid = stories_list.item(0).data(Qt.ItemDataRole.UserRole)
+            render_story(sid, highlight_q=q)
+
+    def select_era(eid: str):
+        state["era"] = eid
+        search_edit.clear()
+        for k, b in era_buttons.items():
+            b.setChecked(k == eid)
+        populate_books()
+
+    def jump_to_book_keyword(needle: str):
+        search_edit.clear()
+        row = con.execute(
+            "SELECT id FROM books WHERE short_title LIKE ? OR title LIKE ? ORDER BY sort_order LIMIT 1",
+            (f"%{needle}%", f"%{needle}%"),
+        ).fetchone()
+        if not row:
+            return
+        bid = row[0]
+        state["book_id"] = bid
+        state["era"] = "all"
+        for k, b in era_buttons.items():
+            b.setChecked(k == "all")
+        populate_books()
+        # Select first story in that book
+        populate_stories(bid, keep_story=False)
+
+    def step_story(delta: int):
+        if state["story_id"] is None:
+            return
+        cur = state["story_id"]
+        target = con.execute(
+            "SELECT id FROM stories WHERE id = ?", (cur + delta,)
+        ).fetchone()
+        if not target:
+            target = con.execute(
+                "SELECT id FROM stories ORDER BY id " + ("ASC" if delta > 0 else "DESC") + " LIMIT 1"
+            ).fetchone()
+        if target:
+            sid = target[0]
+            bid = con.execute("SELECT book_id FROM stories WHERE id = ?", (sid,)).fetchone()[0]
+            state["book_id"] = bid
+            state["story_id"] = sid
+            populate_books()
+            render_story(sid)
+
+    def on_random():
+        row = con.execute("SELECT id, book_id FROM stories ORDER BY RANDOM() LIMIT 1").fetchone()
+        if row:
+            sid, bid = row
+            state["era"] = "all"
+            for k, b in era_buttons.items():
+                b.setChecked(k == "all")
+            state["book_id"] = bid
+            state["story_id"] = sid
+            populate_books()
+            render_story(sid)
 
     def on_fav():
-        k = key_of(state["current"])
-        if k in favs:
-            favs.remove(k)
+        sid = state["story_id"]
+        if sid is None:
+            return
+        if sid in fav_stories:
+            fav_stories.remove(sid)
         else:
-            favs.add(k)
-        save_favs(favs)
-        show_couplet(state["current"])
-        render_cards(reset_limit=False)
+            fav_stories.add(sid)
+        prefs["fav_stories"] = sorted(fav_stories)
+        save_prefs(prefs)
+        fav_btn.setText("★ نشان‌شده" if sid in fav_stories else "☆ نشان")
+        if state["book_id"] is not None:
+            populate_stories(state["book_id"], keep_story=True)
 
-    def on_rand():
-        pool = state["hits"] if state["hits"] else (corpus if mode_box.currentIndex() == 1 else featured)
-        if pool:
-            show_couplet(random.choice(pool))
-            copy_btn.setText("کپی بیت")
-            highlight_active()
+    def on_copy():
+        sid = state["story_id"]
+        if sid is None:
+            return
+        row = con.execute("SELECT title FROM stories WHERE id = ?", (sid,)).fetchone()
+        vs = con.execute("SELECT m1, m2 FROM verses WHERE story_id = ? ORDER BY ord", (sid,)).fetchall()
+        txt = f"{row[0] if row else ''}\n\n" + "\n".join(f"{m1}  /  {m2}" for m1, m2 in vs) + "\n\n— حکیم ابوالقاسم فردوسی · شاهنامه"
+        QApplication.clipboard().setText(txt)
+        copy_btn.setText("✓ کپی شد")
+        QTimer.singleShot(1600, lambda: copy_btn.setText("کپی متن"))
+
+    def on_font(delta: int):
+        state["font_size"] = max(13, min(28, state["font_size"] + delta))
+        prefs["font_size"] = state["font_size"]
+        save_prefs(prefs)
+        apply_theme()
 
     def on_theme():
         state["theme"] = "parchment" if state["theme"] == "midnight" else "midnight"
         prefs["theme"] = state["theme"]
         save_prefs(prefs)
-        apply_visuals()
-        render_cards(reset_limit=False)
-
-    def on_font(delta):
-        state["font_delta"] = max(-2, min(6, state["font_delta"] + delta))
-        prefs["font_delta"] = state["font_delta"]
-        save_prefs(prefs)
-        apply_visuals()
-        render_cards(reset_limit=False)
+        apply_theme()
 
     def on_zen():
         state["zen"] = not state["zen"]
-        controls_box.setVisible(not state["zen"])
-        zen_btn.setText("◈ نمایش فهرست" if state["zen"] else "◈ حالت تمرکز")
-        if state["zen"]:
-            layout.addStretch(1)
-        else:
-            # Remove trailing stretch if added
-            last_idx = layout.count() - 1
-            item = layout.itemAt(last_idx)
-            if item is not None and item.spacerItem() is not None:
-                layout.takeAt(last_idx)
-        apply_visuals()
+        books_pane.setVisible(not state["zen"])
+        stories_pane.setVisible(not state["zen"])
+        quick_scroll.setVisible(not state["zen"])
+        zen_btn.setText("◈ خروج تمرکز" if state["zen"] else "◈ تمرکز")
 
-    def on_chip_click(clicked_btn):
-        state["topic"] = clicked_btn.property("kw")
-        for b in chip_buttons:
-            b.setChecked(b is clicked_btn)
-        render_cards(reset_limit=True)
-
-    for b in chip_buttons:
-        b.clicked.connect(lambda _chk, btn=b: on_chip_click(btn))
-
-    rand_btn.clicked.connect(on_rand)
-    copy_btn.clicked.connect(on_copy)
-    fav_btn.clicked.connect(on_fav)
-    prev_btn.clicked.connect(lambda: step_couplet(-1))
-    next_btn.clicked.connect(lambda: step_couplet(1))
-    theme_btn.clicked.connect(on_theme)
-    zen_btn.clicked.connect(on_zen)
-    font_dec_btn.clicked.connect(lambda: on_font(-1))
-    font_inc_btn.clicked.connect(lambda: on_font(1))
-    more_btn.clicked.connect(lambda: (state.update({"limit": state["limit"] + 48}), render_cards(reset_limit=False)))
-
+    books_list.currentItemChanged.connect(
+        lambda cur, _prev: populate_stories(cur.data(Qt.ItemDataRole.UserRole), keep_story=False) if cur else None
+    )
+    stories_list.currentItemChanged.connect(
+        lambda cur, _prev: render_story(cur.data(Qt.ItemDataRole.UserRole), highlight_q=search_edit.text().strip()) if cur else None
+    )
     search_timer = QTimer()
     search_timer.setSingleShot(True)
-    search_timer.setInterval(180)
-    search_timer.timeout.connect(lambda: render_cards(reset_limit=True))
-    search.textChanged.connect(lambda _: search_timer.start())
-    mode_box.currentIndexChanged.connect(lambda _: render_cards(reset_limit=True))
+    search_timer.setInterval(240)
+    search_timer.timeout.connect(run_search)
+    search_edit.textChanged.connect(lambda _: search_timer.start())
 
-    apply_visuals()
-    show_couplet(state["current"])
-    render_cards(reset_limit=True)
+    prev_btn.clicked.connect(lambda: step_story(-1))
+    next_btn.clicked.connect(lambda: step_story(1))
+    fav_btn.clicked.connect(on_fav)
+    copy_btn.clicked.connect(on_copy)
+    font_dec.clicked.connect(lambda: on_font(-2))
+    font_inc.clicked.connect(lambda: on_font(2))
+    theme_btn.clicked.connect(on_theme)
+    zen_btn.clicked.connect(on_zen)
+    rand_btn.clicked.connect(on_random)
+
+    # Restore last read story or open iconic beginning of Shahnameh
+    if prefs.get("last_story_id"):
+        r = con.execute("SELECT id, book_id FROM stories WHERE id = ?", (prefs["last_story_id"],)).fetchone()
+        if r:
+            state["story_id"], state["book_id"] = r[0], r[1]
+
+    apply_theme()
+    populate_books()
     win.setCentralWidget(root)
     win.show()
     sys.exit(app.exec())
