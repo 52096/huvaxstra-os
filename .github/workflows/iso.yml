@@ -3,15 +3,23 @@ name: generate-iso
 on:
   workflow_dispatch:
     inputs:
+      edition:
+        description: "Edition to build ISO from"
+        required: false
+        default: "huvax"
+        type: choice
+        options:
+          - huvax
+          - huvax-slim
       image_tag:
         description: "Image tag from GHCR to convert to ISO"
         required: false
         default: "latest"
         type: string
       release_tag:
-        description: "GitHub Release tag to publish ISO chunks under"
+        description: "GitHub Release tag (leave empty for auto: iso-latest / iso-slim-latest)"
         required: false
-        default: "iso-latest"
+        default: ""
         type: string
 
 jobs:
@@ -50,17 +58,41 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
 
+      - name: Resolve edition & release metadata
+        id: meta
+        run: |
+          EDITION="${{ inputs.edition || 'huvax' }}"
+          IMAGE_OWNER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
+          IMAGE_TAG="${{ inputs.image_tag || 'latest' }}"
+          if [ "$EDITION" = "huvax-slim" ]; then
+            ISO_NAME="huvax-slim.iso"
+            DEFAULT_REL="iso-slim-latest"
+            VOLID="HUVAX-SLIM"
+            TITLE="Huvax OS Slim Edition"
+          else
+            ISO_NAME="huvax-os.iso"
+            DEFAULT_REL="iso-latest"
+            VOLID="HUVAX-OS"
+            TITLE="Huvax OS"
+          fi
+          REL_TAG="${{ inputs.release_tag }}"
+          REL_TAG="${REL_TAG:-$DEFAULT_REL}"
+          echo "image_ref=ghcr.io/${IMAGE_OWNER}/${EDITION}:${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
+          echo "iso_name=${ISO_NAME}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${REL_TAG}" >> "$GITHUB_OUTPUT"
+          echo "volid=${VOLID}" >> "$GITHUB_OUTPUT"
+          echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
+
       - name: Generate Huvax OS ISO
         run: |
           mkdir -p ./iso-output
-          IMAGE_OWNER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
-          IMAGE_TAG="${{ inputs.image_tag || 'latest' }}"
-          IMAGE_REF="ghcr.io/${IMAGE_OWNER}/huvax:${IMAGE_TAG}"
-          echo "Generating ISO from ${IMAGE_REF}..."
+          IMAGE_REF="${{ steps.meta.outputs.image_ref }}"
+          ISO_NAME="${{ steps.meta.outputs.iso_name }}"
+          echo "Generating ${ISO_NAME} from ${IMAGE_REF}..."
           sudo bluebuild generate-iso \
             --output-dir ./iso-output \
             --variant kinoite \
-            --iso-name huvax-os.iso \
+            --iso-name "${ISO_NAME}" \
             -I podman \
             -R podman \
             image "${IMAGE_REF}"
@@ -69,7 +101,9 @@ jobs:
       - name: Rebrand ISO GRUB boot menu entries (best-effort)
         run: |
           set -euo pipefail
-          ISO_PATH="./iso-output/huvax-os.iso"
+          ISO_PATH="./iso-output/${{ steps.meta.outputs.iso_name }}"
+          TITLE="${{ steps.meta.outputs.title }}"
+          VOLID="${{ steps.meta.outputs.volid }}"
           TMP_PATCH="$(mktemp -d)"
           REBRAND_ARGS=()
           for cfg in "/EFI/BOOT/grub.cfg" "/boot/grub2/grub.cfg" "/boot/grub/grub.cfg"; do
@@ -77,9 +111,9 @@ jobs:
             local_cfg="${TMP_PATCH}/${base}"
             if xorriso -osirrox on -indev "$ISO_PATH" -extract "$cfg" "$local_cfg" 2>/dev/null; then
               sed -i -E \
-                -e 's/Install Fedora Linux [0-9]+( \([^)]*\))?/Install Huvax OS/g' \
-                -e 's/Test this media & install Fedora Linux [0-9]+( \([^)]*\))?/Test media \& install Huvax OS/g' \
-                -e 's/Troubleshooting -->/Huvax OS Troubleshooting -->/g' \
+                -e "s/Install Fedora Linux [0-9]+( \\([^)]*\\))?/Install ${TITLE}/g" \
+                -e "s/Test this media & install Fedora Linux [0-9]+( \\([^)]*\\))?/Test media \\& install ${TITLE}/g" \
+                -e "s/Troubleshooting -->/${TITLE} Troubleshooting -->/g" \
                 "$local_cfg"
               REBRAND_ARGS+=(-map "$local_cfg" "$cfg")
               echo "Patched ISO boot config: ${cfg}"
@@ -88,7 +122,7 @@ jobs:
           if [ "${#REBRAND_ARGS[@]}" -gt 0 ]; then
             sudo xorriso -indev "$ISO_PATH" -outdev "${ISO_PATH}.rebranded" \
               -boot_image any replay \
-              -volid "HUVAX-OS" \
+              -volid "${VOLID}" \
               "${REBRAND_ARGS[@]}" && sudo mv "${ISO_PATH}.rebranded" "$ISO_PATH" || echo "WARN: GRUB remaster skipped; keeping original ISO"
           else
             echo "INFO: No extractable grub.cfg entries found; keeping original ISO."
@@ -110,19 +144,19 @@ jobs:
       - name: Publish ISO chunks to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.release_tag || 'iso-latest' }}
-          name: Huvax OS Bootable ISO (${{ inputs.release_tag || 'iso-latest' }})
+          tag_name: ${{ steps.meta.outputs.release_tag }}
+          name: ${{ steps.meta.outputs.title }} Bootable ISO (${{ steps.meta.outputs.release_tag }})
           make_latest: true
           body: |
-            Bootable installer ISO for **Huvax OS** built from `ghcr.io/${{ github.repository_owner }}/huvax:${{ inputs.image_tag || 'latest' }}`.
+            Bootable installer ISO for **${{ steps.meta.outputs.title }}** built from `${{ steps.meta.outputs.image_ref }}`.
 
             Because GitHub Release assets are limited to 2 GB per file, the ISO is split into 1900 MB chunks.
 
             ### Reassemble & verify (Linux / macOS)
             ```bash
             sha256sum -c parts.sha256
-            cat huvax-os.iso.part-* > huvax-os.iso
-            sha256sum -c huvax-os.iso.sha256
+            cat ${{ steps.meta.outputs.iso_name }}.part-* > ${{ steps.meta.outputs.iso_name }}
+            sha256sum -c ${{ steps.meta.outputs.iso_name }}.sha256
             ```
           files: |
             iso-output/*.part-*
