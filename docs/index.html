@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HUVAX OS — سیستم‌عامل پیکسلی، ایمن و ایجنتیک</title>
+  <title>HUVAX OS v2.1 — سیستم‌عامل پیکسلی، ایمن، ایجنتیک و فارسی‌دوست</title>
+  <meta name="description" content="سیستم‌عامل تغییرناپذیر و امضاشده با Rust P2P (Huvax Link)، داشبورد ماتریکسی (huvax-hub)، ۱۶ مهارت ایجنتیک، شاهنامهٔ ۶۱کتاب آفلاین، ۶ منظرهٔ زندهٔ ایرانی و آرکید سگا." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://huvax.ir/" />
+  <meta property="og:title" content="HUVAX OS v2.1 — سیستم‌عامل ایمن، ایجنتیک و فارسی‌دوست هووخشتره" />
+  <meta property="og:description" content="یک Save Point شکست‌ناپذیر برای دانشجو، مهندس و پژوهشگر ایرانی: Huvax Link (P2P رمزنگاری‌شده با Rust)، huvax-hub ماتریکسی، ۱۶ مهارت هوش مصنوعی، شاهنامهٔ کامل آفلاین و ۶ منظرهٔ زندهٔ ایرانی." />
+  <meta property="og:image" content="https://huvax.ir/assets/wallpaper.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HUVAX OS v2.1 — هووخشتره" />
+  <meta name="twitter:description" content="Immutable, signed, agent-ready OS with Rust P2P (Huvax Link), Matrix TUI, 16 skills, 6 live Iranian scenes &amp; offline Shahnameh." />
+  <meta name="twitter:image" content="https://huvax.ir/assets/wallpaper.jpg" />
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <script src="assets/live-sky.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -935,10 +945,56 @@
       box-shadow: 0 0 12px rgba(111, 214, 232, 0.65);
     }
 
+    /* Edition Comparison Grid */
+    .ed-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .ed-card {
+      padding: 18px 20px;
+      background: rgba(8, 14, 28, 0.85);
+      border: 2px solid var(--line);
+    }
+    .ed-card.slim { border-color: var(--cyan); }
+    .ed-card.full { border-color: var(--gold); }
+    .ed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ed-list {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+      color: #cfe0f5;
+    }
+    .skill-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+      direction: ltr;
+      justify-content: flex-start;
+    }
+    .skill-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border: 1px solid rgba(111, 214, 232, 0.45);
+      background: rgba(111, 214, 232, 0.08);
+      color: var(--cyan-soft);
+    }
+
     @media (max-width: 900px) {
       .hero { grid-template-columns: 1fr; padding-top: 36px; }
       .cards-4 { grid-template-columns: repeat(2, 1fr); }
       .hud-grid { grid-template-columns: repeat(2, 1fr); }
+      .ed-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 520px) {
       .cards-4 { grid-template-columns: 1fr; }
@@ -1040,11 +1096,12 @@
         <span class="brand-title">HUVAX<span style="color:var(--pink)">.OS</span></span>
       </a>
       <nav class="nav-links">
+        <a href="#v21" style="color:var(--cyan)" data-fa="ویژگی‌های ۲.۱" data-en="V2.1">ویژگی‌های ۲.۱</a>
+        <a href="#heritage" data-fa="داستان نام" data-en="ORIGIN">داستان نام</a>
         <a href="#boot" data-fa="بوت" data-en="BOOT">بوت</a>
         <a href="#terminal" data-fa="ترمینال" data-en="TERMINAL">ترمینال</a>
-        <a href="#agentic" data-fa="ایجنتیک" data-en="AGENTIC">ایجنتیک</a>
+        <a href="#agentic" data-fa="۱۶ مهارت" data-en="16 SKILLS">۱۶ مهارت</a>
         <a href="#inventory" data-fa="ابزارها" data-en="TOOLS">ابزارها</a>
-        <a href="#v14" data-fa="ویژگی‌های ۲.۱" data-en="V2.1 NEW">ویژگی‌های ۲.۱</a>
         <a href="arcade-pro.html" style="color:var(--pink)" data-fa="🎮 بازی‌سنتر" data-en="🎮 ARCADE">🎮 بازی‌سنتر</a>
         <a href="#download" style="color:var(--gold-bright)" data-fa="⏳ به‌زودی" data-en="⏳ SOON">⏳ به‌زودی</a>
       </nav>
@@ -1154,132 +1211,11 @@
       </aside>
     </section>
 
-    <!-- WHY THE NAME HUVAX (HERITAGE) -->
-    <section id="heritage">
+    <!-- STAGE 01: V2.1 HIGHLIGHTS & LIVE SCENE SWITCHER (MOVED UP FOR 5-SEC IMPACT!) -->
+    <section id="v21">
       <div class="sec-head">
-        <span class="sec-tag" style="background:var(--gold-bright);">ORIGIN</span>
-        <h2 class="sec-title" data-fa="چرا اسم «هووخشتره» (Huvax)؟" data-en="Why the Name Huvax (Huvaxštra)?">چرا اسم «هووخشتره» (Huvax)؟</h2>
-      </div>
-      <div class="px-box" style="padding:24px;border-color:var(--gold);background:linear-gradient(135deg,rgba(24,22,36,0.88),rgba(11,18,34,0.88));">
-        <p style="font-size:16px;line-height:1.95;color:#f3efe6;margin-bottom:14px;" data-fa="&lt;strong style=&quot;color:var(--gold-bright)&quot;&gt;هووخشتره (Huvaxštra / Cyaxares)&lt;/strong&gt; پادشاه بزرگ و خردمند &lt;strong style=&quot;color:var(--cyan-soft)&quot;&gt;ماد&lt;/strong&gt; در ایران باستان (حدود ۶۲۵ تا ۵۸۵ پیش از میلاد) بود؛ بنیان‌گذار نخستین ارتش سازمان‌یافتهٔ ایران و معمار استقلال و اقتدار نخستین امپراتوری ایرانی." data-en="&lt;strong style=&quot;color:var(--gold-bright)&quot;&gt;Huvaxštra (Cyaxares)&lt;/strong&gt; was the visionary king of the ancient Iranian &lt;strong style=&quot;color:var(--cyan-soft)&quot;&gt;Medes&lt;/strong&gt; (c. 625–585 BCE)—architect of the first truly organized army in Iranian history and pillar of a proud, independent empire.">
-          <strong style="color:var(--gold-bright)">هووخشتره (Huvaxštra / Cyaxares)</strong> پادشاه بزرگ و خردمند <strong style="color:var(--cyan-soft)">ماد</strong> در ایران باستان (حدود ۶۲۵ تا ۵۸۵ پیش از میلاد) بود؛ بنیان‌گذار نخستین ارتش سازمان‌یافتهٔ ایران و معمار استقلال و اقتدار نخستین امپراتوری ایرانی.
-        </p>
-        <p style="font-size:15px;line-height:1.9;color:#cddcf0;margin-bottom:14px;" data-fa="نام او در پارسی باستان از دو بخش &lt;strong&gt;hu-&lt;/strong&gt; (نیک) و &lt;strong&gt;xšaθra&lt;/strong&gt; (فرمانروایی) ساخته شده و به معنی &lt;strong style=&quot;color:var(--mint)&quot;&gt;«فرمانروای نیک»&lt;/strong&gt; است. این نام برای ما افتخار است: همان نظم، استقلال، استراتژی و تاب‌آوری را در دنیای نرم‌افزار آوردیم — یک سیستم‌عامل مقاوم و آمادهٔ هوش مصنوعی برای نسل مهندس و دانشجوی ایرانی." data-en="In Old Persian, his name combines &lt;strong&gt;hu-&lt;/strong&gt; (good) and &lt;strong&gt;xšaθra&lt;/strong&gt; (sovereignty)—meaning &lt;strong style=&quot;color:var(--mint)&quot;&gt;“good ruler.”&lt;/strong&gt; We wear this heritage with pride, bringing that same discipline, independence, and resilience to modern computing.">
-          نام او در پارسی باستان از دو بخش <strong>hu-</strong> (نیک) و <strong>xšaθra</strong> (فرمانروایی) ساخته شده و به معنی <strong style="color:var(--mint)">«فرمانروای نیک»</strong> است. این نام برای ما افتخار است: همان نظم، استقلال، استراتژی و تاب‌آوری را در دنیای نرم‌افزار آوردیم — یک سیستم‌عامل مقاوم و آمادهٔ هوش مصنوعی برای نسل مهندس و دانشجوی ایرانی.
-        </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;direction:ltr;">
-          <span class="pill gold">Huvaxštra · Cyaxares</span>
-          <span class="pill">c. 625–585 BCE</span>
-          <span class="pill mint">hu- (نیک) + xšaθra (فرمانروایی)</span>
-          <span class="pill pink">Media · ایران باستان</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- BOOT MONITOR -->
-    <section id="boot">
-      <div class="sec-head">
-        <span class="sec-tag">STAGE 01</span>
-        <h2 class="sec-title" data-fa="انیمیشن بوت اختصاصی روی مانیتور CRT" data-en="Custom Boot Splash Preview">انیمیشن بوت اختصاصی روی مانیتور CRT</h2>
-      </div>
-      <div class="crt-monitor">
-        <div class="crt-screen">
-          <img id="bootGif" src="assets/boot-preview.gif" alt="Huvax OS Animated Boot Splash" />
-        </div>
-        <div class="crt-bar">
-          <div><span class="led" id="crtLed"></span><span id="crtStatus">PLYMOUTH: ACTIVE · 36 FRAMES · LUKS READY</span></div>
-          <button class="btn btn-sm" id="pauseBootBtn" type="button">TOGGLE CRT</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- INTERACTIVE TERMINAL -->
-    <section id="terminal">
-      <div class="sec-head">
-        <span class="sec-tag">STAGE 02</span>
-        <h2 class="sec-title" data-fa="ترمینال تعاملی ایجنتیک (کلیک کن یا تایپ کن!)" data-en="Interactive Agentic Terminal">ترمینال تعاملی ایجنتیک (کلیک کن یا تایپ کن!)</h2>
-      </div>
-      <div class="px-box terminal">
-        <div class="term-head">
-          <div class="term-dots">
-            <span class="dot r"></span>
-            <span class="dot y"></span>
-            <span class="dot g"></span>
-          </div>
-          <span class="term-title">student@huvax:~ — ujust playground</span>
-          <span style="font-size:11px;color:var(--mint)" class="px2-font">ONLINE</span>
-        </div>
-        <div class="term-chips">
-          <button class="chip" type="button" data-cmd="huvax-link id">huvax-link id</button>
-          <button class="chip" type="button" data-cmd="hub">hub</button>
-          <button class="chip" type="button" data-cmd="huvax-prodcheck --gate">huvax-prodcheck --gate</button>
-          <button class="chip" type="button" data-cmd="ujust setup-lab-mail">ujust setup-lab-mail</button>
-          <button class="chip" type="button" data-cmd="ujust guide --cli">ujust guide --cli</button>
-          <button class="chip" type="button" data-cmd="ujust verify-lab">ujust verify-lab</button>
-          <button class="chip" type="button" data-cmd="help">help</button>
-        </div>
-        <div class="term-body" id="termOut"></div>
-        <div class="term-input-row">
-          <span class="term-prompt">huvi@huvax:~$</span>
-          <input class="term-input" id="termInput" type="text" placeholder="type help or click a quest chip above..." autocomplete="off" />
-        </div>
-      </div>
-    </section>
-
-    <!-- AGENTIC SKILLS / BUFFS -->
-    <section id="agentic">
-      <div class="sec-head">
-        <span class="sec-tag">STAGE 03</span>
-        <h2 class="sec-title" data-fa="Skillهای داخلی ایجنت (Buffهای فعال!)" data-en="Built-in Agent Skills (Equipped Buffs)">Skillهای داخلی ایجنت (Buffهای فعال!)</h2>
-      </div>
-      <div class="cards-4">
-        <div class="px-box buff-card">
-          <div class="buff-icon">🛡️</div>
-          <div class="buff-name">huvax-os</div>
-          <p class="buff-desc" data-fa="قوانین هستهٔ تغییرناپذیر، آپدیت اتمیک، مسیرهای امن و ابزارهای پیش‌نصب سیستم." data-en="Immutable core rules, atomic updates, safe paths, and pre-installed runtimes.">قوانین هستهٔ تغییرناپذیر، آپدیت اتمیک، مسیرهای امن و ابزارهای پیش‌نصب سیستم.</p>
-        </div>
-        <div class="px-box buff-card">
-          <div class="buff-icon">🩺</div>
-          <div class="buff-name">huvax-diagnose</div>
-          <p class="buff-desc" data-fa="خواندن کرش‌ها، خطاهای بوت و سرویس‌های failed و پیشنهاد راه‌حل امن یا rollback." data-en="Reads crashes, boot errors, and failed units, proposing safe fixes or rollback.">خواندن کرش‌ها، خطاهای بوت و سرویس‌های failed و پیشنهاد راه‌حل امن یا rollback.</p>
-        </div>
-        <div class="px-box buff-card">
-          <div class="buff-icon">🧪</div>
-          <div class="buff-name">huvax-lab</div>
-          <p class="buff-desc" data-fa="راه‌اندازی حساب دانشجو، ریست خودکار هر بوت، کانتینر Kali و مجوزهای Wireshark/KVM." data-en="Student account setup, boot auto-reset, Kali container, and Wireshark/KVM groups.">راه‌اندازی حساب دانشجو، ریست خودکار هر بوت، کانتینر Kali و مجوزهای Wireshark/KVM.</p>
-        </div>
-        <div class="px-box buff-card">
-          <div class="buff-icon">🎨</div>
-          <div class="buff-name">huvax-theme</div>
-          <p class="buff-desc" data-fa="سفارشی‌سازی متنی فونت فارسی Vazirmatn، کیبورد us,ir و ظاهر دسکتاپ بدون شکستن هسته." data-en="Plaintext tweaks for Persian Vazirmatn font, us,ir layout, and desktop defaults.">سفارشی‌سازی متنی فونت فارسی Vazirmatn، کیبورد us,ir و ظاهر دسکتاپ بدون شکستن هسته.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- RPG INVENTORY (5 TRACKS) -->
-    <section id="inventory">
-      <div class="sec-head">
-        <span class="sec-tag">STAGE 04</span>
-        <h2 class="sec-title" data-fa="کوله‌پشتی ابزارهای آزمایشگاه (۵ شاخهٔ تخصصی)" data-en="CS Lab Inventory (5 Tracks)">کوله‌پشتی ابزارهای آزمایشگاه (۵ شاخهٔ تخصصی)</h2>
-      </div>
-      <div class="inv-tabs" id="invTabs">
-        <button class="inv-tab active" type="button" data-tab="dev" data-fa="01. برنامه‌نویسی" data-en="01. Dev &amp; Code">01. برنامه‌نویسی</button>
-        <button class="inv-tab" type="button" data-tab="net" data-fa="02. شبکه و VM" data-en="02. Network &amp; VM">02. شبکه و VM</button>
-        <button class="inv-tab" type="button" data-tab="sec" data-fa="03. امنیت و تست نفوذ" data-en="03. Security">03. امنیت و تست نفوذ</button>
-        <button class="inv-tab" type="button" data-tab="crypto" data-fa="04. رمزنگاری" data-en="04. Crypto">04. رمزنگاری</button>
-        <button class="inv-tab" type="button" data-tab="research" data-fa="05. پژوهش و پایان‌نامه" data-en="05. Research">05. پژوهش و پایان‌نامه</button>
-      </div>
-      <div class="px-box inv-panel">
-        <div id="invSummary" style="font-size:15px;color:#dbeafe;font-weight:500;"></div>
-        <div class="inv-items" id="invItems"></div>
-      </div>
-    </section>
-
-    <!-- V2.1 HIGHLIGHTS & LIVE SCENE SWITCHER -->
-    <section id="v14">
-      <div class="sec-head">
-        <span class="sec-tag" style="background:var(--cyan);">STAGE 05 · v2.1</span>
-        <h2 class="sec-title" data-fa="تازه‌های نسخهٔ ۲.۱ هووخشتره (کامل و Slim)" data-en="What's New in Huvax OS v2.1 (Full &amp; Slim)">تازه‌های نسخهٔ ۲.۱ هووخشتره (کامل و Slim)</h2>
+        <span class="sec-tag" style="background:var(--cyan);">STAGE 01 · v2.1</span>
+        <h2 class="sec-title" data-fa="همه‌چیز یکجا در نسخهٔ ۲.۱ هووخشتره" data-en="Everything in Huvax OS v2.1">همه‌چیز یکجا در نسخهٔ ۲.۱ هووخشتره</h2>
       </div>
       <div class="cards-4" style="margin-bottom:14px;">
         <div class="px-box buff-card">
@@ -1320,9 +1256,9 @@
           <p class="buff-desc" data-fa="سرور ایمیل داخلی Rust (Stalwart) و سرور کنفرانس کلاسی ۲۰+ نفره (LiveKit SFU) با یک دستور Podman." data-en="One-command rootless Podman lab servers: Stalwart mail (Rust) and LiveKit classroom SFU.">سرور ایمیل داخلی Rust (Stalwart) و سرور کنفرانس کلاسی ۲۰+ نفره (LiveKit SFU) با یک دستور Podman.</p>
         </div>
         <div class="px-box buff-card">
-          <div class="buff-icon">🪶</div>
-          <div class="buff-name">Full &amp; Slim Editions</div>
-          <p class="buff-desc" data-fa="نسخهٔ کامل برای آزمایشگاه آفلاین و نسخهٔ سبک Slim (~۴٫۵–۵٫۵ گیگابایت) برای دانلود سریع در ایران." data-en="Full all-in-one edition plus Slim (~4.5-5.5 GB) for fast downloads &amp; on-demand Distrobox toolchains.">نسخهٔ کامل برای آزمایشگاه آفلاین و نسخهٔ سبک Slim (~۴٫۵–۵٫۵ گیگابایت) برای دانلود سریع در ایران.</p>
+          <div class="buff-icon">📖</div>
+          <div class="buff-name">Huvax Guide</div>
+          <p class="buff-desc" data-fa="راهنمای دسکتاپی و CLI دوزبانه با جستجوی زنده، کپی و اجرای مستقیم دستورها روی ترمینال." data-en="Bilingual desktop &amp; CLI handbook with live search, one-click Copy, and Run-in-Terminal buttons.">راهنمای دسکتاپی و CLI دوزبانه با جستجوی زنده، کپی و اجرای مستقیم دستورها روی ترمینال.</p>
         </div>
       </div>
 
@@ -1340,15 +1276,187 @@
       </div>
     </section>
 
-    <!-- COMING SOON -->
+    <!-- WHY THE NAME HUVAX (HERITAGE) -->
+    <section id="heritage">
+      <div class="sec-head">
+        <span class="sec-tag" style="background:var(--gold-bright);">STAGE 02 · ORIGIN</span>
+        <h2 class="sec-title" data-fa="چرا اسم «هووخشتره» (Huvax)؟" data-en="Why the Name Huvax (Huvaxštra)?">چرا اسم «هووخشتره» (Huvax)؟</h2>
+      </div>
+      <div class="px-box" style="padding:24px;border-color:var(--gold);background:linear-gradient(135deg,rgba(24,22,36,0.88),rgba(11,18,34,0.88));">
+        <p style="font-size:16px;line-height:1.95;color:#f3efe6;margin-bottom:14px;" data-fa="&lt;strong style=&quot;color:var(--gold-bright)&quot;&gt;هووخشتره (Huvaxštra / Cyaxares)&lt;/strong&gt; پادشاه بزرگ و خردمند &lt;strong style=&quot;color:var(--cyan-soft)&quot;&gt;ماد&lt;/strong&gt; در ایران باستان (حدود ۶۲۵ تا ۵۸۵ پیش از میلاد) بود؛ بنیان‌گذار نخستین ارتش سازمان‌یافتهٔ ایران و معمار استقلال و اقتدار نخستین امپراتوری ایرانی." data-en="&lt;strong style=&quot;color:var(--gold-bright)&quot;&gt;Huvaxštra (Cyaxares)&lt;/strong&gt; was the visionary king of the ancient Iranian &lt;strong style=&quot;color:var(--cyan-soft)&quot;&gt;Medes&lt;/strong&gt; (c. 625–585 BCE)—architect of the first truly organized army in Iranian history and pillar of a proud, independent empire.">
+          <strong style="color:var(--gold-bright)">هووخشتره (Huvaxštra / Cyaxares)</strong> پادشاه بزرگ و خردمند <strong style="color:var(--cyan-soft)">ماد</strong> در ایران باستان (حدود ۶۲۵ تا ۵۸۵ پیش از میلاد) بود؛ بنیان‌گذار نخستین ارتش سازمان‌یافتهٔ ایران و معمار استقلال و اقتدار نخستین امپراتوری ایرانی.
+        </p>
+        <p style="font-size:15px;line-height:1.9;color:#cddcf0;margin-bottom:14px;" data-fa="نام او در پارسی باستان از دو بخش &lt;strong&gt;hu-&lt;/strong&gt; (نیک) و &lt;strong&gt;xšaθra&lt;/strong&gt; (فرمانروایی) ساخته شده و به معنی &lt;strong style=&quot;color:var(--mint)&quot;&gt;«فرمانروای نیک»&lt;/strong&gt; است. این نام برای ما افتخار است: همان نظم، استقلال، استراتژی و تاب‌آوری را در دنیای نرم‌افزار آوردیم — یک سیستم‌عامل مقاوم و آمادهٔ هوش مصنوعی برای نسل مهندس و دانشجوی ایرانی." data-en="In Old Persian, his name combines &lt;strong&gt;hu-&lt;/strong&gt; (good) and &lt;strong&gt;xšaθra&lt;/strong&gt; (sovereignty)—meaning &lt;strong style=&quot;color:var(--mint)&quot;&gt;“good ruler.”&lt;/strong&gt; We wear this heritage with pride, bringing that same discipline, independence, and resilience to modern computing.">
+          نام او در پارسی باستان از دو بخش <strong>hu-</strong> (نیک) و <strong>xšaθra</strong> (فرمانروایی) ساخته شده و به معنی <strong style="color:var(--mint)">«فرمانروای نیک»</strong> است. این نام برای ما افتخار است: همان نظم، استقلال، استراتژی و تاب‌آوری را در دنیای نرم‌افزار آوردیم — یک سیستم‌عامل مقاوم و آمادهٔ هوش مصنوعی برای نسل مهندس و دانشجوی ایرانی.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;direction:ltr;">
+          <span class="pill gold">Huvaxštra · Cyaxares</span>
+          <span class="pill">c. 625–585 BCE</span>
+          <span class="pill mint">hu- (نیک) + xšaθra (فرمانروایی)</span>
+          <span class="pill pink">Media · ایران باستان</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOT MONITOR -->
+    <section id="boot">
+      <div class="sec-head">
+        <span class="sec-tag">STAGE 03</span>
+        <h2 class="sec-title" data-fa="انیمیشن بوت اختصاصی روی مانیتور CRT" data-en="Custom Boot Splash Preview">انیمیشن بوت اختصاصی روی مانیتور CRT</h2>
+      </div>
+      <div class="crt-monitor">
+        <div class="crt-screen">
+          <img id="bootGif" src="assets/boot-preview.gif" alt="Huvax OS Animated Boot Splash" />
+        </div>
+        <div class="crt-bar">
+          <div><span class="led" id="crtLed"></span><span id="crtStatus">PLYMOUTH: ACTIVE · 36 FRAMES · LUKS READY</span></div>
+          <button class="btn btn-sm" id="pauseBootBtn" type="button">TOGGLE CRT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE TERMINAL -->
+    <section id="terminal">
+      <div class="sec-head">
+        <span class="sec-tag">STAGE 04</span>
+        <h2 class="sec-title" data-fa="ترمینال تعاملی ایجنتیک (کلیک کن یا تایپ کن!)" data-en="Interactive Agentic Terminal">ترمینال تعاملی ایجنتیک (کلیک کن یا تایپ کن!)</h2>
+      </div>
+      <div class="px-box terminal">
+        <div class="term-head">
+          <div class="term-dots">
+            <span class="dot r"></span>
+            <span class="dot y"></span>
+            <span class="dot g"></span>
+          </div>
+          <span class="term-title">student@huvax:~ — ujust playground</span>
+          <span style="font-size:11px;color:var(--mint)" class="px2-font">ONLINE</span>
+        </div>
+        <div class="term-chips">
+          <button class="chip" type="button" data-cmd="huvax-link id">huvax-link id</button>
+          <button class="chip" type="button" data-cmd="hub">hub</button>
+          <button class="chip" type="button" data-cmd="huvax-prodcheck --gate">huvax-prodcheck --gate</button>
+          <button class="chip" type="button" data-cmd="ujust setup-lab-mail">ujust setup-lab-mail</button>
+          <button class="chip" type="button" data-cmd="ujust guide --cli">ujust guide --cli</button>
+          <button class="chip" type="button" data-cmd="ujust agents">ujust agents</button>
+          <button class="chip" type="button" data-cmd="ujust verify-lab">ujust verify-lab</button>
+          <button class="chip" type="button" data-cmd="help">help</button>
+        </div>
+        <div class="term-body" id="termOut"></div>
+        <div class="term-input-row">
+          <span class="term-prompt">huvi@huvax:~$</span>
+          <input class="term-input" id="termInput" type="text" placeholder="type help or click a quest chip above..." autocomplete="off" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL 16 AUDITED AGENT SKILLS -->
+    <section id="agentic">
+      <div class="sec-head">
+        <span class="sec-tag" style="background:var(--mint);">STAGE 05 · 16 SKILLS</span>
+        <h2 class="sec-title" data-fa="۱۶ مهارت بازبینی‌شدهٔ داخلی (Buffهای فعال ایجنت!)" data-en="16 Audited Built-in Agent Skills">۱۶ مهارت بازبینی‌شدهٔ داخلی (Buffهای فعال ایجنت!)</h2>
+      </div>
+      <div class="cards-4">
+        <div class="px-box buff-card">
+          <div class="buff-icon">🛡️</div>
+          <div class="buff-name">Core &amp; OS (4)</div>
+          <p class="buff-desc" data-fa="شناخت هستهٔ تغییرناپذیر، عیب‌یابی خودکار، آزمایشگاه دانشجویی و تم دسکتاپ." data-en="Immutable core rules, diagnostics, auto-reset lab &amp; Persian theme defaults.">شناخت هستهٔ تغییرناپذیر، عیب‌یابی خودکار، آزمایشگاه دانشجویی و تم دسکتاپ.</p>
+          <div class="skill-pills">
+            <span class="skill-tag">huvax-os</span>
+            <span class="skill-tag">huvax-diagnose</span>
+            <span class="skill-tag">huvax-lab</span>
+            <span class="skill-tag">huvax-theme</span>
+          </div>
+        </div>
+        <div class="px-box buff-card">
+          <div class="buff-icon">🔐</div>
+          <div class="buff-name">Security &amp; Labs (4)</div>
+          <p class="buff-desc" data-fa="متدولوژی ۵مرحله‌ای تست اخلاقی با گیت تأیید اجباری و آزمایشگاه‌های ایزوله." data-en="5-phase ethical methodology with confirmation gate &amp; isolated lab harnesses.">متدولوژی ۵مرحله‌ای تست اخلاقی با گیت تأیید اجباری و آزمایشگاه‌های ایزوله.</p>
+          <div class="skill-pills">
+            <span class="skill-tag">huvax-security</span>
+            <span class="skill-tag">huvax-ethical-methodology</span>
+            <span class="skill-tag">huvax-pentestgpt</span>
+            <span class="skill-tag">huvax-shannon</span>
+          </div>
+        </div>
+        <div class="px-box buff-card">
+          <div class="buff-icon">⚙️</div>
+          <div class="buff-name">Engineering &amp; Audit (4)</div>
+          <p class="buff-desc" data-fa="مدیریت لینوکس اتمیک، قواعد Rust/TUI، ممیزی پیش از انتشار و طراحی مدار PCB." data-en="Immutable sysadmin, safe Rust/TUI, offline ProdCheck &amp; Kelvin PCB + MCP.">مدیریت لینوکس اتمیک، قواعد Rust/TUI، ممیزی پیش از انتشار و طراحی مدار PCB.</p>
+          <div class="skill-pills">
+            <span class="skill-tag">huvax-sysadmin</span>
+            <span class="skill-tag">huvax-rust</span>
+            <span class="skill-tag">huvax-prodcheck</span>
+            <span class="skill-tag">huvax-kelvin</span>
+          </div>
+        </div>
+        <div class="px-box buff-card">
+          <div class="buff-icon">📡</div>
+          <div class="buff-name">Comms &amp; Servers (4)</div>
+          <p class="buff-desc" data-fa="ارتباط P2P، انتقال امن SFTP، ایمیل داخلی Stalwart و کنفرانس کلاسی LiveKit." data-en="Serverless P2P, dual-pane SFTP, Stalwart lab mail &amp; LiveKit classroom SFU.">ارتباط P2P، انتقال امن SFTP، ایمیل داخلی Stalwart و کنفرانس کلاسی LiveKit.</p>
+          <div class="skill-pills">
+            <span class="skill-tag">huvax-link</span>
+            <span class="skill-tag">huvax-linuxscp</span>
+            <span class="skill-tag">huvax-lab-mail</span>
+            <span class="skill-tag">huvax-meet</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RPG INVENTORY (5 TRACKS) -->
+    <section id="inventory">
+      <div class="sec-head">
+        <span class="sec-tag">STAGE 06</span>
+        <h2 class="sec-title" data-fa="کوله‌پشتی ابزارهای آزمایشگاه (۵ شاخهٔ تخصصی)" data-en="CS Lab Inventory (5 Tracks)">کوله‌پشتی ابزارهای آزمایشگاه (۵ شاخهٔ تخصصی)</h2>
+      </div>
+      <div class="inv-tabs" id="invTabs">
+        <button class="inv-tab active" type="button" data-tab="dev" data-fa="01. برنامه‌نویسی" data-en="01. Dev &amp; Code">01. برنامه‌نویسی</button>
+        <button class="inv-tab" type="button" data-tab="net" data-fa="02. شبکه و P2P" data-en="02. Network &amp; P2P">02. شبکه و P2P</button>
+        <button class="inv-tab" type="button" data-tab="sec" data-fa="03. امنیت و ممیزی" data-en="03. Security">03. امنیت و ممیزی</button>
+        <button class="inv-tab" type="button" data-tab="crypto" data-fa="04. رمزنگاری" data-en="04. Crypto">04. رمزنگاری</button>
+        <button class="inv-tab" type="button" data-tab="research" data-fa="05. پژوهش و سخت‌افزار" data-en="05. Research &amp; EDA">05. پژوهش و سخت‌افزار</button>
+      </div>
+      <div class="px-box inv-panel">
+        <div id="invSummary" style="font-size:15px;color:#dbeafe;font-weight:500;"></div>
+        <div class="inv-items" id="invItems"></div>
+      </div>
+    </section>
+
+    <!-- FULL vs SLIM + COMING SOON -->
     <section id="download">
       <div class="sec-head">
-        <span class="sec-tag" style="background:var(--gold-bright);">LAUNCHING SOON</span>
-        <h2 class="sec-title" data-fa="انتشار عمومی — به‌زودی" data-en="Public Release — Coming Soon">انتشار عمومی — به‌زودی</h2>
+        <span class="sec-tag" style="background:var(--gold-bright);">STAGE 07 · LAUNCHING SOON</span>
+        <h2 class="sec-title" data-fa="مقایسهٔ نسخه‌ها و انتشار عمومی" data-en="Editions &amp; Public Release">مقایسهٔ نسخه‌ها و انتشار عمومی</h2>
       </div>
+
+      <div class="ed-grid">
+        <div class="px-box ed-card full">
+          <div class="ed-head">
+            <strong style="font-size:16px;color:var(--gold-bright);" data-fa="🏛️ نسخهٔ کامل (Full Edition)" data-en="🏛️ Full Edition">🏛️ نسخهٔ کامل (Full Edition)</strong>
+            <span class="pill gold">~7–9 GB</span>
+          </div>
+          <ul class="ed-list">
+            <li data-fa="✓ همهٔ ۴۰+ ابزار برنامه‌نویسی، شبکه، امنیت و پژوهش از لحظهٔ اول" data-en="✓ All 40+ CS, network, security &amp; research tools offline">✓ همهٔ ۴۰+ ابزار برنامه‌نویسی، شبکه، امنیت و پژوهش از لحظهٔ اول</li>
+            <li data-fa="✓ Huvax Link، huvax-hub، شاهنامهٔ ۶۱کتاب و ۶ منظرهٔ زنده" data-en="✓ Huvax Link, huvax-hub, 61-book Shahnameh &amp; 6 live scenes">✓ Huvax Link، huvax-hub، شاهنامهٔ ۶۱کتاب و ۶ منظرهٔ زنده</li>
+            <li data-fa="✓ مناسب آزمایشگاه‌های آفلاین دانشگاه و نصب کامل یک‌جا" data-en="✓ Best for offline university labs &amp; complete all-in-one setup">✓ مناسب آزمایشگاه‌های آفلاین دانشگاه و نصب کامل یک‌جا</li>
+          </ul>
+        </div>
+        <div class="px-box ed-card slim">
+          <div class="ed-head">
+            <strong style="font-size:16px;color:var(--cyan);" data-fa="🪶 نسخهٔ سبک (Slim Edition)" data-en="🪶 Slim Edition">🪶 نسخهٔ سبک (Slim Edition)</strong>
+            <span class="pill">~4.5–5.5 GB</span>
+          </div>
+          <ul class="ed-list">
+            <li data-fa="✓ دانلود سریع‌تر و نصب ایده‌آل روی ماشین مجازی (VM)" data-en="✓ Faster download &amp; ideal footprint for VMs">✓ دانلود سریع‌تر و نصب ایده‌آل روی ماشین مجازی (VM)</li>
+            <li data-fa="✓ شامل همهٔ اپ‌های اصلی هووخشتره + هر ۱۶ مهارت ایجنتیک" data-en="✓ Ships all signature Huvax apps + all 16 audited skills">✓ شامل همهٔ اپ‌های اصلی هووخشتره + هر ۱۶ مهارت ایجنتیک</li>
+            <li data-fa="✓ افزودن ابزارهای سنگین فقط در صورت نیاز با ujust setup-research / setup-dev" data-en="✓ Add heavy stacks on demand via ujust setup-research / setup-dev">✓ افزودن ابزارهای سنگین فقط در صورت نیاز با ujust setup-research / setup-dev</li>
+          </ul>
+        </div>
+      </div>
+
       <div class="px-box quest-box" style="border-color:var(--gold);">
-        <p style="margin-bottom:14px;font-size:16px;color:#fae7bd;font-weight:700;" data-fa="⏳ نسخه‌های کامل و سبک (Slim Edition) هووخشتره v2.1 در مرحلهٔ تست نهایی و آماده‌سازی برای انتشار عمومی هستند." data-en="⏳ Huvax OS v2.1 (Full &amp; Slim Editions) are undergoing final testing and polish.">
-          ⏳ نسخه‌های کامل و سبک (Slim Edition) هووخشتره v2.1 در مرحلهٔ تست نهایی و آماده‌سازی برای انتشار عمومی هستند.
+        <p style="margin-bottom:12px;font-size:16px;color:#fae7bd;font-weight:700;" data-fa="⏳ نسخه‌های کامل و سبک هووخشتره v2.1 در مرحلهٔ تست نهایی و آماده‌سازی برای انتشار عمومی هستند." data-en="⏳ Huvax OS v2.1 (Full &amp; Slim Editions) are undergoing final testing and polish.">
+          ⏳ نسخه‌های کامل و سبک هووخشتره v2.1 در مرحلهٔ تست نهایی و آماده‌سازی برای انتشار عمومی هستند.
         </p>
         <p style="margin-bottom:18px;font-size:14.5px;color:#cfe4fa;" data-fa="به‌زودی لینک دانلود مستقیم همین‌جا فعال می‌شود. فعلاً منظره‌های زندهٔ بالا را امتحان کن، ترمینال تعاملی را تست کن یا سری به بازی‌سنتر نوستالژیک هووخشتره بزن! ✨" data-en="Direct download links will appear right here soon. Meanwhile, try the 6 live horizons above, test the interactive terminal, or jump into Huvax Arcade! ✨">
           به‌زودی لینک دانلود مستقیم همین‌جا فعال می‌شود. فعلاً منظره‌های زندهٔ بالا را امتحان کن، ترمینال تعاملی را تست کن یا سری به بازی‌سنتر نوستالژیک هووخشتره بزن! ✨
@@ -1477,55 +1585,57 @@
     // RPG Inventory data
     const inventory = {
       dev: {
-        fa: 'محیط کامل برنامه‌نویسی سیستم، وب، بک‌اند و ابزارهای مدرن تایپ‌اسکریپت و بان:',
-        en: 'Complete systems, web, backend, and modern TypeScript / Bun developer stack:',
+        fa: 'محیط کامل برنامه‌نویسی سیستم، وب، بک‌اند و ابزارهای مدرن هووخشتره:',
+        en: 'Complete systems, web, backend, and signature Huvax developer stack:',
         items: [
-          ['TypeScript (tsc/tsx)', true], ['Bun', true], ['OpenCode v2', true],
-          ['Rust + Cargo', true], ['Go', true], ['Python 3', false],
-          ['GCC / G++', false], ['Clang / LLVM', false], ['GDB / LLDB', false],
-          ['Valgrind', false], ['CMake / Ninja', false], ['Java OpenJDK', false],
-          ['Node.js / npm', false], ['Neovim', false], ['tmux', false],
-          ['zsh', false], ['VS Code', false], ['DBeaver', false], ['Bruno', false]
+          ['huvax-hub (Matrix TUI)', true], ['Huvax Guide', true], ['OpenCode v2', true],
+          ['TypeScript (tsc/tsx)', true], ['Bun', true], ['Rust + Cargo', true],
+          ['Go', true], ['Python 3', false], ['GCC / G++', false],
+          ['Clang / LLVM', false], ['GDB / LLDB', false], ['Valgrind', false],
+          ['CMake / Ninja', false], ['Java OpenJDK', false], ['Node.js / npm', false],
+          ['Neovim', false], ['tmux', false], ['zsh', false], ['VS Code (Store)', false],
+          ['DBeaver (Store)', false], ['Bruno (Store)', false]
         ]
       },
       net: {
-        fa: 'تحلیل ترافیک، اسکن شبکه، VPN و مجازی‌سازی با شتاب سخت‌افزاری KVM:',
-        en: 'Packet analysis, network diagnostics, VPNs, and KVM hardware virtualization:',
+        fa: 'ارتباط بدون سرور P2P، سرورهای کلاسی، تحلیل ترافیک و مجازی‌سازی KVM:',
+        en: 'Serverless P2P comms, lab servers, packet analysis, and KVM virtualization:',
         items: [
-          ['Wireshark', true], ['Nmap', true], ['tcpdump', false],
-          ['Netcat', false], ['iperf3', false], ['mtr', false],
-          ['traceroute', false], ['socat', false], ['OpenVPN', false],
-          ['WireGuard', true], ['QEMU / KVM', true], ['libvirt', false],
-          ['virt-manager', false], ['Podman', true], ['Distrobox', true]
+          ['Huvax Link v2.0', true], ['Stalwart Mail (Rust)', true], ['LiveKit SFU', true],
+          ['LinuxSCP (Store)', true], ['Wireshark', true], ['Nmap', true],
+          ['tcpdump', false], ['iperf3', false], ['mtr', false],
+          ['socat', false], ['WireGuard', true], ['OpenVPN', false],
+          ['QEMU / KVM', true], ['Podman', true], ['Distrobox', true]
         ]
       },
       sec: {
-        fa: 'ابزارهای حسابرسی امنیتی، مهندسی معکوس و آزمایشگاه ایزولهٔ کالی لینوکس:',
-        en: 'Security auditing, reverse engineering, and isolated Kali Linux lab:',
+        fa: 'ابزارهای ممیزی پیش از انتشار، مهندسی معکوس و آزمایشگاه‌های ایزولهٔ امنیت:',
+        en: 'Offline pre-production auditing, reverse engineering, and isolated security labs:',
         items: [
-          ['Kali Lab (Distrobox)', true], ['Radare2', true], ['Binwalk', false],
-          ['sqlmap', true], ['OWASP ZAP', true], ['Steghide', false],
-          ['strace / ltrace', false], ['patchelf', false], ['John', false],
-          ['Hashcat', false], ['Hydra', false], ['Aircrack-ng', false],
-          ['Lynis', false], ['KeePassXC', false]
+          ['huvax-prodcheck (4,337)', true], ['Kali Lab (Distrobox)', true], ['PentestGPT (ujust)', true],
+          ['Shannon (ujust)', true], ['Radare2', true], ['Binwalk', false],
+          ['sqlmap', true], ['OWASP ZAP (Store)', true], ['Steghide', false],
+          ['strace / ltrace', false], ['John', false], ['Hashcat', false],
+          ['Hydra', false], ['Aircrack-ng', false], ['Lynis', false], ['KeePassXC (Store)', false]
         ]
       },
       crypto: {
         fa: 'کتابخانه‌ها و ابزارهای رمزنگاری کاربردی و مدیریت کلید و امضا:',
         en: 'Applied cryptography libraries, key management, and image signing:',
         items: [
+          ['Ed25519 + X25519', true], ['ChaCha20-Poly1305', true], ['Cosign Verified', true],
           ['OpenSSL', true], ['GnuPG 2', true], ['age', true],
-          ['Cosign Verified', true], ['GMP', false], ['MPFR', false],
-          ['libsodium', false], ['Crypto Shell', false]
+          ['GMP', false], ['MPFR', false], ['libsodium', false], ['Crypto Shell', false]
         ]
       },
       research: {
-        fa: 'تایپ‌ستینگ حرفه‌ای فارسی با LaTeX / XePersian، محاسبات علمی و مدیریت مقاله:',
-        en: 'Persian academic typesetting with LaTeX / XePersian, scientific computing, and notes:',
+        fa: 'پژوهش فارسی با XePersian، طراحی مدار چاپی و کتابخانهٔ آفلاین شاهنامه:',
+        en: 'Persian academic typesetting, Rust PCB design, and offline Shahnameh library:',
         items: [
-          ['XePersian + bidi', true], ['LaTeX', true], ['GNU Octave', false],
-          ['R', false], ['Graphviz', false], ['Pandoc', false],
-          ['Zotero', true], ['Obsidian', true], ['LibreOffice', false], ['Okular', false]
+          ['Shahnameh (61 Books)', true], ['Kelvin PCB + MCP (Store)', true], ['XePersian + bidi', true],
+          ['LaTeX', true], ['GNU Octave', false], ['R', false],
+          ['Graphviz', false], ['Pandoc', false], ['Zotero (Store)', true],
+          ['Obsidian (Store)', true], ['LibreOffice (Store)', false], ['Okular (Store)', false]
         ]
       }
     };
@@ -1615,12 +1725,13 @@
         '=== Huvax OS Tooling Check ===',
         '  [OK]   gcc, g++, clang, gdb, python3, go, rustc, cargo',
         '  [OK]   node, npm, tsc, tsx, bun, opencode',
-        '  [OK]   huvax-hub, huvax-guide, huvax-doctor, huvax-agent',
-        '  [OK]   huvax-store, huvax-arcade, huvax-shahnameh, huvax-beyt',
+        '  [OK]   huvax-hub, huvax-link, huvax-link-ui, huvax-guide',
+        '  [OK]   huvax-prodcheck, huvax-doctor, huvax-agent, huvax-store',
+        '  [OK]   huvax-arcade, huvax-shahnameh, huvax-beyt, huvax-tray',
         '  [OK]   wireshark, nmap, tcpdump, radare2, binwalk, sqlmap',
         '  [OK]   xelatex (XePersian), octave, R, pandoc',
         'Plymouth theme: huvax',
-        'Huvax skills: 4'
+        'Huvax skills: 16'
       ].join('\n'),
       'ujust agents': [
         '=== Huvax AI Agents ===',
@@ -1629,7 +1740,11 @@
         '  [LAZY]      codex      (run: huvax-agent install codex)',
         '  [LAZY]      gemini     (run: huvax-agent install gemini)',
         '',
-        'Skills linked: huvax-os huvax-diagnose huvax-lab huvax-theme'
+        'Skills linked (16 audited):',
+        '  huvax-os  huvax-diagnose  huvax-lab  huvax-theme',
+        '  huvax-security  huvax-ethical-methodology  huvax-pentestgpt  huvax-shannon',
+        '  huvax-sysadmin  huvax-rust  huvax-prodcheck  huvax-kelvin',
+        '  huvax-link  huvax-linuxscp  huvax-lab-mail  huvax-meet'
       ].join('\n'),
       'ujust diagnose-ai': [
         'Collecting diagnostic report -> /tmp/huvax-doctor-7f3k9a.txt',
