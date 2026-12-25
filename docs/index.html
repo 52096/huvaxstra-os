@@ -1044,7 +1044,7 @@
         <a href="#terminal" data-fa="ترمینال" data-en="TERMINAL">ترمینال</a>
         <a href="#agentic" data-fa="ایجنتیک" data-en="AGENTIC">ایجنتیک</a>
         <a href="#inventory" data-fa="ابزارها" data-en="TOOLS">ابزارها</a>
-        <a href="#v14" data-fa="ویژگی‌های ۱.۴" data-en="V1.4 NEW">ویژگی‌های ۱.۴</a>
+        <a href="#v14" data-fa="ویژگی‌های ۲.۱" data-en="V2.1 NEW">ویژگی‌های ۲.۱</a>
         <a href="arcade-pro.html" style="color:var(--pink)" data-fa="🎮 بازی‌سنتر" data-en="🎮 ARCADE">🎮 بازی‌سنتر</a>
         <a href="#download" style="color:var(--gold-bright)" data-fa="⏳ به‌زودی" data-en="⏳ SOON">⏳ به‌زودی</a>
       </nav>
@@ -1087,15 +1087,15 @@
 
         <div class="hud-grid">
           <div class="hud-stat">
-            <div class="hud-label"><span>HP</span><span>ROLLBACK</span></div>
+            <div class="hud-label"><span>SKILLS</span><span>16 AUDITED</span></div>
             <div class="hud-bar"><div class="hud-fill hp"></div></div>
           </div>
           <div class="hud-stat">
-            <div class="hud-label"><span>HUB</span><span>6 TABS</span></div>
+            <div class="hud-label"><span>LINK</span><span>RUST P2P</span></div>
             <div class="hud-bar"><div class="hud-fill mp"></div></div>
           </div>
           <div class="hud-stat">
-            <div class="hud-label"><span>SCENES</span><span>3 LIVE</span></div>
+            <div class="hud-label"><span>SCENES</span><span>6 LIVE</span></div>
             <div class="hud-bar"><div class="hud-fill xp"></div></div>
           </div>
           <div class="hud-stat">
@@ -1149,7 +1149,7 @@
           <rect x="5" y="15" width="2" height="1" fill="#bfa35e"/>
           <rect x="9" y="15" width="2" height="1" fill="#bfa35e"/>
         </svg>
-        <div class="mascot-name">HUVI-BOT v1.4</div>
+        <div class="mascot-name">HUVI-BOT v2.1</div>
         <div class="mascot-hint" data-fa="همراه ایجنتیک سیستم‌عامل هووخشتره" data-en="Your friendly OS companion sprite">همراه ایجنتیک سیستم‌عامل هووخشتره</div>
       </aside>
     </section>
@@ -1210,12 +1210,12 @@
           <span style="font-size:11px;color:var(--mint)" class="px2-font">ONLINE</span>
         </div>
         <div class="term-chips">
+          <button class="chip" type="button" data-cmd="huvax-link id">huvax-link id</button>
           <button class="chip" type="button" data-cmd="hub">hub</button>
+          <button class="chip" type="button" data-cmd="huvax-prodcheck --gate">huvax-prodcheck --gate</button>
+          <button class="chip" type="button" data-cmd="ujust setup-lab-mail">ujust setup-lab-mail</button>
           <button class="chip" type="button" data-cmd="ujust guide --cli">ujust guide --cli</button>
-          <button class="chip" type="button" data-cmd="huvax-beyt">huvax-beyt</button>
           <button class="chip" type="button" data-cmd="ujust verify-lab">ujust verify-lab</button>
-          <button class="chip" type="button" data-cmd="ujust diagnose-ai">ujust diagnose-ai</button>
-          <button class="chip" type="button" data-cmd="ujust kali-lab">ujust kali-lab</button>
           <button class="chip" type="button" data-cmd="help">help</button>
         </div>
         <div class="term-body" id="termOut"></div>
@@ -1275,32 +1275,67 @@
       </div>
     </section>
 
-    <!-- V1.4 HIGHLIGHTS -->
+    <!-- V2.1 HIGHLIGHTS & LIVE SCENE SWITCHER -->
     <section id="v14">
       <div class="sec-head">
-        <span class="sec-tag" style="background:var(--cyan);">STAGE 05 · v1.4</span>
-        <h2 class="sec-title" data-fa="تازه‌های نسخهٔ ۱.۴ هووخشتره" data-en="What's New in Huvax OS v1.4">تازه‌های نسخهٔ ۱.۴ هووخشتره</h2>
+        <span class="sec-tag" style="background:var(--cyan);">STAGE 05 · v2.1</span>
+        <h2 class="sec-title" data-fa="تازه‌های نسخهٔ ۲.۱ هووخشتره (کامل و Slim)" data-en="What's New in Huvax OS v2.1 (Full &amp; Slim)">تازه‌های نسخهٔ ۲.۱ هووخشتره (کامل و Slim)</h2>
       </div>
-      <div class="cards-4">
+      <div class="cards-4" style="margin-bottom:14px;">
         <div class="px-box buff-card">
-          <div class="buff-icon">🏛️</div>
-          <div class="buff-name">3 Live Scenes</div>
-          <p class="buff-desc" data-fa="رصدخانه هووخشتره، تخت جمشید و سی‌وسه‌پل با خورشید و ماه واقعی، شهاب‌سنگ، موج آب و بیت قابل جابه‌جایی." data-en="Observatory, Persepolis &amp; Si-o-Se-Pol with live sun/moon, shooting stars, ripples &amp; draggable quote.">رصدخانه هووخشتره، تخت جمشید و سی‌وسه‌پل با خورشید و ماه واقعی، شهاب‌سنگ، موج آب و بیت قابل جابه‌جایی.</p>
+          <div class="buff-icon">🔗</div>
+          <div class="buff-name">Huvax Link v2.0</div>
+          <p class="buff-desc" data-fa="ارتباط امن P2P بدون سرور با Rust (Ed25519 + X25519 + ChaCha20-Poly1305): چت، ارسال فایل SHA-256، تماس صوتی PipeWire و اتاق‌های گروهی." data-en="Serverless Rust E2EE P2P suite: chat, SHA-256 file drop, PipeWire voice calls, LAN discovery &amp; mesh rooms.">ارتباط امن P2P بدون سرور با Rust (Ed25519 + X25519 + ChaCha20-Poly1305): چت، ارسال فایل SHA-256، تماس صوتی PipeWire و اتاق‌های گروهی.</p>
         </div>
         <div class="px-box buff-card">
           <div class="buff-icon">🦀</div>
-          <div class="buff-name">huvax-hub (Rust)</div>
-          <p class="buff-desc" data-fa="داشبورد ترمینال سریع ۶ تبی (Home، Launch، Tools، Beyt، Doctor، Guide) با پایش زندهٔ CPU/RAM." data-en="Fast 6-tab Rust TUI command center with live CPU/RAM gauges, launcher, tool matrix &amp; Shahnameh.">داشبورد ترمینال سریع ۶ تبی (Home، Launch، Tools، Beyt، Doctor، Guide) با پایش زندهٔ CPU/RAM.</p>
-        </div>
-        <div class="px-box buff-card">
-          <div class="buff-icon">📖</div>
-          <div class="buff-name">Huvax Guide</div>
-          <p class="buff-desc" data-fa="راهنمای دسکتاپی و CLI دوزبانه با جستجوی زنده و دکمه‌های کپی و اجرای مستقیم دستورها." data-en="Bilingual desktop &amp; CLI handbook with live search, one-click Copy, and Run-in-Terminal buttons.">راهنمای دسکتاپی و CLI دوزبانه با جستجوی زنده و دکمه‌های کپی و اجرای مستقیم دستورها.</p>
+          <div class="buff-name">huvax-hub (Matrix)</div>
+          <p class="buff-desc" data-fa="داشبورد ترمینال ماتریکسی ۶ تبی با بارش دیجیتال زنده، گیج‌های CPU/RAM، لانچر و جستجوی شاهنامه." data-en="Matrix-phosphor 6-tab Rust TUI with live digital rain, gauges, launchpad, tool matrix &amp; Shahnameh.">داشبورد ترمینال ماتریکسی ۶ تبی با بارش دیجیتال زنده، گیج‌های CPU/RAM، لانچر و جستجوی شاهنامه.</p>
         </div>
         <div class="px-box buff-card">
           <div class="buff-icon">📜</div>
-          <div class="buff-name">Shahnameh Offline</div>
-          <p class="buff-desc" data-fa="بازطراحی ادبی ۴۹٬۶۰۸ بیت آفلاین فردوسی با دو تم شبانه/کاغذ کهن، فیلتر موضوعی و حالت تمرکز." data-en="Modern literary offline reader for 49,608 couplets with Midnight/Parchment themes &amp; Zen mode.">بازطراحی ادبی ۴۹٬۶۰۸ بیت آفلاین فردوسی با دو تم شبانه/کاغذ کهن، فیلتر موضوعی و حالت تمرکز.</p>
+          <div class="buff-name">Shahnameh (61 Books)</div>
+          <p class="buff-desc" data-fa="کتابخانهٔ کامل SQLite آفلاین: ۶۱ پادشاهی، ۷۷۷ داستان و ۴۹٬۶۱۰ بیت در چیدمان ۳ستونه با تم شبانه و کاغذ کهن." data-en="Structured offline SQLite library: 61 books, 777 stories &amp; 49,610 verses in a 3-pane RTL reader.">کتابخانهٔ کامل SQLite آفلاین: ۶۱ پادشاهی، ۷۷۷ داستان و ۴۹٬۶۱۰ بیت در چیدمان ۳ستونه با تم شبانه و کاغذ کهن.</p>
+        </div>
+        <div class="px-box buff-card">
+          <div class="buff-icon">🏛️</div>
+          <div class="buff-name">6 Live Scenes</div>
+          <p class="buff-desc" data-fa="رصدخانه هووخشتره، تخت جمشید، سی‌وسه‌پل، کوه دماوند، برج آزادی و خلیج فارس با خورشید و ماه واقعی." data-en="Observatory, Persepolis, Si-o-Se-Pol, Damavand, Azadi Tower &amp; Persian Gulf with real sun &amp; moon.">رصدخانه هووخشتره، تخت جمشید، سی‌وسه‌پل، کوه دماوند، برج آزادی و خلیج فارس با خورشید و ماه واقعی.</p>
+        </div>
+      </div>
+      <div class="cards-4" style="margin-bottom:16px;">
+        <div class="px-box buff-card">
+          <div class="buff-icon">🛡️</div>
+          <div class="buff-name">16 Audited Skills</div>
+          <p class="buff-desc" data-fa="۱۶ مهارت بازبینی‌شده شامل امنیت، Rust، متدولوژی اخلاقی، PentestGPT، Shannon، Sysadmin، LinuxSCP و Kelvin." data-en="16 audited text-only skills covering security, Rust, PentestGPT, Shannon, sysadmin, LinuxSCP &amp; Kelvin.">۱۶ مهارت بازبینی‌شده شامل امنیت، Rust، متدولوژی اخلاقی، PentestGPT، Shannon، Sysadmin، LinuxSCP و Kelvin.</p>
+        </div>
+        <div class="px-box buff-card">
+          <div class="buff-icon">✅</div>
+          <div class="buff-name">huvax-prodcheck</div>
+          <p class="buff-desc" data-fa="موتور کاملاً آفلاین ممیزی پیش از انتشار با ۴٬۳۳۷ چک و ۳۷۳ بلاکر بحرانی (برپایهٔ شاهد file:line)." data-en="Zero-dependency offline pre-production audit engine with 4,337 checks &amp; 373 release blockers.">موتور کاملاً آفلاین ممیزی پیش از انتشار با ۴٬۳۳۷ چک و ۳۷۳ بلاکر بحرانی (برپایهٔ شاهد file:line).</p>
+        </div>
+        <div class="px-box buff-card">
+          <div class="buff-icon">📬</div>
+          <div class="buff-name">Stalwart &amp; LiveKit</div>
+          <p class="buff-desc" data-fa="سرور ایمیل داخلی Rust (Stalwart) و سرور کنفرانس کلاسی ۲۰+ نفره (LiveKit SFU) با یک دستور Podman." data-en="One-command rootless Podman lab servers: Stalwart mail (Rust) and LiveKit classroom SFU.">سرور ایمیل داخلی Rust (Stalwart) و سرور کنفرانس کلاسی ۲۰+ نفره (LiveKit SFU) با یک دستور Podman.</p>
+        </div>
+        <div class="px-box buff-card">
+          <div class="buff-icon">🪶</div>
+          <div class="buff-name">Full &amp; Slim Editions</div>
+          <p class="buff-desc" data-fa="نسخهٔ کامل برای آزمایشگاه آفلاین و نسخهٔ سبک Slim (~۴٫۵–۵٫۵ گیگابایت) برای دانلود سریع در ایران." data-en="Full all-in-one edition plus Slim (~4.5-5.5 GB) for fast downloads &amp; on-demand Distrobox toolchains.">نسخهٔ کامل برای آزمایشگاه آفلاین و نسخهٔ سبک Slim (~۴٫۵–۵٫۵ گیگابایت) برای دانلود سریع در ایران.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Live Background Scene Switcher -->
+      <div class="px-box" style="padding:14px 16px;border-color:var(--gold);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:13px;font-weight:700;color:var(--gold-bright);" data-fa="🌌 پیش‌نمایش ۶ منظرهٔ زندهٔ ایرانی روی همین صفحه:" data-en="🌌 Preview all 6 Iranian live horizons on this page:">🌌 پیش‌نمایش ۶ منظرهٔ زندهٔ ایرانی روی همین صفحه:</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="sceneSwitcher">
+          <button class="btn btn-sm active" type="button" data-horizon="assets/horizon-layer.webp" data-fa="رصدخانه" data-en="Observatory">رصدخانه</button>
+          <button class="btn btn-sm" type="button" data-horizon="assets/horizon-persepolis.webp" data-fa="تخت جمشید" data-en="Persepolis">تخت جمشید</button>
+          <button class="btn btn-sm" type="button" data-horizon="assets/horizon-siosepol.webp" data-fa="سی‌وسه‌پل" data-en="Si-o-Se-Pol">سی‌وسه‌پل</button>
+          <button class="btn btn-sm" type="button" data-horizon="assets/horizon-damavand.webp" data-fa="دماوند" data-en="Damavand">دماوند</button>
+          <button class="btn btn-sm" type="button" data-horizon="assets/horizon-azadi.webp" data-fa="برج آزادی" data-en="Azadi">برج آزادی</button>
+          <button class="btn btn-sm" type="button" data-horizon="assets/horizon-persian-gulf.webp" data-fa="خلیج فارس" data-en="Persian Gulf">خلیج فارس</button>
         </div>
       </div>
     </section>
@@ -1312,15 +1347,15 @@
         <h2 class="sec-title" data-fa="انتشار عمومی — به‌زودی" data-en="Public Release — Coming Soon">انتشار عمومی — به‌زودی</h2>
       </div>
       <div class="px-box quest-box" style="border-color:var(--gold);">
-        <p style="margin-bottom:14px;font-size:16px;color:#fae7bd;font-weight:700;" data-fa="⏳ نسخهٔ کامل و آمادهٔ نصب Huvax OS در مرحلهٔ تست نهایی و آماده‌سازی برای انتشار عمومی است." data-en="⏳ The complete bootable Huvax OS release is currently undergoing final testing and polish.">
-          ⏳ نسخهٔ کامل و آمادهٔ نصب Huvax OS در مرحلهٔ تست نهایی و آماده‌سازی برای انتشار عمومی است.
+        <p style="margin-bottom:14px;font-size:16px;color:#fae7bd;font-weight:700;" data-fa="⏳ نسخه‌های کامل و سبک (Slim Edition) هووخشتره v2.1 در مرحلهٔ تست نهایی و آماده‌سازی برای انتشار عمومی هستند." data-en="⏳ Huvax OS v2.1 (Full &amp; Slim Editions) are undergoing final testing and polish.">
+          ⏳ نسخه‌های کامل و سبک (Slim Edition) هووخشتره v2.1 در مرحلهٔ تست نهایی و آماده‌سازی برای انتشار عمومی هستند.
         </p>
-        <p style="margin-bottom:18px;font-size:14.5px;color:#cfe4fa;" data-fa="به‌زودی لینک دانلود مستقیم نسخهٔ ۱.۴ همین‌جا فعال می‌شود. فعلاً می‌توانی ترمینال تعاملی بالا را امتحان کنی یا سری به بازی‌سنتر نوستالژیک هووخشتره بزنی! ✨" data-en="Direct download links for v1.4 will appear right here soon. Meanwhile, explore the interactive terminal above or jump into Huvax Arcade! ✨">
-          به‌زودی لینک دانلود مستقیم نسخهٔ ۱.۴ همین‌جا فعال می‌شود. فعلاً می‌توانی ترمینال تعاملی بالا را امتحان کنی یا سری به بازی‌سنتر نوستالژیک هووخشتره بزنی! ✨
+        <p style="margin-bottom:18px;font-size:14.5px;color:#cfe4fa;" data-fa="به‌زودی لینک دانلود مستقیم همین‌جا فعال می‌شود. فعلاً منظره‌های زندهٔ بالا را امتحان کن، ترمینال تعاملی را تست کن یا سری به بازی‌سنتر نوستالژیک هووخشتره بزن! ✨" data-en="Direct download links will appear right here soon. Meanwhile, try the 6 live horizons above, test the interactive terminal, or jump into Huvax Arcade! ✨">
+          به‌زودی لینک دانلود مستقیم همین‌جا فعال می‌شود. فعلاً منظره‌های زندهٔ بالا را امتحان کن، ترمینال تعاملی را تست کن یا سری به بازی‌سنتر نوستالژیک هووخشتره بزن! ✨
         </p>
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
           <span class="btn btn-ghost" style="cursor:default;opacity:0.9;">
-            <span data-fa="⏳ دانلود ISO — به‌زودی" data-en="⏳ ISO Download — Coming Soon">⏳ دانلود ISO — به‌زودی</span>
+            <span data-fa="⏳ دانلود ISO (Full / Slim) — به‌زودی" data-en="⏳ ISO Download (Full / Slim) — Coming Soon">⏳ دانلود ISO (Full / Slim) — به‌زودی</span>
           </span>
           <a class="btn btn-pink" href="arcade-pro.html">
             <span data-fa="🎮 ورود به بازی‌سنتر" data-en="🎮 Launch Huvax Arcade">🎮 ورود به بازی‌سنتر</span>
@@ -1526,31 +1561,49 @@
     const replies = {
       'help': [
         'Available demo commands:',
-        '  hub                    -> launch huvax-hub (6-tab Rust TUI)',
-        '  ujust guide --cli      -> print Huvax OS handbook in terminal',
-        '  huvax-beyt             -> print a random Ferdowsi couplet',
+        '  huvax-link id          -> show Ed25519 Huvax Number (HX-XXXX-XXXX)',
+        '  hub                    -> launch Matrix huvax-hub (6-tab Rust TUI)',
+        '  huvax-prodcheck --gate -> offline audit (4,337 checks, 373 blockers)',
+        '  ujust setup-lab-mail   -> deploy Stalwart Rust mail server (Podman)',
+        '  ujust guide --cli      -> print Huvax OS v2.1 handbook in terminal',
         '  ujust verify-lab       -> check installed CS & agentic tools',
-        '  ujust agents           -> list pre-installed & lazy-loaded agents',
-        '  ujust diagnose-ai      -> run doctor and hand report to opencode',
-        '  ujust kali-lab         -> enter isolated Kali Distrobox container',
-        '  ujust setup-local-ai   -> start local Ollama on 127.0.0.1:11434',
         '  clear                  -> clear terminal'
       ].join('\n'),
+      'huvax-link id': [
+        '=== Huvax Link v2.0 Identity ===',
+        '  Huvax Number: HX-4821-9034',
+        '  Cipher Suite: Ed25519 + X25519 + ChaCha20-Poly1305 + SHA-256',
+        '  LAN Beacon:   UDP 47800 | P2P TCP: 47801 | Voice: PipeWire',
+        '  Status:       Serverless & End-to-End Encrypted  🔒'
+      ].join('\n'),
+      'huvax-prodcheck --gate': [
+        '# Huvax ProdCheck — Offline Pre-Production Checklist',
+        '  Dataset: 4,337 checks | 373 critical release blockers',
+        '  [BLOCKER] security.core.17-release-gates.60ad8ae7 — Auth gate',
+        '  [BLOCKER] security.core.17-release-gates.dfda281c — Cross-user isolation',
+        '  Mode: 100% offline (file:line evidence required!)'
+      ].join('\n'),
+      'ujust setup-lab-mail': [
+        '=== Stalwart Lab Mail Server Ready (Podman) ===',
+        '  WebUI / JMAP: http://127.0.0.1:8080',
+        '  IMAP: 2143 | SMTP: 2587 | SMTPS: 2465 | IMAPS: 2993',
+        '  Engine: Rust · Rootless container · Persistent volumes'
+      ].join('\n'),
       'hub': [
-        '❖ HUVAX HUB · هووخشتره (Rust TUI — ratatui + crossterm)',
-        '  Tabs: [1] Home  [2] Launch  [3] Tools  [4] Beyt  [5] Doctor  [6] Guide',
-        '  CPU: 4.2%  |  RAM: 1.8 / 8.0 GiB  |  Toolchain: 40/40 ready',
-        '  Live companion: HUVI-BOT ready  ✨'
+        '◉ HUVAX::HUB // هووخشتره [v2.1] (Matrix Rust TUI)',
+        '  Tabs: [1]SYS [2]EXEC [3]ARSENAL [4]CODEX [5]DIAG [6]MANUAL',
+        '  Matrix Digital Rain: ACTIVE ([m] fullscreen screensaver)',
+        '  HUVI-BOT::ONLINE  |  49,610 Shahnameh verses indexed  ✨'
       ].join('\n'),
       'ujust guide --cli': [
-        '❖ Huvax OS Complete Handbook (v1.4)',
+        '❖ Huvax OS Complete Handbook (v2.1)',
         '  [1] Welcome & Heritage (Huvaxštra)',
-        '  [2] Quick Start & Live Wallpapers (Observatory / Persepolis / Si-o-Se-Pol)',
-        '  [3] Agentic Layer (OpenCode, doctor, Ollama)',
-        '  [4] Huvax Hub Rust TUI & RTL Konsole profile',
-        '  [5] CS, Security, Kali Lab & Research tools',
-        '  [6] Store, Arcade Pro & Offline Shahnameh (49,608 couplets)',
-        '  [7] Atomic Updates, Rollback & Troubleshooting',
+        '  [2] Quick Start & 6 Live Iranian Scenes',
+        '  [3] Agentic Layer (16 Audited Skills + ProdCheck + Ollama)',
+        '  [4] Matrix Huvax Hub Rust TUI & RTL Konsole profile',
+        '  [5] CS, Security, PentestGPT/Shannon, Stalwart & LiveKit',
+        '  [6] Huvax Link v2.0, Store (30 apps), Arcade & Shahnameh (61 books)',
+        '  [7] Atomic Updates, Slim Edition & Troubleshooting',
         '  [8] Command Cheatsheet — run `huvax-guide` for desktop app!'
       ].join('\n'),
       'huvax-beyt': [
@@ -1836,6 +1889,25 @@
       if (!reduceMotion && !seen) {
         startIntro();
       }
+    })();
+
+    // Interactive 6-scene Iranian horizon switcher on live-sky background
+    (function initSceneSwitcher() {
+      const wrap = document.getElementById('sceneSwitcher');
+      if (!wrap) return;
+      const btns = [...wrap.querySelectorAll('button[data-horizon]')];
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const src = btn.dataset.horizon;
+          btns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const img = document.querySelector('img.sky-horizon, img[src*="horizon-"]');
+          if (img) {
+            img.src = src;
+          }
+          blip(740, 0.05);
+        });
+      });
     })();
   </script>
 </body>
