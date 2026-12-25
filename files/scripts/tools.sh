@@ -52,8 +52,15 @@ HOME="$TMP_OPENCODE" bash -c 'curl -fsSL https://opencode.ai/v2/install | bash -
 install -m 0755 "${TMP_OPENCODE}/.opencode/bin/opencode" /usr/bin/opencode
 rm -rf "$TMP_OPENCODE"
 
-# Compile Huvax Hub (Rust TUI command center) and Huvax Link (Rust P2P suite), then clean build artifacts
-if command -v cargo &>/dev/null; then
+# Compile Huvax Hub (Rust TUI command center) and Huvax Link (Rust P2P suite), then clean build artifacts.
+# In Slim Edition where rust/cargo are not kept in the final image, install them temporarily and remove afterward.
+if [ -f /usr/src/huvax-hub/Cargo.toml ] || [ -f /usr/src/huvax-link/Cargo.toml ]; then
+    TEMP_RUST=0
+    if ! command -v cargo &>/dev/null; then
+        echo "Installing temporary rust/cargo toolchain for building Huvax Rust binaries..."
+        dnf -y install rust cargo
+        TEMP_RUST=1
+    fi
     export CARGO_HOME=/tmp/huvax-cargo
     if [ -f /usr/src/huvax-hub/Cargo.toml ]; then
         echo "Building huvax-hub (Rust TUI) into /usr/bin/huvax-hub..."
@@ -68,6 +75,11 @@ if command -v cargo &>/dev/null; then
         rm -rf /usr/src/huvax-link
     fi
     rm -rf /tmp/huvax-cargo
+    if [ "$TEMP_RUST" -eq 1 ]; then
+        echo "Removing temporary rust/cargo toolchain (Slim Edition hygiene)..."
+        dnf -y remove rust cargo || true
+        dnf clean all || true
+    fi
 fi
 
 # Expose built-in Huvax system skills to OpenCode and compatible agents for all new users

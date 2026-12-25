@@ -1,0 +1,26 @@
+name: bluebuild-slim
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  bluebuild-slim:
+    name: Build Huvax OS Slim Edition
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - name: Build Slim Image
+        uses: blue-build/github-action@v1.13
+        with:
+          recipe: recipe-slim.yml
+          cosign_private_key: ${{ secrets.SIGNING_SECRET }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          registry_token: ${{ github.token }}
+          maximize_build_space: true
+          chunkah: true

@@ -1,5 +1,5 @@
 {
-  "version": "1.3",
+  "version": "2.1",
   "apps": [
     {
       "id": "com.visualstudio.code",
@@ -188,6 +188,42 @@
       "category": "Research",
       "description": "Fast open-source Rust PCB designer compatible with KiCad 10 and AI MCP server.",
       "description_fa": "نرم‌افزار سریع و متن‌باز طراحی PCB با Rust، سازگار با KiCad 10 و سرور MCP هوش مصنوعی.",
+      "type": "ujust"
+    },
+    {
+      "id": "setup-lab-mail",
+      "name": "Stalwart Lab Mail (Podman)",
+      "name_fa": "سرور ایمیل داخلی Stalwart (Rust)",
+      "category": "Network",
+      "description": "All-in-one SMTP/IMAP/JMAP/CalDAV mail server in rootless Podman for LAN labs.",
+      "description_fa": "سرور ایمیل مدرن و Rust (SMTP/IMAP/JMAP) داخل کانتینر Podman برای شبکهٔ محلی و دانشگاه.",
+      "type": "ujust"
+    },
+    {
+      "id": "setup-meet",
+      "name": "LiveKit Classroom Meet (SFU)",
+      "name_fa": "سرور کنفرانس کلاسی LiveKit",
+      "category": "Network",
+      "description": "Optional SFU server in Podman for large 20+ student video classrooms.",
+      "description_fa": "سرور کنفرانس ویدیویی کلاسی داخل Podman برای کلاس‌های بیش از ۲۰ نفر.",
+      "type": "ujust"
+    },
+    {
+      "id": "setup-research",
+      "name": "Research Pack (XePersian + R + Octave)",
+      "name_fa": "بستهٔ پژوهش (XePersian، Octave و R)",
+      "category": "Research",
+      "description": "Install heavy academic typesetting & math tools in Distrobox (great for Slim Edition).",
+      "description_fa": "نصب ابزارهای سنگین پایان‌نامه و محاسبات علمی داخل Distrobox (عالی برای نسخهٔ Slim).",
+      "type": "ujust"
+    },
+    {
+      "id": "setup-dev",
+      "name": "Compilers Pack (C++/Go/Rust/Java)",
+      "name_fa": "بستهٔ کامپایلرها (C++، Go، Rust و Java)",
+      "category": "Dev",
+      "description": "Install heavy compiler toolchains in Distrobox (great for Slim Edition).",
+      "description_fa": "نصب کامپایلرهای سنگین داخل Distrobox بدون سنگین کردن هستهٔ سیستم.",
       "type": "ujust"
     },
     {

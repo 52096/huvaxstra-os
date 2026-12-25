@@ -299,10 +299,10 @@ def main():
     badges_row = QHBoxLayout()
     badges_row.setSpacing(6)
     for txt, obj in (
-        (f"v{data.get('version', '1.4')}", "goldPill"),
-        ("40+ Tools", "badgePill"),
-        ("49,608 Couplets", "badgePill"),
-        ("3 Live Scenes", "badgePill"),
+        ("v2.1", "goldPill"),
+        ("16 Skills", "badgePill"),
+        ("49,610 Verses", "badgePill"),
+        ("6 Live Scenes", "badgePill"),
     ):
         b = QLabel(txt)
         b.setObjectName(obj)

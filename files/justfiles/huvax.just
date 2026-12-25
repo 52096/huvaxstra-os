@@ -212,3 +212,75 @@ setup-local-ai:
             docker.io/ollama/ollama:latest
     fi
     echo "Ollama is running on http://127.0.0.1:11434 (pull a model with: podman exec -it ${CONTAINER_NAME} ollama pull qwen2.5-coder:7b)"
+
+# Deploy Stalwart (Rust mail & collaboration server) in Podman for internal LAN/lab mail
+[group('Huvax Lab Server')]
+setup-lab-mail:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    CONTAINER_NAME="huvax-stalwart"
+    if podman ps -a --format '{{ "{{" }}.Names{{ "}}" }}' | grep -qx "$CONTAINER_NAME"; then
+        podman start "$CONTAINER_NAME"
+    else
+        podman volume exists huvax-stalwart-etc || podman volume create huvax-stalwart-etc
+        podman volume exists huvax-stalwart-data || podman volume create huvax-stalwart-data
+        podman run -d --name "$CONTAINER_NAME" --restart unless-stopped \
+            -p 8080:8080 \
+            -p 2143:143 \
+            -p 2587:587 \
+            -p 2465:465 \
+            -p 2993:993 \
+            -v huvax-stalwart-etc:/opt/stalwart/etc:Z \
+            -v huvax-stalwart-data:/opt/stalwart/data:Z \
+            docker.io/stalwartlabs/stalwart:latest
+    fi
+    echo "=== Stalwart Lab Mail Server Ready ==="
+    echo "  WebUI / JMAP: http://127.0.0.1:8080"
+    echo "  IMAP/STARTTLS: 2143 | SMTP: 2587 | SMTPS: 2465 | IMAPS: 2993"
+    echo "  Initial admin logs: podman logs ${CONTAINER_NAME} | tail -n 30"
+    echo "  Skill reference: /usr/share/huvax/skills/huvax-lab-mail/SKILL.md"
+
+# Deploy LiveKit SFU container for large classroom video meetings (20+ students)
+[group('Huvax Lab Server')]
+setup-meet:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    CONTAINER_NAME="huvax-livekit"
+    if podman ps -a --format '{{ "{{" }}.Names{{ "}}" }}' | grep -qx "$CONTAINER_NAME"; then
+        podman start "$CONTAINER_NAME"
+    else
+        podman run -d --name "$CONTAINER_NAME" --restart unless-stopped \
+            -p 7880:7880 \
+            -p 7881:7881 \
+            -p 7882:7882/udp \
+            docker.io/livekit/livekit-server:latest \
+            --dev --bind 0.0.0.0
+    fi
+    echo "=== LiveKit Classroom SFU Ready ==="
+    echo "  Signaling API: ws://127.0.0.1:7880  (ICE TCP: 7881, WebRTC UDP: 7882)"
+    echo "  WARNING: --dev uses default devkey/secret for local/LAN testing only."
+    echo "  Skill reference: /usr/share/huvax/skills/huvax-meet/SKILL.md"
+
+# On-demand heavy Research toolbox (XeLaTeX/XePersian, Octave, R) via Distrobox (ideal for Slim Edition)
+[group('Huvax Slim Extras')]
+setup-research:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    BOX="huvax-research"
+    if ! distrobox list | grep -qw "$BOX"; then
+        distrobox create --name "$BOX" --image registry.fedoraproject.org/fedora:41 --yes
+    fi
+    distrobox enter "$BOX" -- bash -c "sudo dnf -y install texlive-scheme-medium texlive-xepersian texlive-bidi octave R graphviz pandoc"
+    echo "Research box ready! Enter anytime with: distrobox enter ${BOX}"
+
+# On-demand heavy Dev compilers toolbox (GCC/G++, Clang, Go, Rust, Java) via Distrobox (ideal for Slim Edition)
+[group('Huvax Slim Extras')]
+setup-dev:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    BOX="huvax-dev"
+    if ! distrobox list | grep -qw "$BOX"; then
+        distrobox create --name "$BOX" --image registry.fedoraproject.org/fedora:41 --yes
+    fi
+    distrobox enter "$BOX" -- bash -c "sudo dnf -y install gcc gcc-c++ clang llvm gdb lldb valgrind cmake ninja-build golang rust cargo java-latest-openjdk-devel"
+    echo "Dev box ready! Enter anytime with: distrobox enter ${BOX}"

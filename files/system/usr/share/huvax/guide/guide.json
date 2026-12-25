@@ -1,5 +1,5 @@
 {
-  "version": "1.4",
+  "version": "2.1",
   "title_fa": "راهنمای جامع سیستم‌عامل هووخشتره",
   "title_en": "Huvax OS Complete Handbook",
   "subtitle_fa": "سیستم‌عامل تغییرناپذیر، امن، ایجنتیک و فارسی‌دوست برای دانشگاه، برنامه‌نویسی، تست نفوذ و پژوهش",
@@ -60,8 +60,8 @@
         {
           "title_fa": "۲. منظره‌های زندهٔ ایرانی و شعر شاهنامه",
           "title_en": "2. Iranian Live Wallpapers & Quotes",
-          "body_fa": "روی دسکتاپ راست‌کلیک → Configure Desktop and Wallpaper را بزنید. می‌توانید بین «رصدخانه هووخشتره»، «تخت جمشید» و «سی‌وسه‌پل» جابه‌جا شوید، اندازه و جای بیت شاهنامه را عوض کنید یا با ماوس بکشیدش. کلیک روی آسمان شهاب‌سنگ می‌سازد!",
-          "body_en": "Right-click desktop → Configure Desktop and Wallpaper to switch between Observatory, Persepolis, and Si-o-Se-Pol, resize/reposition the Shahnameh card, or drag it freely. Click the open sky for shooting stars!"
+          "body_fa": "روی دسکتاپ راست‌کلیک → Configure Desktop and Wallpaper را بزنید. می‌توانید بین ۶ منظرهٔ زنده جابه‌جا شوید: «رصدخانه هووخشتره»، «تخت جمشید»، «سی‌وسه‌پل»، «کوه دماوند»، «برج آزادی» و «خلیج فارس» — همراه با خورشید و ماه واقعی، شهاب‌سنگ و کارت قابل جابه‌جایی شاهنامه!",
+          "body_en": "Right-click desktop → Configure Desktop and Wallpaper to switch among 6 live scenes: Observatory, Persepolis, Si-o-Se-Pol, Mount Damavand, Azadi Tower, and Persian Gulf—with real sun/moon, shooting stars, and draggable Shahnameh quote!"
         },
         {
           "title_fa": "۳. منوی اپلیکیشن‌های دسته‌بندی‌شده",
@@ -99,10 +99,10 @@
       "intro_en": "Huvax OS ships with native agentic coding CLIs, built-in OS skills, and isolated local LLM support via Ollama in Podman.",
       "cards": [
         {
-          "title_fa": "مهارت‌های آمادهٔ سیستم (Built-in Skills — ۱۴ مهارت)",
-          "title_en": "Built-in System Skills (14 Audited Skills)",
-          "body_fa": "چهارده مهارت متنی و بازبینی‌شده در /usr/share/huvax/skills/ قرار دارند و برای OpenCode و ایجنت‌های سازگار خودکار لینک شده‌اند: huvax-os، huvax-diagnose، huvax-lab، huvax-theme، huvax-security، huvax-rust، huvax-ethical-methodology، huvax-pentestgpt، huvax-shannon، huvax-sysadmin، huvax-prodcheck، huvax-linuxscp، huvax-kelvin و huvax-link.",
-          "body_en": "Fourteen audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, huvax-shannon, huvax-sysadmin, huvax-prodcheck, huvax-linuxscp, huvax-kelvin, and huvax-link."
+          "title_fa": "مهارت‌های آمادهٔ سیستم (Built-in Skills — ۱۶ مهارت)",
+          "title_en": "Built-in System Skills (16 Audited Skills)",
+          "body_fa": "شانزده مهارت متنی و بازبینی‌شده در /usr/share/huvax/skills/ قرار دارند و برای OpenCode و ایجنت‌های سازگار خودکار لینک شده‌اند: huvax-os، huvax-diagnose، huvax-lab، huvax-theme، huvax-security، huvax-rust، huvax-ethical-methodology، huvax-pentestgpt، huvax-shannon، huvax-sysadmin، huvax-prodcheck، huvax-linuxscp، huvax-kelvin، huvax-link، huvax-lab-mail و huvax-meet.",
+          "body_en": "Sixteen audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, huvax-shannon, huvax-sysadmin, huvax-prodcheck, huvax-linuxscp, huvax-kelvin, huvax-link, huvax-lab-mail, and huvax-meet."
         },
         {
           "title_fa": "عیب‌یابی هوشمند با HUVI-BOT",
@@ -209,6 +209,18 @@
           "body_en": "wireshark, tcpdump, nmap, iperf3, mtr, socat, wireguard-tools, openvpn, radare2, binwalk, sqlmap, john, hashcat, hydra, aircrack-ng, steghide, lynis, openssl, gnupg2, age."
         },
         {
+          "title_fa": "سرورهای اختیاری آزمایشگاه (v2.1: Stalwart و LiveKit)",
+          "title_en": "Optional Lab Servers (v2.1: Stalwart & LiveKit)",
+          "body_fa": "با دو دستور Podman بدون دستکاری هسته: سرور ایمیل مدرن Rust (Stalwart روی پورت‌های غیرحساس 8080/2143/2587/2465/2993) و سرور کنفرانس کلاسی LiveKit SFU برای کلاس‌های بیش از ۲۰ دانشجو (7880/7881/7882).",
+          "body_en": "One-command rootless Podman lab servers: Stalwart (Rust SMTP/IMAP/JMAP mail server on ports 8080/2143/2587/2465/2993) and LiveKit SFU for 20+ student video classes (7880/7881/7882)."
+        },
+        {
+          "title_fa": "نسخهٔ سبک (Slim Edition) و ابزارهای درخواستی",
+          "title_en": "Slim Edition & On-Demand Toolboxes",
+          "body_fa": "علاوه بر نسخهٔ کامل، نسخهٔ سبک huvax-slim (~۴٫۵ تا ۵٫۵ گیگابایت) تمام اپ‌های اصلی هووخشتره را دارد و ابزارهای سنگین را با ujust setup-research و ujust setup-dev داخل Distrobox اضافه می‌کند.",
+          "body_en": "Alongside Full Edition, huvax-slim (~4.5-5.5 GB) keeps all signature Huvax apps and adds heavy toolchains on demand via ujust setup-research and ujust setup-dev in Distrobox."
+        },
+        {
           "title_fa": "آزمایشگاه‌های ایجنتیک امنیت (PentestGPT و Shannon)",
           "title_en": "Isolated Agentic Security Labs (PentestGPT & Shannon)",
           "body_fa": "دو فریمورک آزمایشگاه امنیت به‌صورت اختیاری و خارج از هستهٔ OS با دستورهای ujust آماده شده‌اند: PentestGPT (تست ساختاریافته و CTF) و Shannon (بررسی جعبهٔ سفید وب‌اپ و API روی محیط staging). هر دو دارای گیت تأیید اجباری (مجوز کتبی، هدف دقیق و ایزوله‌سازی در کانتینر) هستند.",
@@ -232,6 +244,16 @@
           "cmd": "ujust kali-lab",
           "fa": "ساخت یا ورود به آزمایشگاه ایزولهٔ Kali Linux (Distrobox)",
           "en": "Enter isolated Kali Linux Distrobox lab"
+        },
+        {
+          "cmd": "ujust setup-lab-mail",
+          "fa": "راه‌اندازی سرور ایمیل داخلی Stalwart (Rust) داخل Podman",
+          "en": "Deploy Stalwart (Rust) mail server in rootless Podman"
+        },
+        {
+          "cmd": "ujust setup-meet",
+          "fa": "راه‌اندازی سرور کنفرانس کلاسی LiveKit SFU داخل Podman",
+          "en": "Deploy LiveKit SFU classroom video server in Podman"
         },
         {
           "cmd": "ujust prodcheck",

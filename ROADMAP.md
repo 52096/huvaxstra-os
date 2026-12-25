@@ -48,12 +48,11 @@ Planned features and polish items to implement after validating the first booted
 ## v1.3 — Cultural Heritage, Shahnameh & Slim Edition
 
 - [x] **Shahnameh Integration (شاهنامهٔ فردوسی)**
-  - Added full offline **Shahnameh** corpus (`49,608` normalized couplets + `18` curated wisdom/resilience couplets).
-  - Built **`huvax-shahnameh`** (searchable RTL PyQt6 reader in `HuvaxDark` with favorites & copy), **`huvax-beyt`** / `ujust beyt` (daily terminal greeting), `HUVI-BOT` tray notification & launcher, and subtle daily couplet overlay on the **`org.huvax.alive`** live wallpaper.
+  - Added full structured offline **Shahnameh** SQLite library (`61` books, `777` stories, `49,610` verses) + modern 3-pane RTL reader (`huvax-shahnameh`), `huvax-beyt`, and draggable desktop quote.
 
-- [ ] **Slim Edition (`recipes/recipe-slim.yml`)**
-  - Optional ~4.5–5.5 GB ISO for fast downloads and quick VM installs (<10 min).
-  - Move heavy packages (`texlive-scheme-medium`, `R`, `octave`, selected compilers) into on-demand `ujust` / Distrobox setup commands (`ujust setup-research`, `ujust setup-dev`).
+- [x] **Slim Edition (`recipes/recipe-slim.yml` + `build-slim.yml`)**
+  - Optional ~4.5–5.5 GB ISO/OCI image (`huvax-slim`) keeping all core Huvax apps (`huvax-hub`, `huvax-link`, `Huvax Guide`, `Huvax Store`, `Huvax Arcade`, `Shahnameh`, `16` skills).
+  - Moves heavy stacks (`texlive-scheme-medium`, `R`, `octave`, selected compilers) into on-demand Distrobox recipes (`ujust setup-research`, `ujust setup-dev`).
 
 - [ ] **Direct Single-File ISO Hosting & Offline Lab Mirror**
   - Host the full single-file ISO on Object Storage (e.g., Cloudflare R2 or a self-hosted mirror) for fast, unsplit downloads.
@@ -75,8 +74,8 @@ Planned features and polish items to implement after validating the first booted
 
 ## v2.1 — Optional Lab Server Suite (`ujust` + Podman)
 
-- [ ] **`ujust setup-lab-mail` (Stalwart Mail Server)**
-  - One-command **Stalwart** (Rust) deployment inside Podman for internal LAN/university mailboxes (SMTP / IMAP / JMAP / CalDAV / CardDAV) without relying on public port 25.
+- [x] **`ujust setup-lab-mail` (Stalwart Mail Server)**
+  - One-command **Stalwart** (Rust) deployment inside rootless Podman for internal LAN/university mailboxes (SMTP / IMAP / JMAP / CalDAV / CardDAV) using unprivileged ports (`8080`, `2143`, `2587`, `2465`, `2993`).
 
-- [ ] **`ujust setup-meet` (Classroom SFU)**
-  - Optional **LiveKit** container deployed on a single lab host for large multi-party video classes (20+ students) where pure P2P mesh bandwidth saturates.
+- [x] **`ujust setup-meet` (Classroom SFU)**
+  - Optional **LiveKit** container deployed on a single lab host for large multi-party video classes (20+ students) where pure P2P mesh bandwidth saturates (`7880/tcp`, `7881/tcp`, `7882/udp`).

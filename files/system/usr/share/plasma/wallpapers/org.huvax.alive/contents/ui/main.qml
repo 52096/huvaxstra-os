@@ -48,6 +48,30 @@ WallpaperItem {
                 { x: 0.619, y: 0.796, r: 20, c: "#ffcb72" },
                 { x: 0.779, y: 0.792, r: 20, c: "#ffcb72" }
             ]
+        },
+        "damavand": {
+            horizon: "horizon-damavand.webp",
+            staticImg: "damavand.jpg",
+            heightFrac: 0.397,
+            waterY: 0.88,
+            reflection: true,
+            lamps: [{ x: 0.639, y: 0.867, r: 18, c: "#ffcb72" }]
+        },
+        "azadi": {
+            horizon: "horizon-azadi.webp",
+            staticImg: "azadi.jpg",
+            heightFrac: 0.485,
+            waterY: 0.90,
+            reflection: true,
+            lamps: [{ x: 0.635, y: 0.873, r: 24, c: "#7ee8fa" }]
+        },
+        "persian-gulf": {
+            horizon: "horizon-persian-gulf.webp",
+            staticImg: "persian-gulf.jpg",
+            heightFrac: 0.426,
+            waterY: 0.79,
+            reflection: true,
+            lamps: [{ x: 0.557, y: 0.751, r: 18, c: "#ffd078" }]
         }
     })
 

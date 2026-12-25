@@ -5,13 +5,13 @@ X	welcome	cat /etc/os-release	Show Huvax OS release info
 X	welcome	ujust verify-lab	Verify all 40+ CS, security & agentic tools
 S	quickstart	Quick Start	شروع سریع پس از نصب	Start	Four quick steps to get productive right after first boot:
 C	quickstart	1. HUVI-BOT System Tray	Click the HUVI-BOT icon near the clock for instant access to this Guide, Huvax Hub, Store, Arcade, Shahnameh, AI diagnostics, Ollama, and Kali Lab.
-C	quickstart	2. Iranian Live Wallpapers & Quotes	Right-click desktop → Configure Desktop and Wallpaper to switch between Observatory, Persepolis, and Si-o-Se-Pol, resize/reposition the Shahnameh card, or drag it freely. Click the open sky for shooting stars!
+C	quickstart	2. Iranian Live Wallpapers & Quotes	Right-click desktop → Configure Desktop and Wallpaper to switch among 6 live scenes: Observatory, Persepolis, Si-o-Se-Pol, Mount Damavand, Azadi Tower, and Persian Gulf—with real sun/moon, shooting stars, and draggable Shahnameh quote!
 C	quickstart	3. Curated Application Menu	The application menu includes 6 Huvax categories: AI & Arcade, Dev, Network, Security, Crypto, and Research.
 X	quickstart	hub	Open the Rust TUI command center (huvax-hub)
 X	quickstart	huvax-store	Launch Huvax Store (one-click app installer)
 X	quickstart	os-status	Inspect deployed atomic OS image
 S	agentic	Agentic Layer & AI	لایهٔ ایجنتیک و هوش مصنوعی	AI	Huvax OS ships with native agentic coding CLIs, built-in OS skills, and isolated local LLM support via Ollama in Podman.
-C	agentic	Built-in System Skills (14 Audited Skills)	Fourteen audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, huvax-shannon, huvax-sysadmin, huvax-prodcheck, huvax-linuxscp, huvax-kelvin, and huvax-link.
+C	agentic	Built-in System Skills (16 Audited Skills)	Sixteen audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, huvax-shannon, huvax-sysadmin, huvax-prodcheck, huvax-linuxscp, huvax-kelvin, huvax-link, huvax-lab-mail, and huvax-meet.
 C	agentic	AI-Assisted Diagnostics	Run ujust diagnose-ai to gather boot errors, failed services, and network state and hand them straight to OpenCode for root-cause analysis.
 C	agentic	Local Offline AI (Ollama)	Ollama runs in an isolated Podman container bound to 127.0.0.1:11434, keeping the host OS clean and immutable.
 X	agentic	opencode	Start OpenCode CLI agent
@@ -28,10 +28,14 @@ X	hub	tmux	Start tmux terminal multiplexer
 S	tools	CS, Security & Lab Tools	ابزارهای دانشگاهی، امنیت و آزمایشگاه	40+	Compilers, modern runtimes, network/security analyzers, and scientific publishing tools are pre-installed and ready from minute one.
 C	tools	Development Runtimes	gcc, g++, clang, gdb, lldb, valgrind, cmake, ninja, python3, java, go, rustc, cargo, nodejs, npm, TypeScript (tsc/tsx), Bun, neovim, tmux, zsh, podman, distrobox, sqlite, postgresql.
 C	tools	Security, Network & Crypto	wireshark, tcpdump, nmap, iperf3, mtr, socat, wireguard-tools, openvpn, radare2, binwalk, sqlmap, john, hashcat, hydra, aircrack-ng, steghide, lynis, openssl, gnupg2, age.
+C	tools	Optional Lab Servers (v2.1: Stalwart & LiveKit)	One-command rootless Podman lab servers: Stalwart (Rust SMTP/IMAP/JMAP mail server on ports 8080/2143/2587/2465/2993) and LiveKit SFU for 20+ student video classes (7880/7881/7882).
+C	tools	Slim Edition & On-Demand Toolboxes	Alongside Full Edition, huvax-slim (~4.5-5.5 GB) keeps all signature Huvax apps and adds heavy toolchains on demand via ujust setup-research and ujust setup-dev in Distrobox.
 C	tools	Isolated Agentic Security Labs (PentestGPT & Shannon)	Two optional user-space security lab wrappers are provided via ujust: PentestGPT (structured lab/CTF testing) and Shannon (white-box staging web/API audits). Both enforce a mandatory authorization gate and container isolation.
 C	tools	Ethical Hacking Methodology & Confirmation Gate	The huvax-ethical-methodology skill documents the 5-phase lifecycle (Recon, Scanning, Analysis, Controlled Validation, Reporting & Remediation) with a mandatory written-authorization and confirmation gate.
 C	tools	Research & University Lab Reset	XeLaTeX (xepersian + bidi), Octave, R, Graphviz, and Pandoc for Persian academic theses. Use setup-student-lab / reset-student for auto-resetting university lab workstations.
 X	tools	ujust kali-lab	Enter isolated Kali Linux Distrobox lab
+X	tools	ujust setup-lab-mail	Deploy Stalwart (Rust) mail server in rootless Podman
+X	tools	ujust setup-meet	Deploy LiveKit SFU classroom video server in Podman
 X	tools	ujust prodcheck	Run offline ProdCheck pre-production checklist (4,337 checks)
 X	tools	ujust setup-pentestgpt	Prepare isolated PentestGPT workspace (authorized labs/CTFs only)
 X	tools	ujust setup-shannon	Check prerequisites and setup Shannon for staging web audits

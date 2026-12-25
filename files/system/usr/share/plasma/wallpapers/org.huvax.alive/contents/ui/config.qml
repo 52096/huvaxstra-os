@@ -19,9 +19,12 @@ Kirigami.FormLayout {
     property alias cfg_latitude: latSpin.value
 
     readonly property var sceneItems: [
-        { id: "observatory", label: "رصدخانه هووخشتره (Observatory)" },
-        { id: "persepolis",  label: "تخت جمشید (Persepolis)" },
-        { id: "siosepol",    label: "سی‌وسه‌پل (Si-o-Se-Pol)" }
+        { id: "observatory",  label: "رصدخانه هووخشتره (Observatory)" },
+        { id: "persepolis",   label: "تخت جمشید (Persepolis)" },
+        { id: "siosepol",     label: "سی‌وسه‌پل (Si-o-Se-Pol)" },
+        { id: "damavand",     label: "کوه دماوند (Mount Damavand)" },
+        { id: "azadi",        label: "برج آزادی (Azadi Tower)" },
+        { id: "persian-gulf", label: "خلیج فارس (Persian Gulf)" }
     ]
 
     readonly property var posItems: [

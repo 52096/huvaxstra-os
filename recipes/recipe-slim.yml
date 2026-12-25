@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# Huvax OS — Slim Edition (fast download & VM install; heavy stacks via ujust/Distrobox)
+
+name: huvax-slim
+description: Huvax OS Slim Edition - Lean immutable CS, Security & Agentic OS (~4.5-5.5 GB)
+base-image: ghcr.io/ublue-os/kinoite-main
+image-version: latest
+
+modules:
+  - type: files
+    files:
+      - source: system
+        destination: /
+
+  - type: dnf
+    install:
+      packages:
+        - plymouth-scripts
+        - plymouth-plugin-script
+        - python3-pyqt6-base
+        - vazirmatn-vf-fonts
+        - google-noto-sans-arabic-fonts
+        - google-noto-naskh-arabic-fonts
+        - jetbrains-mono-fonts-all
+        - hunspell-fa
+        - git
+        - python3
+        - python3-pip
+        - python3-virtualenv
+        - nodejs
+        - npm
+        - sqlite
+        - neovim
+        - tmux
+        - zsh
+        - fzf
+        - ripgrep
+        - fd-find
+        - bat
+        - btop
+        - distrobox
+        - podman-compose
+        - nmap
+        - nmap-ncat
+        - iperf3
+        - mtr
+        - traceroute
+        - bind-utils
+        - socat
+        - whois
+        - wireguard-tools
+        - openssl
+        - gnupg2
+        - age
+        - radare2
+        - strace
+        - lynis
+        - pandoc
+
+  - type: default-flatpaks
+    configurations:
+      - notify: false
+        scope: system
+        install: []
+      - scope: user
+
+  - type: justfiles
+
+  - type: systemd
+    system:
+      enabled:
+        - podman.socket
+        - huvax-reset-guest.service
+
+  - type: script
+    scripts:
+      - branding.sh
+      - plymouth.sh
+      - tools.sh
+    snippets:
+      - "chmod +x /usr/bin/huvax-kali /usr/bin/huvax-reset-guest /usr/bin/huvax-lab-setup /usr/bin/huvax-doctor /usr/bin/huvax-agent /usr/bin/huvax-store /usr/bin/huvax-arcade /usr/bin/huvax-arcade-index /usr/bin/huvax-tray /usr/bin/huvax-shahnameh /usr/bin/huvax-beyt /usr/bin/huvax-guide /usr/bin/huvax-prodcheck /usr/bin/huvax-link-ui || true"
+      - "update-desktop-database /usr/share/applications || true"
+      - "gtk-update-icon-cache -f /usr/share/icons/hicolor || true"
+
+  - type: initramfs
+
+  - type: signing
