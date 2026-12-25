@@ -1,0 +1,1209 @@
+#!/usr/bin/env python3
+"""Huvax Link v2.0 — Modern Serverless Encrypted P2P Messenger, File Drop, Calls & Rooms."""
+
+import datetime
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+DATA_DIR = Path.home() / ".local" / "share" / "huvax-link"
+TOKEN_FILE = DATA_DIR / "control.token"
+CONTROL_HOST = "127.0.0.1"
+CONTROL_PORT = 47810
+ICON_PATH = "/usr/share/icons/hicolor/scalable/apps/huvax-tray.svg"
+LOGO_FALLBACK = "/usr/share/icons/hicolor/512x512/apps/huvax-logo.png"
+
+QSS = """
+QMainWindow, QWidget#root {
+    background-color: #070b14;
+    color: #f1f5f9;
+    font-family: 'Vazirmatn', 'Inter', 'Noto Sans', sans-serif;
+    font-size: 13px;
+}
+QWidget {
+    color: #f1f5f9;
+    font-family: 'Vazirmatn', 'Inter', 'Noto Sans', sans-serif;
+    background: transparent;
+}
+QFrame#rail {
+    background-color: #0b1120;
+    border: 1px solid #1e2d4a;
+    border-radius: 16px;
+}
+QFrame#listPanel {
+    background-color: #0d1527;
+    border: 1px solid #1e2d4a;
+    border-radius: 16px;
+}
+QFrame#workspace {
+    background-color: #0a1120;
+    border: 1px solid #1e2d4a;
+    border-radius: 16px;
+}
+QFrame#idCard {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+        stop:0 #141f38, stop:1 #1a1829);
+    border: 1px solid #bfa35e;
+    border-radius: 13px;
+}
+QFrame#glassCard {
+    background-color: #111b32;
+    border: 1px solid #24385c;
+    border-radius: 14px;
+}
+QFrame#dropZone {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+        stop:0 #0f1b33, stop:1 #14223e);
+    border: 2px dashed #3b82a6;
+    border-radius: 16px;
+}
+QFrame#callBanner {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #15352c, stop:1 #122a40);
+    border: 1px solid #78e8b8;
+    border-radius: 12px;
+}
+QFrame#headerBar {
+    background-color: #0e182d;
+    border-bottom: 1px solid #1e2d4a;
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+}
+QFrame#composerBar {
+    background-color: #0e182d;
+    border-top: 1px solid #1e2d4a;
+    border-bottom-left-radius: 15px;
+    border-bottom-right-radius: 15px;
+}
+QLineEdit, QComboBox {
+    background-color: #070d1a;
+    border: 1px solid #273c61;
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: #f1f5f9;
+    selection-background-color: #6fd6e8;
+    selection-color: #06101b;
+}
+QLineEdit:focus, QComboBox:focus {
+    border-color: #6fd6e8;
+}
+QComboBox QAbstractItemView {
+    background-color: #0f1a30;
+    border: 1px solid #35507d;
+    color: #f1f5f9;
+}
+QPushButton {
+    background-color: #16243f;
+    border: 1px solid #2a416b;
+    border-radius: 10px;
+    padding: 7px 14px;
+    color: #e2e8f0;
+    font-weight: 600;
+}
+QPushButton:hover {
+    border-color: #6fd6e8;
+    color: #ffffff;
+    background-color: #1d3155;
+}
+QPushButton#primaryBtn {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #22b8cf, stop:1 #6fd6e8);
+    border: none;
+    color: #05131f;
+    font-weight: 800;
+}
+QPushButton#primaryBtn:hover {
+    background: #92e7f5;
+}
+QPushButton#goldBtn {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 #3d3015, stop:1 #251d0d);
+    border: 1px solid #ecc77e;
+    color: #fce5ae;
+    font-weight: 700;
+}
+QPushButton#goldBtn:hover {
+    background: #ecc77e;
+    color: #1a1204;
+}
+QPushButton#mintBtn {
+    background-color: #144033;
+    border: 1px solid #78e8b8;
+    color: #baf9dc;
+    font-weight: 700;
+}
+QPushButton#mintBtn:hover {
+    background-color: #78e8b8;
+    color: #042117;
+}
+QPushButton#dangerBtn {
+    background-color: #461926;
+    border: 1px solid #fb7185;
+    color: #fecdd3;
+    font-weight: 700;
+}
+QPushButton#dangerBtn:hover {
+    background-color: #f43f5e;
+    color: #ffffff;
+}
+QPushButton#navBtn {
+    text-align: right;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 9px 12px;
+    color: #9eb3cf;
+    font-weight: 600;
+    font-size: 13px;
+}
+QPushButton#navBtn:hover {
+    background-color: #13213d;
+    color: #f1f5f9;
+}
+QPushButton#navBtn:checked {
+    background-color: #192b4d;
+    border: 1px solid #6fd6e8;
+    color: #8be7f6;
+    font-weight: 800;
+}
+QListWidget {
+    background: transparent;
+    border: none;
+    outline: none;
+}
+QListWidget::item {
+    padding: 10px 12px;
+    border-radius: 11px;
+    margin: 2px 0;
+    border: 1px solid transparent;
+    color: #dbe7f5;
+}
+QListWidget::item:hover {
+    background-color: #13203b;
+}
+QListWidget::item:selected {
+    background-color: #182b4f;
+    border: 1px solid #3c709e;
+    color: #ffffff;
+    font-weight: 700;
+}
+QProgressBar {
+    background-color: #081022;
+    border: 1px solid #243b61;
+    border-radius: 6px;
+    height: 10px;
+    text-align: center;
+    color: #dbeafe;
+    font-size: 10px;
+}
+QProgressBar::chunk {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #22b8cf, stop:1 #78e8b8);
+    border-radius: 5px;
+}
+QScrollArea { border: none; background: transparent; }
+QScrollBar:vertical { background: #080f1f; width: 7px; border-radius: 3px; }
+QScrollBar::handle:vertical { background: #2c436b; border-radius: 3px; min-height: 24px; }
+QScrollBar::handle:vertical:hover { background: #6fd6e8; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
+"""
+
+
+def daemon_rpc(payload: dict, timeout: float = 4.0) -> dict:
+    try:
+        token = TOKEN_FILE.read_text(encoding="utf-8").strip()
+    except Exception:
+        return {"ok": False, "error": "daemon_down"}
+    req = dict(payload)
+    req["token"] = token
+    try:
+        with socket.create_connection((CONTROL_HOST, CONTROL_PORT), timeout=timeout) as sock:
+            sock.settimeout(timeout)
+            sock.sendall((json.dumps(req) + "\n").encode("utf-8"))
+            buf = b""
+            while not buf.endswith(b"\n"):
+                chunk = sock.recv(65536)
+                if not chunk:
+                    break
+                buf += chunk
+            return json.loads(buf.decode("utf-8"))
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def ensure_daemon():
+    res = daemon_rpc({"cmd": "status"}, timeout=0.6)
+    if res.get("ok"):
+        return True
+    if shutil.which("huvax-link"):
+        try:
+            subprocess.Popen(
+                ["/usr/bin/huvax-link", "daemon"],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            for _ in range(10):
+                time.sleep(0.25)
+                if daemon_rpc({"cmd": "status"}, timeout=0.6).get("ok"):
+                    return True
+        except Exception:
+            pass
+    return False
+
+
+def fmt_size(num: int) -> str:
+    n = float(max(0, num))
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            return f"{n:.1f} {unit}" if unit != "B" else f"{int(n)} B"
+        n /= 1024.0
+    return f"{num} B"
+
+
+def fmt_ts(ts: int) -> str:
+    try:
+        return datetime.datetime.fromtimestamp(ts).strftime("%H:%M")
+    except Exception:
+        return ""
+
+
+def main():
+    try:
+        from PyQt6.QtCore import Qt, QThread, QTimer, pyqtSignal
+        from PyQt6.QtGui import QIcon, QPixmap
+        from PyQt6.QtWidgets import (
+            QApplication,
+            QCheckBox,
+            QComboBox,
+            QDialog,
+            QFileDialog,
+            QFrame,
+            QHBoxLayout,
+            QInputDialog,
+            QLabel,
+            QLineEdit,
+            QListWidget,
+            QListWidgetItem,
+            QMainWindow,
+            QMessageBox,
+            QProgressBar,
+            QPushButton,
+            QScrollArea,
+            QStackedWidget,
+            QVBoxLayout,
+            QWidget,
+        )
+    except ImportError:
+        print("ERROR: python3-pyqt6-base is required for Huvax Link UI.", file=sys.stderr)
+        sys.exit(1)
+
+    class RpcWorker(QThread):
+        done = pyqtSignal(dict)
+
+        def __init__(self, payload: dict, timeout: float = 60.0):
+            super().__init__()
+            self.payload = payload
+            self.timeout = timeout
+
+        def run(self):
+            self.done.emit(daemon_rpc(self.payload, timeout=self.timeout))
+
+    app = QApplication(sys.argv)
+    app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    app.setStyleSheet(QSS)
+    icon_file = ICON_PATH if os.path.exists(ICON_PATH) else LOGO_FALLBACK
+    if os.path.exists(icon_file):
+        app.setWindowIcon(QIcon(icon_file))
+
+    win = QMainWindow()
+    win.setWindowTitle("Huvax Link v2.0 — ارتباط امن همتا‌به‌همتا")
+    win.resize(1240, 780)
+
+    root = QWidget()
+    root.setObjectName("root")
+    outer = QVBoxLayout(root)
+    outer.setContentsMargins(14, 14, 14, 14)
+    outer.setSpacing(10)
+
+    state = {
+        "lang": "fa",
+        "page": 0,  # 0=chat, 1=rooms, 2=files, 3=calls, 4=nearby, 5=security
+        "status": {},
+        "selected_peer": None,
+        "selected_room": None,
+        "workers": [],
+        "rendered_msg_key": "",
+        "rendered_tr_key": "",
+        "muted": False,
+        "online": False,
+    }
+
+    # Incoming Call Banner (global across all tabs)
+    call_banner = QFrame()
+    call_banner.setObjectName("callBanner")
+    call_banner.setVisible(False)
+    cb_lay = QHBoxLayout(call_banner)
+    cb_lay.setContentsMargins(16, 10, 16, 10)
+    cb_text = QLabel("تماس ورودی رمزنگاری‌شده")
+    cb_text.setStyleSheet("color: #ecfdf5; font-size: 14px; font-weight: 800;")
+    cb_accept = QPushButton("✓ پاسخ")
+    cb_accept.setObjectName("mintBtn")
+    cb_reject = QPushButton("✕ رد")
+    cb_reject.setObjectName("dangerBtn")
+    cb_lay.addWidget(cb_text, 1)
+    cb_lay.addWidget(cb_accept)
+    cb_lay.addWidget(cb_reject)
+    outer.addWidget(call_banner)
+
+    # 3-Column Shell
+    cols = QHBoxLayout()
+    cols.setSpacing(12)
+
+    # ── Column 1: Left Navigation Rail + Identity Card ────────────────────
+    rail = QFrame()
+    rail.setObjectName("rail")
+    rail.setFixedWidth(250)
+    r_lay = QVBoxLayout(rail)
+    r_lay.setContentsMargins(14, 14, 14, 14)
+    r_lay.setSpacing(10)
+
+    brand_row = QHBoxLayout()
+    if os.path.exists(icon_file):
+        b_ico = QLabel()
+        b_ico.setPixmap(QPixmap(icon_file).scaled(34, 34, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        brand_row.addWidget(b_ico)
+    b_col = QVBoxLayout()
+    b_col.setSpacing(0)
+    b_title = QLabel("Huvax Link")
+    b_title.setStyleSheet("font-size: 16px; font-weight: 900; color: #6fd6e8;")
+    b_sub = QLabel("● E2EE Serverless P2P")
+    b_sub.setStyleSheet("font-size: 10.5px; color: #78e8b8; font-weight: 700;")
+    b_col.addWidget(b_title)
+    b_col.addWidget(b_sub)
+    brand_row.addLayout(b_col, 1)
+    lang_btn = QPushButton("EN")
+    lang_btn.setFixedWidth(44)
+    brand_row.addWidget(lang_btn)
+    r_lay.addLayout(brand_row)
+
+    # My Huvax Number Identity Card
+    id_card = QFrame()
+    id_card.setObjectName("idCard")
+    ic_lay = QVBoxLayout(id_card)
+    ic_lay.setContentsMargins(12, 10, 12, 10)
+    ic_lay.setSpacing(4)
+    ic_cap = QLabel("شمارهٔ اختصاصی هووخشتره")
+    ic_cap.setStyleSheet("font-size: 10.5px; color: #c9b583; font-weight: 700;")
+    id_num_lbl = QLabel("HX-····-····")
+    id_num_lbl.setStyleSheet("font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 800; color: #fce6b0;")
+    id_num_lbl.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+    id_num_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    id_ip_lbl = QLabel("127.0.0.1:47801")
+    id_ip_lbl.setStyleSheet("font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #8fa6c4;")
+    id_ip_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    ic_btns = QHBoxLayout()
+    copy_num_btn = QPushButton("کپی شماره")
+    copy_num_btn.setObjectName("goldBtn")
+    copy_inv_btn = QPushButton("کد دعوت")
+    ic_btns.addWidget(copy_num_btn)
+    ic_btns.addWidget(copy_inv_btn)
+    ic_lay.addWidget(ic_cap)
+    ic_lay.addWidget(id_num_lbl)
+    ic_lay.addWidget(id_ip_lbl)
+    ic_lay.addLayout(ic_btns)
+    r_lay.addWidget(id_card)
+
+    nav_defs = [
+        ("💬  پیام‌های امن", "💬  Encrypted Chats"),
+        ("👥  اتاق‌های گروهی", "👥  Mesh Rooms"),
+        ("📎  انتقال فایل", "📎  File Drop"),
+        ("📞  تماس صوتی/تصویری", "📞  Secure Calls"),
+        ("📡  اطراف من (LAN)", "📡  Nearby LAN"),
+        ("🛡️  امنیت و تنظیمات", "🛡️  Security & Info"),
+    ]
+    nav_btns = []
+    for i, (fa_t, _en_t) in enumerate(nav_defs):
+        nb = QPushButton(fa_t)
+        nb.setObjectName("navBtn")
+        nb.setCheckable(True)
+        nb.setChecked(i == 0)
+        nb.setCursor(Qt.CursorShape.PointingHandCursor)
+        nb.clicked.connect(lambda _c, idx=i: switch_page(idx))
+        nav_btns.append(nb)
+        r_lay.addWidget(nb)
+
+    r_lay.addStretch()
+    cipher_pill = QLabel("🔒 X25519 · ChaCha20-Poly1305")
+    cipher_pill.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    cipher_pill.setStyleSheet(
+        "background:#0d1c34; border:1px solid #1f3c63; border-radius:8px; "
+        "padding:6px; font-family:'JetBrains Mono',monospace; font-size:10px; color:#78e8b8;"
+    )
+    r_lay.addWidget(cipher_pill)
+    cols.addWidget(rail)
+
+    # ── Column 2: Middle Contacts & Rooms Panel ───────────────────────────
+    list_panel = QFrame()
+    list_panel.setObjectName("listPanel")
+    list_panel.setFixedWidth(268)
+    lp_lay = QVBoxLayout(list_panel)
+    lp_lay.setContentsMargins(12, 12, 12, 12)
+    lp_lay.setSpacing(8)
+
+    search_box = QLineEdit()
+    search_box.setPlaceholderText("جستجوی مخاطب یا اتاق...")
+    lp_lay.addWidget(search_box)
+
+    action_row = QHBoxLayout()
+    add_peer_btn = QPushButton("+ اتصال IP")
+    add_peer_btn.setObjectName("primaryBtn")
+    new_room_btn = QPushButton("+ اتاق جدید")
+    action_row.addWidget(add_peer_btn)
+    action_row.addWidget(new_room_btn)
+    lp_lay.addLayout(action_row)
+
+    peers_hdr = QLabel("همتاهای آنلاین (LAN / مستقیم)")
+    peers_hdr.setStyleSheet("font-size: 11px; color: #7e97b8; font-weight: 700; padding-top: 4px;")
+    lp_lay.addWidget(peers_hdr)
+    peers_list = QListWidget()
+    lp_lay.addWidget(peers_list, 2)
+
+    rooms_hdr = QLabel("اتاق‌های گروهی (Mesh)")
+    rooms_hdr.setStyleSheet("font-size: 11px; color: #ecc77e; font-weight: 700; padding-top: 4px;")
+    lp_lay.addWidget(rooms_hdr)
+    rooms_list = QListWidget()
+    lp_lay.addWidget(rooms_list, 1)
+    cols.addWidget(list_panel)
+
+    # ── Column 3: Main Workspace Stack ────────────────────────────────────
+    workspace = QFrame()
+    workspace.setObjectName("workspace")
+    w_lay = QVBoxLayout(workspace)
+    w_lay.setContentsMargins(0, 0, 0, 0)
+    stack = QStackedWidget()
+    w_lay.addWidget(stack)
+    cols.addWidget(workspace, 1)
+
+    outer.addLayout(cols, 1)
+
+    # Helper to spawn non-blocking RPC
+    def run_rpc(payload: dict, cb=None, timeout: float = 60.0):
+        wk = RpcWorker(payload, timeout=timeout)
+        state["workers"].append(wk)
+        def _finish(res):
+            if wk in state["workers"]:
+                state["workers"].remove(wk)
+            if cb:
+                cb(res)
+            refresh_status()
+        wk.done.connect(_finish)
+        wk.start()
+
+    # ── Page 0: Direct Encrypted Chat ─────────────────────────────────────
+    p_chat = QWidget()
+    pc_lay = QVBoxLayout(p_chat)
+    pc_lay.setContentsMargins(0, 0, 0, 0)
+    pc_lay.setSpacing(0)
+
+    chat_hdr = QFrame()
+    chat_hdr.setObjectName("headerBar")
+    ch_lay = QHBoxLayout(chat_hdr)
+    ch_lay.setContentsMargins(18, 12, 18, 12)
+    chat_peer_lbl = QLabel("یک مخاطب انتخاب کنید")
+    chat_peer_lbl.setStyleSheet("font-size: 15px; font-weight: 800; color: #f8fafc;")
+    chat_sub_lbl = QLabel("ارتباط رمزنگاری‌شدهٔ سرتاسری · بدون سرور مرکزی")
+    chat_sub_lbl.setStyleSheet("font-size: 11px; color: #78e8b8;")
+    ch_tcol = QVBoxLayout()
+    ch_tcol.setSpacing(1)
+    ch_tcol.addWidget(chat_peer_lbl)
+    ch_tcol.addWidget(chat_sub_lbl)
+    ch_lay.addLayout(ch_tcol, 1)
+
+    btn_attach = QPushButton("📎 ارسال فایل")
+    btn_voice = QPushButton("🎙 تماس صوتی")
+    btn_voice.setObjectName("mintBtn")
+    btn_video = QPushButton("📹 تصویری")
+    ch_lay.addWidget(btn_attach)
+    ch_lay.addWidget(btn_voice)
+    ch_lay.addWidget(btn_video)
+    pc_lay.addWidget(chat_hdr)
+
+    chat_scroll = QScrollArea()
+    chat_scroll.setWidgetResizable(True)
+    chat_host = QWidget()
+    chat_msgs_lay = QVBoxLayout(chat_host)
+    chat_msgs_lay.setContentsMargins(18, 14, 18, 14)
+    chat_msgs_lay.setSpacing(8)
+    chat_msgs_lay.addStretch()
+    chat_scroll.setWidget(chat_host)
+    pc_lay.addWidget(chat_scroll, 1)
+
+    chat_comp = QFrame()
+    chat_comp.setObjectName("composerBar")
+    cc_lay = QHBoxLayout(chat_comp)
+    cc_lay.setContentsMargins(14, 10, 14, 10)
+    cc_lay.setSpacing(8)
+    chat_input = QLineEdit()
+    chat_input.setPlaceholderText("پیام رمزنگاری‌شده بنویسید و Enter بزنید...")
+    chat_send_btn = QPushButton("ارسال ➤")
+    chat_send_btn.setObjectName("primaryBtn")
+    cc_lay.addWidget(chat_input, 1)
+    cc_lay.addWidget(chat_send_btn)
+    pc_lay.addWidget(chat_comp)
+    stack.addWidget(p_chat)
+
+    # ── Page 1: Serverless Mesh Rooms ─────────────────────────────────────
+    p_room = QWidget()
+    pr_lay = QVBoxLayout(p_room)
+    pr_lay.setContentsMargins(0, 0, 0, 0)
+    pr_lay.setSpacing(0)
+
+    room_hdr = QFrame()
+    room_hdr.setObjectName("headerBar")
+    rh_lay = QHBoxLayout(room_hdr)
+    rh_lay.setContentsMargins(18, 12, 18, 12)
+    room_title_lbl = QLabel("اتاق گروهی (Mesh بدون سرور)")
+    room_title_lbl.setStyleSheet("font-size: 15px; font-weight: 800; color: #ecc77e;")
+    room_members_lbl = QLabel("یک اتاق انتخاب یا ایجاد کنید (۲ تا ۴+ نفر)")
+    room_members_lbl.setStyleSheet("font-size: 11px; color: #9fb3cf;")
+    rtcol = QVBoxLayout()
+    rtcol.setSpacing(1)
+    rtcol.addWidget(room_title_lbl)
+    rtcol.addWidget(room_members_lbl)
+    rh_lay.addLayout(rtcol, 1)
+    copy_room_btn = QPushButton("کپی کد اتاق")
+    copy_room_btn.setObjectName("goldBtn")
+    rh_lay.addWidget(copy_room_btn)
+    pr_lay.addWidget(room_hdr)
+
+    room_scroll = QScrollArea()
+    room_scroll.setWidgetResizable(True)
+    room_host = QWidget()
+    room_msgs_lay = QVBoxLayout(room_host)
+    room_msgs_lay.setContentsMargins(18, 14, 18, 14)
+    room_msgs_lay.setSpacing(8)
+    room_msgs_lay.addStretch()
+    room_scroll.setWidget(room_host)
+    pr_lay.addWidget(room_scroll, 1)
+
+    room_comp = QFrame()
+    room_comp.setObjectName("composerBar")
+    rc_lay = QHBoxLayout(room_comp)
+    rc_lay.setContentsMargins(14, 10, 14, 10)
+    room_input = QLineEdit()
+    room_input.setPlaceholderText("ارسال پیام رمزنگاری‌شده به همهٔ اعضای اتاق...")
+    room_send_btn = QPushButton("ارسال به اتاق ➤")
+    room_send_btn.setObjectName("goldBtn")
+    rc_lay.addWidget(room_input, 1)
+    rc_lay.addWidget(room_send_btn)
+    pr_lay.addWidget(room_comp)
+    stack.addWidget(p_room)
+
+    # ── Page 2: AirDrop-Style File Drop ───────────────────────────────────
+    p_files = QWidget()
+    pf_lay = QVBoxLayout(p_files)
+    pf_lay.setContentsMargins(20, 18, 20, 18)
+    pf_lay.setSpacing(14)
+
+    f_title = QLabel("📎  انتقال مستقیم و رمزنگاری‌شدهٔ فایل (تأیید SHA-256)")
+    f_title.setStyleSheet("font-size: 17px; font-weight: 800; color: #6fd6e8;")
+    pf_lay.addWidget(f_title)
+
+    drop = QFrame()
+    drop.setObjectName("dropZone")
+    dl = QVBoxLayout(drop)
+    dl.setContentsMargins(26, 28, 26, 28)
+    dl.setSpacing(10)
+    d_ico = QLabel("⬆️  فایل خود را مستقیم و بدون سرور بفرستید")
+    d_ico.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    d_ico.setStyleSheet("font-size: 15px; font-weight: 800; color: #e2f5ff;")
+    d_sub = QLabel("رمزنگاری ChaCha20-Poly1305 روی شبکهٔ محلی یا VPN · ذخیره در ~/Downloads/HuvaxLink")
+    d_sub.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    d_sub.setStyleSheet("color: #8fa9c9; font-size: 12px;")
+    d_row = QHBoxLayout()
+    file_peer_combo = QComboBox()
+    file_peer_combo.setMinimumWidth(220)
+    pick_file_btn = QPushButton("انتخاب و ارسال فایل")
+    pick_file_btn.setObjectName("primaryBtn")
+    open_dl_btn = QPushButton("باز کردن پوشه دانلود")
+    d_row.addStretch()
+    d_row.addWidget(file_peer_combo)
+    d_row.addWidget(pick_file_btn)
+    d_row.addWidget(open_dl_btn)
+    d_row.addStretch()
+    dl.addWidget(d_ico)
+    dl.addWidget(d_sub)
+    dl.addLayout(d_row)
+    pf_lay.addWidget(drop)
+
+    tr_hdr = QLabel("تاریخچهٔ انتقال فایل‌ها")
+    tr_hdr.setStyleSheet("color: #ecc77e; font-size: 13px; font-weight: 700;")
+    pf_lay.addWidget(tr_hdr)
+
+    tr_scroll = QScrollArea()
+    tr_scroll.setWidgetResizable(True)
+    tr_host = QWidget()
+    tr_lay = QVBoxLayout(tr_host)
+    tr_lay.setSpacing(8)
+    tr_lay.addStretch()
+    tr_scroll.setWidget(tr_host)
+    pf_lay.addWidget(tr_scroll, 1)
+    stack.addWidget(p_files)
+
+    # ── Page 3: Encrypted Voice & Video Call Room ─────────────────────────
+    p_call = QWidget()
+    pcall_lay = QVBoxLayout(p_call)
+    pcall_lay.setContentsMargins(24, 24, 24, 24)
+    pcall_lay.setSpacing(16)
+    pcall_lay.addStretch()
+
+    call_card = QFrame()
+    call_card.setObjectName("glassCard")
+    cc_in = QVBoxLayout(call_card)
+    cc_in.setContentsMargins(36, 36, 36, 36)
+    cc_in.setSpacing(12)
+
+    call_avatar = QLabel("🎙")
+    call_avatar.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    call_avatar.setFixedSize(108, 108)
+    call_avatar.setStyleSheet(
+        "background:#10233d; border:3px solid #6fd6e8; border-radius:54px; font-size:44px;"
+    )
+    av_wrap = QHBoxLayout()
+    av_wrap.addStretch()
+    av_wrap.addWidget(call_avatar)
+    av_wrap.addStretch()
+    cc_in.addLayout(av_wrap)
+
+    call_status_lbl = QLabel("آمادهٔ تماس امن همتا‌به‌همتا")
+    call_status_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    call_status_lbl.setStyleSheet("font-size: 19px; font-weight: 800; color: #f8fafc;")
+    call_meta_lbl = QLabel("پشتیبانی از صوت زندهٔ PipeWire رمزنگاری‌شده با کلید یکبارمصرف")
+    call_meta_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    call_meta_lbl.setStyleSheet("font-size: 12.5px; color: #8fa9c9;")
+    call_timer_lbl = QLabel("00:00")
+    call_timer_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    call_timer_lbl.setStyleSheet("font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 800; color: #78e8b8;")
+
+    cc_in.addWidget(call_status_lbl)
+    cc_in.addWidget(call_meta_lbl)
+    cc_in.addWidget(call_timer_lbl)
+
+    c_ctrl = QHBoxLayout()
+    c_ctrl.setSpacing(12)
+    mute_btn = QPushButton("🎤 قطع میکروفون")
+    mute_btn.setCheckable(True)
+    end_call_btn = QPushButton("✕ پایان تماس")
+    end_call_btn.setObjectName("dangerBtn")
+    quick_voice_btn = QPushButton("🎙 تماس صوتی جدید")
+    quick_voice_btn.setObjectName("mintBtn")
+    c_ctrl.addStretch()
+    c_ctrl.addWidget(quick_voice_btn)
+    c_ctrl.addWidget(mute_btn)
+    c_ctrl.addWidget(end_call_btn)
+    c_ctrl.addStretch()
+    cc_in.addLayout(c_ctrl)
+    pcall_lay.addWidget(call_card)
+    pcall_lay.addStretch()
+    stack.addWidget(p_call)
+
+    # ── Page 4: Nearby LAN Discovery ──────────────────────────────────────
+    p_near = QWidget()
+    pn_lay = QVBoxLayout(p_near)
+    pn_lay.setContentsMargins(22, 20, 22, 20)
+    pn_lay.setSpacing(12)
+    n_title = QLabel("📡  کشف خودکار دستگاه‌های هووخشتره در شبکهٔ محلی")
+    n_title.setStyleSheet("font-size: 17px; font-weight: 800; color: #78e8b8;")
+    n_sub = QLabel("هر دستگاهی که Huvax Link را اجرا کند روی پورت UDP 47800 خودکار اینجا ظاهر می‌شود. برای اتصال خارج از LAN از آدرس IP یا کد دعوت استفاده کنید.")
+    n_sub.setWordWrap(True)
+    n_sub.setStyleSheet("color: #9cb2cf; font-size: 12.5px;")
+    pn_lay.addWidget(n_title)
+    pn_lay.addWidget(n_sub)
+
+    direct_row = QHBoxLayout()
+    direct_input = QLineEdit()
+    direct_input.setPlaceholderText("IP:47801 یا کد دعوت huvax://peer/...")
+    direct_btn = QPushButton("اتصال مستقیم")
+    direct_btn.setObjectName("primaryBtn")
+    direct_row.addWidget(direct_input, 1)
+    direct_row.addWidget(direct_btn)
+    pn_lay.addLayout(direct_row)
+
+    near_scroll = QScrollArea()
+    near_scroll.setWidgetResizable(True)
+    near_host = QWidget()
+    near_lay = QVBoxLayout(near_host)
+    near_lay.setSpacing(8)
+    near_lay.addStretch()
+    near_scroll.setWidget(near_host)
+    pn_lay.addWidget(near_scroll, 1)
+    stack.addWidget(p_near)
+
+    # ── Page 5: Security & Identity ───────────────────────────────────────
+    p_sec = QWidget()
+    ps_lay = QVBoxLayout(p_sec)
+    ps_lay.setContentsMargins(22, 20, 22, 20)
+    ps_lay.setSpacing(12)
+    s_title = QLabel("🛡️  هویت رمزنگاری‌شده و تنظیمات امنیت")
+    s_title.setStyleSheet("font-size: 17px; font-weight: 800; color: #ecc77e;")
+    ps_lay.addWidget(s_title)
+
+    sec_card = QFrame()
+    sec_card.setObjectName("glassCard")
+    sc = QVBoxLayout(sec_card)
+    sc.setContentsMargins(18, 16, 18, 16)
+    sc.setSpacing(10)
+    name_row = QHBoxLayout()
+    name_lbl = QLabel("نام نمایشی:")
+    name_edit = QLineEdit()
+    save_name_btn = QPushButton("ذخیره نام")
+    save_name_btn.setObjectName("goldBtn")
+    name_row.addWidget(name_lbl)
+    name_row.addWidget(name_edit, 1)
+    name_row.addWidget(save_name_btn)
+    sc.addLayout(name_row)
+
+    fp_lbl = QLabel("اثرانگشت Ed25519 (SHA-256):")
+    fp_lbl.setStyleSheet("color: #9cb2cf; font-size: 12px;")
+    fp_val = QLabel("—")
+    fp_val.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+    fp_val.setWordWrap(True)
+    fp_val.setStyleSheet("font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #78e8b8; background:#070d1a; padding:10px; border-radius:8px; border:1px solid #20375d;")
+    sc.addWidget(fp_lbl)
+    sc.addWidget(fp_val)
+
+    disc_chk = QCheckBox("فعال بودن کشف خودکار همتاها در شبکهٔ محلی (UDP 47800)")
+    disc_chk.setChecked(True)
+    sc.addWidget(disc_chk)
+
+    audio_lbl = QLabel("موتور صوتی: —")
+    audio_lbl.setStyleSheet("color: #c6d8ef; font-size: 12.5px;")
+    sc.addWidget(audio_lbl)
+
+    fw_lbl = QLabel("دستور باز کردن پورت‌های فایروال (برای ارتباط LAN):")
+    fw_lbl.setStyleSheet("color: #ecc77e; font-size: 12px; font-weight: 700; padding-top: 6px;")
+    fw_cmd = "sudo firewall-cmd --add-port=47800/udp --add-port=47801/tcp --add-port=47820-47821/udp --permanent && sudo firewall-cmd --reload"
+    fw_box = QLabel(fw_cmd)
+    fw_box.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+    fw_box.setWordWrap(True)
+    fw_box.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+    fw_box.setStyleSheet("font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6fd6e8; background:#070d1a; padding:10px; border-radius:8px; border:1px solid #20375d;")
+    copy_fw_btn = QPushButton("کپی دستور فایروال")
+    copy_fw_btn.clicked.connect(lambda: QApplication.clipboard().setText(fw_cmd))
+    sc.addWidget(fw_lbl)
+    sc.addWidget(fw_box)
+    sc.addWidget(copy_fw_btn)
+    ps_lay.addWidget(sec_card)
+    ps_lay.addStretch()
+    stack.addWidget(p_sec)
+
+    # ── UI Render Functions ───────────────────────────────────────────────
+    def clear_layout(lay):
+        while lay.count():
+            it = lay.takeAt(0)
+            w = it.widget()
+            if w is not None:
+                w.deleteLater()
+
+    def switch_page(idx: int):
+        state["page"] = idx
+        stack.setCurrentIndex(idx)
+        for i, b in enumerate(nav_btns):
+            b.setChecked(i == idx)
+
+    def render_messages(layout, scope: str, target: str):
+        msgs = [m for m in state["status"].get("messages", []) if m.get("scope") == scope and m.get("target") == target]
+        key = f"{scope}:{target}:{len(msgs)}:{msgs[-1]['id'] if msgs else ''}"
+        if layout is chat_msgs_lay and key == state["rendered_msg_key"]:
+            return
+        if layout is chat_msgs_lay:
+            state["rendered_msg_key"] = key
+
+        clear_layout(layout)
+        if not target:
+            lbl = QLabel("برای شروع گفت‌وگوی رمزنگاری‌شده، یک مخاطب یا اتاق را از ستون کناری انتخاب کنید.")
+            lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            lbl.setStyleSheet("color: #7c95b5; padding: 48px; font-size: 13.5px;")
+            layout.addWidget(lbl)
+            layout.addStretch()
+            return
+        if not msgs:
+            lbl = QLabel("🔒 این گفت‌وگو با X25519 + ChaCha20-Poly1305 محافظت می‌شود.\nاولین پیام را ارسال کنید!")
+            lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            lbl.setStyleSheet("color: #78e8b8; padding: 42px; font-size: 13px;")
+            layout.addWidget(lbl)
+            layout.addStretch()
+            return
+
+        for m in msgs:
+            out = bool(m.get("outgoing"))
+            row = QHBoxLayout()
+            bubble = QFrame()
+            bubble.setMaximumWidth(520)
+            if out:
+                bubble.setStyleSheet("background-color:#153652; border:1px solid #3c8dad; border-radius:14px;")
+            else:
+                bubble.setStyleSheet("background-color:#151f36; border:1px solid #2b3f66; border-radius:14px;")
+            bl = QVBoxLayout(bubble)
+            bl.setContentsMargins(13, 8, 13, 8)
+            bl.setSpacing(3)
+            if scope == "room" and not out:
+                who = QLabel(f"{m.get('from_name', '')} ({m.get('from_num', '')})")
+                who.setStyleSheet("color:#ecc77e; font-size:10.5px; font-weight:700;")
+                bl.addWidget(who)
+            body = QLabel(m.get("text", ""))
+            body.setWordWrap(True)
+            body.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            body.setStyleSheet("color:#f8fafc; font-size:13.5px;")
+            meta = QLabel(f"{fmt_ts(int(m.get('ts', 0)))}  🔒")
+            meta.setAlignment(Qt.AlignmentFlag.AlignLeft if out else Qt.AlignmentFlag.AlignRight)
+            meta.setStyleSheet("color:#8ea6c5; font-size:10px;")
+            bl.addWidget(body)
+            bl.addWidget(meta)
+            if out:
+                row.addWidget(bubble)
+                row.addStretch()
+            else:
+                row.addStretch()
+                row.addWidget(bubble)
+            wrap = QWidget()
+            wrap.setLayout(row)
+            layout.addWidget(wrap)
+        layout.addStretch()
+
+    def render_transfers():
+        trs = state["status"].get("transfers", [])
+        key = json.dumps([(t["transfer_id"], t["done"], t["status"]) for t in trs])
+        if key == state["rendered_tr_key"]:
+            return
+        state["rendered_tr_key"] = key
+        clear_layout(tr_lay)
+        if not trs:
+            empty = QLabel("هنوز فایلی ارسال یا دریافت نشده است.")
+            empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            empty.setStyleSheet("color: #7c95b5; padding: 36px;")
+            tr_lay.addWidget(empty)
+            tr_lay.addStretch()
+            return
+        for t in trs:
+            card = QFrame()
+            card.setObjectName("glassCard")
+            cl = QVBoxLayout(card)
+            cl.setContentsMargins(14, 10, 14, 10)
+            cl.setSpacing(6)
+            arrow = "⬆️ ارسال به" if t["direction"] == "send" else "⬇️ دریافت از"
+            badge = "✓ تأیید SHA-256" if t.get("verified") else ("⏳ در حال انتقال" if t["status"] == "active" else "✕ ناموفق")
+            b_col = "#78e8b8" if t.get("verified") else ("#ecc77e" if t["status"] == "active" else "#fb7185")
+            top = QHBoxLayout()
+            name_l = QLabel(f"{arrow} {t['peer_name']} — {t['filename']} ({fmt_size(t['size'])})")
+            name_l.setStyleSheet("font-weight:700; color:#f1f5f9;")
+            stat_l = QLabel(badge)
+            stat_l.setStyleSheet(f"color:{b_col}; font-weight:800; font-size:11.5px;")
+            top.addWidget(name_l, 1)
+            top.addWidget(stat_l)
+            cl.addLayout(top)
+            pb = QProgressBar()
+            sz = max(1, int(t["size"]))
+            pb.setMaximum(sz)
+            pb.setValue(min(sz, int(t["done"])))
+            cl.addWidget(pb)
+            tr_lay.addWidget(card)
+        tr_lay.addStretch()
+
+    def render_nearby():
+        clear_layout(near_lay)
+        peers = state["status"].get("peers", [])
+        if not peers:
+            empty = QLabel("فعلاً دستگاه دیگری در شبکهٔ محلی پیدا نشد.\nاگر سیستم دیگری روی همین شبکه Huvax Link را باز کند، خودکار اینجا نمایش داده می‌شود.")
+            empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            empty.setStyleSheet("color: #829ab8; padding: 36px;")
+            near_lay.addWidget(empty)
+            near_lay.addStretch()
+            return
+        for p in peers:
+            card = QFrame()
+            card.setObjectName("glassCard")
+            row = QHBoxLayout(card)
+            row.setContentsMargins(16, 12, 16, 12)
+            col = QVBoxLayout()
+            l1 = QLabel(f"🟢  {p['name']}   ({p['number']})")
+            l1.setStyleSheet("font-weight:800; color:#f8fafc; font-size:14px;")
+            l2 = QLabel(f"{p['addr']}  ·  {'شبکه محلی' if p['source'] == 'lan' else 'اتصال مستقیم'}")
+            l2.setStyleSheet("color:#8ea6c5; font-size:11.5px; font-family:'JetBrains Mono',monospace;")
+            col.addWidget(l1)
+            col.addWidget(l2)
+            row.addLayout(col, 1)
+            b_chat = QPushButton("💬 پیام")
+            b_call = QPushButton("🎙 تماس")
+            b_call.setObjectName("mintBtn")
+            b_chat.clicked.connect(lambda _c, num=p["number"]: open_peer_chat(num))
+            b_call.clicked.connect(lambda _c, num=p["number"]: start_call(num, "voice"))
+            row.addWidget(b_chat)
+            row.addWidget(b_call)
+            near_lay.addWidget(card)
+        near_lay.addStretch()
+
+    def open_peer_chat(num: str):
+        state["selected_peer"] = num
+        state["rendered_msg_key"] = ""
+        switch_page(0)
+        for p in state["status"].get("peers", []):
+            if p["number"] == num:
+                chat_peer_lbl.setText(f"{p['name']}  ·  {p['number']}")
+                chat_sub_lbl.setText(f"● آنلاین ({p['addr']}) · E2EE فعال")
+                break
+        render_messages(chat_msgs_lay, "dm", num)
+
+    def open_room_chat(rid: str):
+        state["selected_room"] = rid
+        switch_page(1)
+        for r in state["status"].get("rooms", []):
+            if r["room_id"] == rid:
+                room_title_lbl.setText(f"👥 {r['name']}  ({r['room_id']})")
+                room_members_lbl.setText("اعضا: " + " ، ".join(r.get("members", [])))
+                break
+        render_messages(room_msgs_lay, "room", rid)
+
+    def start_call(target_num: str, mode: str):
+        if not target_num:
+            QMessageBox.information(win, "تماس", "ابتدا یک مخاطب را انتخاب کنید.")
+            return
+        switch_page(3)
+        call_status_lbl.setText("در حال برقراری تماس رمزنگاری‌شده...")
+        run_rpc({"cmd": "call_start", "target": target_num, "mode": mode})
+
+    def send_file_to(target_num: str):
+        if not target_num:
+            QMessageBox.information(win, "ارسال فایل", "ابتدا گیرنده را انتخاب کنید.")
+            return
+        path, _ = QFileDialog.getOpenFileName(win, "انتخاب فایل برای ارسال رمزنگاری‌شده")
+        if not path:
+            return
+        switch_page(2)
+        run_rpc({"cmd": "send_file", "target": target_num, "path": path}, timeout=300.0)
+
+    def refresh_status():
+        res = daemon_rpc({"cmd": "status"}, timeout=1.0)
+        if not res.get("ok"):
+            state["online"] = False
+            b_sub.setText("● Daemon Offline")
+            b_sub.setStyleSheet("font-size: 10.5px; color: #fb7185; font-weight: 700;")
+            return
+        state["online"] = True
+        state["status"] = res
+        b_sub.setText("● E2EE Online · LAN")
+        b_sub.setStyleSheet("font-size: 10.5px; color: #78e8b8; font-weight: 700;")
+        id_num_lbl.setText(res.get("number", "HX-0000-0000"))
+        id_ip_lbl.setText(f"{res.get('local_ip', '127.0.0.1')}:{res.get('tcp_port', 47801)}")
+        fp_val.setText(res.get("fingerprint", "—"))
+        audio_lbl.setText(f"موتور صوتی: {res.get('audio_backend', 'none')}  |  پوشه دریافت: {res.get('downloads_dir', '')}")
+        if not name_edit.hasFocus() and not name_edit.text():
+            name_edit.setText(res.get("name", ""))
+        disc_chk.blockSignals(True)
+        disc_chk.setChecked(bool(res.get("discovery_enabled", True)))
+        disc_chk.blockSignals(False)
+
+        # Update peers sidebar
+        q = search_box.text().strip().lower()
+        peers = res.get("peers", [])
+        peers_list.blockSignals(True)
+        peers_list.clear()
+        file_peer_combo.blockSignals(True)
+        cur_fp = file_peer_combo.currentData()
+        file_peer_combo.clear()
+        for p in peers:
+            file_peer_combo.addItem(f"{p['name']} ({p['number']})", p["number"])
+            if q and q not in p["name"].lower() and q not in p["number"].lower():
+                continue
+            it = QListWidgetItem(f"● {p['name']}\n   {p['number']} · {p['addr']}")
+            it.setData(Qt.ItemDataRole.UserRole, p["number"])
+            peers_list.addItem(it)
+            if p["number"] == state["selected_peer"]:
+                peers_list.setCurrentItem(it)
+        if cur_fp:
+            idx = file_peer_combo.findData(cur_fp)
+            if idx >= 0:
+                file_peer_combo.setCurrentIndex(idx)
+        file_peer_combo.blockSignals(False)
+        peers_list.blockSignals(False)
+
+        # Update rooms sidebar
+        rooms = res.get("rooms", [])
+        rooms_list.blockSignals(True)
+        rooms_list.clear()
+        for r in rooms:
+            if q and q not in r["name"].lower() and q not in r["room_id"].lower():
+                continue
+            it = QListWidgetItem(f"👥 {r['name']}\n   {len(r.get('members', []))} عضو · {r['room_id']}")
+            it.setData(Qt.ItemDataRole.UserRole, r["room_id"])
+            rooms_list.addItem(it)
+            if r["room_id"] == state["selected_room"]:
+                rooms_list.setCurrentItem(it)
+        rooms_list.blockSignals(False)
+
+        # Refresh active views
+        if state["selected_peer"]:
+            render_messages(chat_msgs_lay, "dm", state["selected_peer"])
+        if state["selected_room"]:
+            render_messages(room_msgs_lay, "room", state["selected_room"])
+        render_transfers()
+        if state["page"] == 4:
+            render_nearby()
+
+        # Call banner & call page
+        call = res.get("active_call")
+        if call:
+            if call.get("status") == "ringing_in":
+                call_banner.setVisible(True)
+                cb_text.setText(f"📞 تماس {call.get('mode')} ورودی از {call.get('peer_name')} ({call.get('peer_num')})")
+                call_status_lbl.setText(f"تماس ورودی از {call.get('peer_name')}")
+                call_timer_lbl.setText("در انتظار پاسخ")
+            elif call.get("status") == "ringing_out":
+                call_banner.setVisible(False)
+                call_status_lbl.setText(f"در حال زنگ زدن به {call.get('peer_name')}...")
+                call_timer_lbl.setText("...")
+            else:
+                call_banner.setVisible(False)
+                elapsed = max(0, int(time.time()) - int(call.get("started_at", time.time())))
+                call_status_lbl.setText(f"🔒 متصل به {call.get('peer_name')} ({call.get('mode')})")
+                call_timer_lbl.setText(f"{elapsed // 60:02d}:{elapsed % 60:02d}")
+            call_meta_lbl.setText(f"شماره همتا: {call.get('peer_num')}  ·  کلید جلسهٔ ChaCha20-Poly1305")
+        else:
+            call_banner.setVisible(False)
+            call_status_lbl.setText("آمادهٔ تماس امن همتا‌به‌همتا")
+            call_timer_lbl.setText("00:00")
+
+    # ── Wire Events ───────────────────────────────────────────────────────
+    copy_num_btn.clicked.connect(lambda: (
+        QApplication.clipboard().setText(state["status"].get("number", "")),
+        copy_num_btn.setText("✓ کپی شد"),
+        QTimer.singleShot(1400, lambda: copy_num_btn.setText("کپی شماره")),
+    ))
+    copy_inv_btn.clicked.connect(lambda: (
+        QApplication.clipboard().setText(state["status"].get("invite", "")),
+        copy_inv_btn.setText("✓ کپی شد"),
+        QTimer.singleShot(1400, lambda: copy_inv_btn.setText("کد دعوت")),
+    ))
+    peers_list.itemClicked.connect(lambda it: open_peer_chat(it.data(Qt.ItemDataRole.UserRole)))
+    rooms_list.itemClicked.connect(lambda it: open_room_chat(it.data(Qt.ItemDataRole.UserRole)))
+
+    def do_send_chat():
+        txt = chat_input.text().strip()
+        if not txt or not state["selected_peer"]:
+            return
+        chat_input.clear()
+        run_rpc({"cmd": "send_chat", "target": state["selected_peer"], "text": txt})
+
+    chat_send_btn.clicked.connect(do_send_chat)
+    chat_input.returnPressed.connect(do_send_chat)
+
+    def do_send_room():
+        txt = room_input.text().strip()
+        if not txt or not state["selected_room"]:
+            return
+        room_input.clear()
+        run_rpc({"cmd": "room_send", "room_id": state["selected_room"], "text": txt})
+
+    room_send_btn.clicked.connect(do_send_room)
+    room_input.returnPressed.connect(do_send_room)
+
+    btn_attach.clicked.connect(lambda: send_file_to(state["selected_peer"]))
+    btn_voice.clicked.connect(lambda: start_call(state["selected_peer"], "voice"))
+    btn_video.clicked.connect(lambda: start_call(state["selected_peer"], "video"))
+    quick_voice_btn.clicked.connect(lambda: start_call(state["selected_peer"] or file_peer_combo.currentData(), "voice"))
+    pick_file_btn.clicked.connect(lambda: send_file_to(file_peer_combo.currentData()))
+    open_dl_btn.clicked.connect(lambda: subprocess.Popen(["xdg-open", state["status"].get("downloads_dir", str(Path.home() / "Downloads"))]))
+
+    cb_accept.clicked.connect(lambda: (switch_page(3), run_rpc({"cmd": "call_answer", "accept": True})))
+    cb_reject.clicked.connect(lambda: run_rpc({"cmd": "call_answer", "accept": False}))
+    end_call_btn.clicked.connect(lambda: run_rpc({"cmd": "call_end"}))
+    mute_btn.toggled.connect(lambda m: (
+        mute_btn.setText("🔇 میکروفون قطع" if m else "🎤 قطع میکروفون"),
+        run_rpc({"cmd": "call_mute", "muted": m}),
+    ))
+
+    def connect_direct(target: str):
+        t = target.strip()
+        if not t:
+            return
+        def _cb(res):
+            if res.get("ok"):
+                open_peer_chat(res["peer"]["number"])
+            else:
+                QMessageBox.warning(win, "اتصال ناموفق", f"خطا در اتصال:\n{res.get('error', 'unknown')}")
+        run_rpc({"cmd": "add_peer", "target": t}, cb=_cb)
+
+    add_peer_btn.clicked.connect(lambda: (
+        lambda val, ok: connect_direct(val) if ok else None
+    )(*QInputDialog.getText(win, "اتصال به همتا", "آدرس IP:47801 یا کد دعوت huvax://peer/...")))
+    direct_btn.clicked.connect(lambda: (connect_direct(direct_input.text()), direct_input.clear()))
+
+    def open_new_room_dialog():
+        dlg = QDialog(win)
+        dlg.setWindowTitle("ساخت اتاق گروهی امن (Mesh)")
+        dlg.resize(360, 280)
+        dl = QVBoxLayout(dlg)
+        r_name = QLineEdit()
+        r_name.setPlaceholderText("نام اتاق (مثلاً: تیم امنیت دانشگاه)")
+        dl.addWidget(QLabel("نام اتاق:"))
+        dl.addWidget(r_name)
+        dl.addWidget(QLabel("انتخاب اعضا از همتاهای آنلاین:"))
+        checks = []
+        for p in state["status"].get("peers", []):
+            ch = QCheckBox(f"{p['name']} ({p['number']})")
+            ch.setProperty("num", p["number"])
+            checks.append(ch)
+            dl.addWidget(ch)
+        ok_b = QPushButton("ساخت اتاق")
+        ok_b.setObjectName("goldBtn")
+        dl.addWidget(ok_b)
+        def _create():
+            nm = r_name.text().strip() or "اتاق هووخشتره"
+            mem = [c.property("num") for c in checks if c.isChecked()]
+            run_rpc({"cmd": "room_create", "name": nm, "members": mem}, cb=lambda r: open_room_chat(r["room"]["room_id"]) if r.get("ok") else None)
+            dlg.accept()
+        ok_b.clicked.connect(_create)
+        dlg.exec()
+
+    new_room_btn.clicked.connect(open_new_room_dialog)
+    copy_room_btn.clicked.connect(lambda: QApplication.clipboard().setText(state["selected_room"] or ""))
+    save_name_btn.clicked.connect(lambda: run_rpc({"cmd": "set_name", "name": name_edit.text().strip()}))
+    disc_chk.toggled.connect(lambda on: run_rpc({"cmd": "set_discovery", "enabled": on}))
+    search_box.textChanged.connect(lambda _: refresh_status())
+
+    def toggle_lang():
+        state["lang"] = "en" if state["lang"] == "fa" else "fa"
+        fa = state["lang"] == "fa"
+        app.setLayoutDirection(Qt.LayoutDirection.RightToLeft if fa else Qt.LayoutDirection.LeftToRight)
+        lang_btn.setText("EN" if fa else "FA")
+        for b, (t_fa, t_en) in zip(nav_btns, nav_defs):
+            b.setText(t_fa if fa else t_en)
+            b.setStyleSheet(f"text-align: {'right' if fa else 'left'};")
+        search_box.setPlaceholderText("جستجوی مخاطب یا اتاق..." if fa else "Search peers or rooms...")
+        ic_cap.setText("شمارهٔ اختصاصی هووخشتره" if fa else "Your Huvax Number")
+        peers_hdr.setText("همتاهای آنلاین (LAN / مستقیم)" if fa else "Online Peers (LAN / Direct)")
+        rooms_hdr.setText("اتاق‌های گروهی (Mesh)" if fa else "Group Rooms (Mesh)")
+
+    lang_btn.clicked.connect(toggle_lang)
+
+    # Start daemon cleanly on launch and poll live state
+    ensure_daemon()
+    refresh_status()
+    poll = QTimer(win)
+    poll.setInterval(1500)
+    poll.timeout.connect(refresh_status)
+    poll.start()
+
+    win.setCentralWidget(root)
+    win.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

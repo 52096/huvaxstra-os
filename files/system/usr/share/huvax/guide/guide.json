@@ -99,10 +99,10 @@
       "intro_en": "Huvax OS ships with native agentic coding CLIs, built-in OS skills, and isolated local LLM support via Ollama in Podman.",
       "cards": [
         {
-          "title_fa": "مهارت‌های آمادهٔ سیستم (Built-in Skills — ۱۳ مهارت)",
-          "title_en": "Built-in System Skills (13 Audited Skills)",
-          "body_fa": "سیزده مهارت متنی و بازبینی‌شده در /usr/share/huvax/skills/ قرار دارند و برای OpenCode و ایجنت‌های سازگار خودکار لینک شده‌اند: huvax-os، huvax-diagnose، huvax-lab، huvax-theme، huvax-security، huvax-rust، huvax-ethical-methodology، huvax-pentestgpt، huvax-shannon، huvax-sysadmin، huvax-prodcheck، huvax-linuxscp و huvax-kelvin.",
-          "body_en": "Thirteen audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, huvax-shannon, huvax-sysadmin, huvax-prodcheck, huvax-linuxscp, and huvax-kelvin."
+          "title_fa": "مهارت‌های آمادهٔ سیستم (Built-in Skills — ۱۴ مهارت)",
+          "title_en": "Built-in System Skills (14 Audited Skills)",
+          "body_fa": "چهارده مهارت متنی و بازبینی‌شده در /usr/share/huvax/skills/ قرار دارند و برای OpenCode و ایجنت‌های سازگار خودکار لینک شده‌اند: huvax-os، huvax-diagnose، huvax-lab، huvax-theme، huvax-security، huvax-rust، huvax-ethical-methodology، huvax-pentestgpt، huvax-shannon، huvax-sysadmin، huvax-prodcheck، huvax-linuxscp، huvax-kelvin و huvax-link.",
+          "body_en": "Fourteen audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, huvax-shannon, huvax-sysadmin, huvax-prodcheck, huvax-linuxscp, huvax-kelvin, and huvax-link."
         },
         {
           "title_fa": "عیب‌یابی هوشمند با HUVI-BOT",
@@ -271,6 +271,12 @@
       "intro_en": "Signature Huvax desktop apps follow the HuvaxDark gold-and-cyan aesthetic and launch from Kickoff, HUVI-BOT tray, or terminal.",
       "cards": [
         {
+          "title_fa": "Huvax Link v2.0 (ارتباط امن P2P بدون سرور با Rust)",
+          "title_en": "Huvax Link v2.0 (Serverless Encrypted P2P in Rust)",
+          "body_fa": "هر نصب هووخشتره خودکار یک شمارهٔ اختصاصی HX-XXXX-XXXX با کلید Ed25519 می‌گیرد. امکانات: چت رمزنگاری‌شدهٔ ۱‌به‌۱، انتقال مستقیم فایل با تأیید SHA-256، کشف خودکار شبکهٔ محلی (LAN)، تماس صوتی رمزنگاری‌شدهٔ PipeWire (با کلید یکبارمصرف ChaCha20-Poly1305) و اتاق‌های گروهی بدون سرور (Mesh).",
+          "body_en": "Every Huvax install gets a unique Ed25519-backed Huvax Number (HX-XXXX-XXXX). Includes E2EE 1-to-1 chat, SHA-256 verified file drop, automatic LAN discovery, PipeWire encrypted voice calls (ChaCha20-Poly1305), and serverless mesh group rooms."
+        },
+        {
           "title_fa": "Huvax Store (فروشگاه نرم‌افزار)",
           "title_en": "Huvax Store",
           "body_fa": "کاتالوگ ۲۴ برنامهٔ منتخب (مرورگر، آفیس، ادیتور، ابزارهای شبکه و هوش مصنوعی) با همگام‌سازی زنده از huvax.ir، پشتیبانی دو زبانه (FA/EN)، نصب/حذف/آپدیت و ساخت سریع کانتینرهای Ubuntu/Arch.",
@@ -290,6 +296,21 @@
         }
       ],
       "commands": [
+        {
+          "cmd": "huvax-link-ui",
+          "fa": "باز کردن برنامهٔ مدرن ارتباط امن P2P هووخشتره (معادل کوتاه: link)",
+          "en": "Launch Huvax Link v2.0 desktop P2P suite (alias: link)"
+        },
+        {
+          "cmd": "huvax-link id",
+          "fa": "نمایش شمارهٔ هووخشتره (HX-XXXX-XXXX) و کد دعوت اتصال مستقیم",
+          "en": "Show your Huvax Number, fingerprint & invite URI"
+        },
+        {
+          "cmd": "huvax-link doctor",
+          "fa": "بررسی موتور صوتی PipeWire، آدرس IP و پورت‌های فایروال Huvax Link",
+          "en": "Check audio backend, LAN IP & firewall ports for Huvax Link"
+        },
         {
           "cmd": "huvax-shahnameh",
           "fa": "باز کردن کتابخانهٔ آفلاین شاهنامهٔ فردوسی",

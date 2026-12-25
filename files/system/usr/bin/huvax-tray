@@ -78,6 +78,10 @@ def main():
     a_guide.triggered.connect(lambda: subprocess.Popen(["/usr/bin/huvax-guide"]))
     menu.addAction(a_guide)
 
+    a_link = QAction("🔗 Huvax Link (ارتباط امن P2P)", menu)
+    a_link.triggered.connect(lambda: subprocess.Popen(["/usr/bin/huvax-link-ui"]))
+    menu.addAction(a_link)
+
     a_store = QAction("Huvax Store", menu)
     a_store.triggered.connect(lambda: subprocess.Popen(["/usr/bin/huvax-store"]))
     menu.addAction(a_store)

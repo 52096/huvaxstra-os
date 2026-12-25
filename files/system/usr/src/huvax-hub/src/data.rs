@@ -95,6 +95,14 @@ pub fn launcher_items() -> Vec<LaunchItem> {
         },
         LaunchItem {
             category: "GUI",
+            label: "Huvax Link (P2P Comms)",
+            desc: "Serverless E2EE chat, file drop, voice calls & mesh rooms",
+            program: "huvax-link-ui",
+            args: &[],
+            gui: true,
+        },
+        LaunchItem {
+            category: "GUI",
             label: "Huvax Store",
             desc: "Open graphical catalog & Flathub/ujust installer",
             program: "huvax-store",
@@ -174,6 +182,9 @@ fn find_in_path(cmd: &str) -> Option<String> {
 pub fn scan_tools() -> Vec<ToolStatus> {
     const SPECS: &[(&str, &str)] = &[
         ("Agentic", "opencode"),
+        ("Agentic", "huvax-hub"),
+        ("Network", "huvax-link"),
+        ("Network", "huvax-link-ui"),
         ("Agentic", "huvax-doctor"),
         ("Agentic", "huvax-agent"),
         ("Agentic", "huvax-store"),

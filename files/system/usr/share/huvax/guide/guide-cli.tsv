@@ -11,7 +11,7 @@ X	quickstart	hub	Open the Rust TUI command center (huvax-hub)
 X	quickstart	huvax-store	Launch Huvax Store (one-click app installer)
 X	quickstart	os-status	Inspect deployed atomic OS image
 S	agentic	Agentic Layer & AI	لایهٔ ایجنتیک و هوش مصنوعی	AI	Huvax OS ships with native agentic coding CLIs, built-in OS skills, and isolated local LLM support via Ollama in Podman.
-C	agentic	Built-in System Skills (13 Audited Skills)	Thirteen audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, huvax-shannon, huvax-sysadmin, huvax-prodcheck, huvax-linuxscp, and huvax-kelvin.
+C	agentic	Built-in System Skills (14 Audited Skills)	Fourteen audited text-only skills live in /usr/share/huvax/skills/ and are auto-linked for compatible agents: huvax-os, huvax-diagnose, huvax-lab, huvax-theme, huvax-security, huvax-rust, huvax-ethical-methodology, huvax-pentestgpt, huvax-shannon, huvax-sysadmin, huvax-prodcheck, huvax-linuxscp, huvax-kelvin, and huvax-link.
 C	agentic	AI-Assisted Diagnostics	Run ujust diagnose-ai to gather boot errors, failed services, and network state and hand them straight to OpenCode for root-cause analysis.
 C	agentic	Local Offline AI (Ollama)	Ollama runs in an isolated Podman container bound to 127.0.0.1:11434, keeping the host OS clean and immutable.
 X	agentic	opencode	Start OpenCode CLI agent
@@ -38,9 +38,13 @@ X	tools	ujust setup-shannon	Check prerequisites and setup Shannon for staging we
 X	tools	ujust setup-student-lab	Configure auto-resetting student lab user
 X	tools	ujust reset-student	Reset student home directory immediately
 S	apps	Store, Arcade & Shahnameh	فروشگاه، آرکید سگا و شاهنامه آفلاین	Apps	Signature Huvax desktop apps follow the HuvaxDark gold-and-cyan aesthetic and launch from Kickoff, HUVI-BOT tray, or terminal.
+C	apps	Huvax Link v2.0 (Serverless Encrypted P2P in Rust)	Every Huvax install gets a unique Ed25519-backed Huvax Number (HX-XXXX-XXXX). Includes E2EE 1-to-1 chat, SHA-256 verified file drop, automatic LAN discovery, PipeWire encrypted voice calls (ChaCha20-Poly1305), and serverless mesh group rooms.
 C	apps	Huvax Store	Curated 24-app catalog synced live from huvax.ir with offline fallback, EN/FA toggle, Flatpak/ujust actions, and quick Ubuntu/Arch distrobox setup.
 C	apps	Huvax Arcade	Browse 1,699 Sega Genesis classics with SHA256-verified downloads from huvax.ir/sega, favorites, and game stories. Web edition: https://huvax.ir/arcade-pro.html
 C	apps	Offline Ferdowsi Shahnameh	All 49,608 couplets stored offline with a modern card-based literary reader, Midnight/Parchment themes, font scaling, topic chips, and Zen Mode.
+X	apps	huvax-link-ui	Launch Huvax Link v2.0 desktop P2P suite (alias: link)
+X	apps	huvax-link id	Show your Huvax Number, fingerprint & invite URI
+X	apps	huvax-link doctor	Check audio backend, LAN IP & firewall ports for Huvax Link
 X	apps	huvax-shahnameh	Open offline Shahnameh reader
 X	apps	huvax-beyt --all	Print a random couplet from the full Shahnameh
 X	apps	huvax-arcade	Open Huvax Arcade launcher

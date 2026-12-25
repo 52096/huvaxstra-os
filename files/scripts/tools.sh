@@ -52,12 +52,22 @@ HOME="$TMP_OPENCODE" bash -c 'curl -fsSL https://opencode.ai/v2/install | bash -
 install -m 0755 "${TMP_OPENCODE}/.opencode/bin/opencode" /usr/bin/opencode
 rm -rf "$TMP_OPENCODE"
 
-# Compile Huvax Hub (Rust TUI command center) and clean build artifacts to keep the image lean
-if command -v cargo &>/dev/null && [ -f /usr/src/huvax-hub/Cargo.toml ]; then
-    echo "Building huvax-hub (Rust TUI) into /usr/bin/huvax-hub..."
-    CARGO_HOME=/tmp/huvax-cargo cargo build --release --manifest-path /usr/src/huvax-hub/Cargo.toml
-    install -m 0755 /usr/src/huvax-hub/target/release/huvax-hub /usr/bin/huvax-hub
-    rm -rf /usr/src/huvax-hub /tmp/huvax-cargo
+# Compile Huvax Hub (Rust TUI command center) and Huvax Link (Rust P2P suite), then clean build artifacts
+if command -v cargo &>/dev/null; then
+    export CARGO_HOME=/tmp/huvax-cargo
+    if [ -f /usr/src/huvax-hub/Cargo.toml ]; then
+        echo "Building huvax-hub (Rust TUI) into /usr/bin/huvax-hub..."
+        cargo build --release --manifest-path /usr/src/huvax-hub/Cargo.toml
+        install -m 0755 /usr/src/huvax-hub/target/release/huvax-hub /usr/bin/huvax-hub
+        rm -rf /usr/src/huvax-hub
+    fi
+    if [ -f /usr/src/huvax-link/Cargo.toml ]; then
+        echo "Building huvax-link (Rust P2P suite) into /usr/bin/huvax-link..."
+        cargo build --release --manifest-path /usr/src/huvax-link/Cargo.toml
+        install -m 0755 /usr/src/huvax-link/target/release/huvax-link /usr/bin/huvax-link
+        rm -rf /usr/src/huvax-link
+    fi
+    rm -rf /tmp/huvax-cargo
 fi
 
 # Expose built-in Huvax system skills to OpenCode and compatible agents for all new users

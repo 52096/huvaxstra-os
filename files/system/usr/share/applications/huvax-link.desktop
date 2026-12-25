@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Huvax Link
+Name[fa]=هووخشتره لینک (ارتباط امن P2P)
+Comment=Serverless encrypted P2P chat, file drop, voice calls, and mesh rooms built in Rust
+Exec=/usr/bin/huvax-link-ui
+Icon=network-wireless
+Terminal=false
+Categories=Network;Chat;InstantMessaging;X-Huvax-Network;X-Huvax-Crypto;

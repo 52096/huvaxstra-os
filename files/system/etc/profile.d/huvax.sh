@@ -6,6 +6,7 @@ alias os-update='sudo rpm-ostree upgrade'
 alias beyt='huvax-beyt'
 alias hub='huvax-hub'
 alias guide='huvax-guide'
+alias link='huvax-link-ui'
 
 # Random Ferdowsi Shahnameh greeting for each interactive terminal session
 if [ -t 1 ] && [ -x /usr/bin/huvax-beyt ] && [ -z "${HUVAX_NO_BEYT:-}" ]; then

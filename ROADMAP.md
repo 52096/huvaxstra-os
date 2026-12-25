@@ -67,11 +67,11 @@ Planned features and polish items to implement after validating the first booted
 
 ## v2.0 — `huvax-link` (Rust Serverless P2P Comms Suite)
 
-- [ ] **Flagship Rust P2P Companion built on `iroh`**
-  - Auto-generates a unique cryptographic identity (Ed25519 Node ID) on every OS install with no central signup server.
-  - **Phase 1:** Encrypted P2P file sharing (`iroh-blobs`, AirDrop-style between Huvax machines) and P2P text chat (`iroh-gossip`).
-  - **Phase 2:** 1-to-1 encrypted voice & video calls (Opus / WebRTC over secure signaling) + optional LAN/mDNS peer discovery.
-  - **Phase 3:** Small serverless group rooms (2–4 peers).
+- [x] **Flagship Rust P2P Companion (`huvax-link` + modern PyQt6 `huvax-link-ui`)**
+  - Auto-generates a unique cryptographic identity (Ed25519 keypair + `HX-XXXX-XXXX` Huvax Number + `huvax://peer/...` invite URI) with no central signup server.
+  - **Phase 1:** Mutual Ed25519-authenticated X25519 + `ChaCha20-Poly1305` encrypted P2P file sharing (SHA-256 verified, path-traversal safe), P2P text chat, and automatic UDP LAN peer discovery.
+  - **Phase 2:** 1-to-1 encrypted voice/video signaling and live `ChaCha20-Poly1305` UDP PCM audio streaming via native PipeWire (`pw-record`/`pw-play`) with ALSA fallback, incoming call banner, mute & live timer.
+  - **Phase 3:** Serverless encrypted mesh group rooms (2–4+ peers) with room invite codes, member lists, and fan-out encrypted messaging.
 
 ## v2.1 — Optional Lab Server Suite (`ujust` + Podman)
 
